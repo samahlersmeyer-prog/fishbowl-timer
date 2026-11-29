@@ -352,6 +352,7 @@ const fmTxt=(p,r)=>{const e=S.fm.a[p][r];return e.k>0?FM[S.fm.qs[r]].a[e.k-1].t:
 const fmTotal=()=>{let s=0;for(let p=0;p<2;p++)for(let r=0;r<5;r++)if(S.fm.show[p][r])s+=fmPts(p,r);return s};
 const fmP=()=>S.fm.step.startsWith("p2")?1:0;
 const fmHideP1=()=>S.fm.step==="p2ready"||S.fm.step==="p2";
+const fmList=p=>`<div style="text-align:left;background:#120307;border:1px solid var(--line);border-radius:12px;padding:10px 14px"><div class="step" style="margin-bottom:6px">Player ${p+1} said</div>${S.fm.qs.map((qi,r)=>{const e=S.fm.a[p][r];return `<div style="display:flex;gap:10px;justify-content:space-between;padding:4px 0;border-top:1px solid var(--line)"><span style="color:var(--mute)">${r+1}. ${esc(FM[qi].q)}</span><b style="white-space:nowrap">${e.k===-1?"…":esc(fmTxt(p,r))+" · "+fmPts(p,r)}</b></div>`}).join("")}</div>`;
 function renderFM(){
   $("fmGrid").innerHTML=[0,1].map(p=>`<div class="fmcol"><h3>Player ${p+1}</h3>${[0,1,2,3,4].map(r=>{
     const on=S.fm.show[p][r]&&!(p===0&&fmHideP1());
@@ -382,13 +383,15 @@ function renderFM(){
     h+=clockBar+`<div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">${r>0?`<button class="btn" data-fm="back">↩ Redo last answer</button>`:""}${r<5?`<button class="btn" data-fm="stopnow">Done, go to reveal</button>`:""}<button class="btn" data-fm="restart">↺ Restart Player ${p+1}</button></div>`;
   }else if(st==="p1rev"||st==="p2rev"){
     const n=f.show[p].filter(Boolean).length;
-    h=`<div class="step">Player ${p+1} · reveal</div><div class="hint">Read each answer out loud, then tap to show it with its points.</div>
+    const nr=f.show[p].indexOf(false);
+    h=`<div class="step">Player ${p+1} · reveal</div>${nr>=0?`<div class="q" style="font-size:clamp(18px,2.4vw,24px)">${esc(FM[f.qs[nr]].q)}<br><span style="color:var(--gold)">They said: ${esc(fmTxt(p,nr))}</span></div>`:""}<div class="hint">Read it out loud, then tap to show it on the TV with its points.</div>
     <button class="btn hot giant" data-fm="rev">Reveal answer ${n+1} of 5</button><button class="btn" data-fm="revall">Reveal all</button>${n?"":`<button class="btn" data-fm="unrev">↩ Back to answering</button>`}`;
   }else{
     const t=fmTotal();
     h=`<div class="step">Final</div><div class="q">${t>=200?"🎉 "+t+" points: they win Fast Money!":t+" points: "+(200-t)+" short of 200"}</div>
     <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn hot big" data-fm="again">New Fast Money</button><button class="btn big" data-a="board">Back to board</button></div>`;
   }
+  if(st==="final")h+=fmList(0)+fmList(1);else if(p===1)h+=fmList(0);
   $("fmHost").innerHTML=h;
 }
 function render(){
