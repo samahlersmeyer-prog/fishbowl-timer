@@ -92,7 +92,7 @@ main{padding:0 max(3vw,14px)}
 .ansg button.miss{background:#b3261e;color:#fff4e6}
 .ansg button.pass{background:#ffffff24;color:var(--ink)}
 .giant{min-height:72px;font-size:22px;padding:0 28px;border-radius:14px}
-.sclock{font:400 clamp(26px,3.6vw,44px)/1 "Alfa Slab One",Georgia,serif;color:var(--gold);background:#120307;border:3px solid var(--gold);border-radius:50%;width:2.2em;height:2.2em;display:grid;place-items:center}
+.sclock{font:400 clamp(40px,6vw,80px)/1 "Alfa Slab One",Georgia,serif;color:var(--gold);background:#120307;border:3px solid var(--gold);border-radius:50%;width:2.2em;height:2.2em;display:grid;place-items:center}
 .sclock.low{color:var(--red);border-color:var(--red)}
 /* host + TV (same as chain.html) */
 .host{position:fixed;left:clamp(6px,2vw,28px);bottom:clamp(6px,2vw,24px);width:clamp(84px,10vw,140px);pointer-events:none;z-index:5}
@@ -173,7 +173,8 @@ main{padding:0 max(3vw,14px)}
   <div class="round" id="round"></div>
   <div class="status" id="status" aria-live="polite"></div>
   <div class="frame" id="boardView">
-    <div class="bank"><small>Bank</small><span class="num" id="bank">0</span><small id="multTag"></small><span class="sclock" id="sclock" hidden></span></div>
+    <div class="bank"><small>Bank</small><span class="num" id="bank">0</span><small id="multTag"></small></div>
+    <div style="display:flex;justify-content:center;margin:-4px 0 10px"><span class="sclock" id="sclock" hidden></span></div>
     <div class="board" id="board"></div>
     <div class="strikes" id="strikes"></div>
   </div>
@@ -274,6 +275,7 @@ const pick=a=>a[Math.floor(Math.random()*a.length)];
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 
 let S,TVL=null,TVC=null,peek=false;
+const TVC_EARLY=()=>!!new URLSearchParams(location.search).get("tv");
 const sv=()=>SV[S.si];
 const autoMult=r=>r<=2?1:r===3?2:3;
 const other=()=>1-S.ctrl;
@@ -281,12 +283,12 @@ function startSurvey(){
   let pool=SV.map((_,i)=>i).filter(i=>!S.played.includes(i));
   if(!pool.length){S.played=[];pool=SV.map((_,i)=>i)}
   S.si=pick(pool);S.played.push(S.si);
-  S.rev=sv().a.map(()=>false);S.strikes=0;S.tend=0;S.bank=0;S.phase="play";S.msg="";S.mult=autoMult(S.round);S.view="board";
+  S.rev=sv().a.map(()=>false);S.strikes=0;S.tend=0;S.clk=null;S.bank=0;S.phase="play";S.msg="";S.mult=autoMult(S.round);S.view="board";
 }
 function fresh(){return{tl:10,tend:0,teams:[{n:"Team 1",s:0},{n:"Team 2",s:0}],round:1,ctrl:0,played:[],ev:{n:0},fm:null}}
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(S&&S.fm&&!S.fm.step)S.fm=null;
-if(S&&S.tl==null)S.tl=10;
+if(S&&!S.tl)S.tl=10;
 if(!S||!S.teams||!SV[S.si]||!S.rev||S.rev.length!==SV[S.si].a.length){S=fresh();startSurvey()}
 const save=()=>{if(TVC)return;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 
@@ -329,7 +331,7 @@ function renderActs(){
   }else{
     h=`${S.rev.every(Boolean)?"":`<button class="btn big" data-a="rest">Reveal the rest</button>`}<button class="btn big hot" data-a="next">Next survey ▶</button><button class="btn big" data-a="fm">⚡ Fast Money</button>`;
   }
-  if(S.view==="board")h+=`<span class="lbl">Shot clock:</span><div class="seg" role="group" aria-label="Seconds per answer">${[0,5,10,15].map(s=>`<button data-tl="${s}" aria-pressed="${(S.tl||0)===s}">${s?s+"s":"Off"}</button>`).join("")}</div>`;
+  if(S.view==="board"&&S.phase!=="done")h+=`<div style="flex-basis:100%;height:0"></div>${S.tend?`<button class="btn big warn" data-clk="stop">⏹ Stop clock</button>`:`<button class="btn big hot" data-clk="go">⏱ Start ${S.tl}s clock</button>`}<div class="seg" role="group" aria-label="Clock seconds">${[5,10,15,20,30].map(s=>`<button data-tl="${s}" aria-pressed="${S.tl===s}">${s}s</button>`).join("")}</div>`;
   if(S.view==="board")h+=`<span class="lbl">Points:</span><div class="seg" role="group" aria-label="Point multiplier">${[1,2,3].map(m=>`<button data-mult="${m}" aria-pressed="${S.mult===m}">×${m}</button>`).join("")}</div>`;
   $("acts").innerHTML=h;
 }
@@ -379,14 +381,14 @@ function render(){
   const fm=S.view==="fm"&&S.fm;
   $("boardView").hidden=!!fm;$("fmView").hidden=!fm;$("fmHost").hidden=!fm||!!TVC;
   if(fm)renderFM();else renderBoard();
-  renderStatus();renderActs();renderTeams();save();
+  renderStatus();renderActs();renderTeams();paintClocks();if(TVC)clockFx();save();
 }
 
 /* ---------- game moves (host only) ---------- */
 const DING=["Good answer!","Survey says… yes!","On the board!","There it is!"];
 function fire(k,t,c){S.ev={n:S.ev.n+1,k,t:t||"",c:c||0};if(!TVL)play(S.ev)}
 function award(ti,why){
-  const amt=S.bank,t=S.teams[ti];t.s+=amt;S.bank=0;S.phase="done";S.tend=0;
+  const amt=S.bank,t=S.teams[ti];t.s+=amt;S.bank=0;S.phase="done";S.tend=0;S.clk=null;
   S.msg=`${t.n} ${why||"takes the round"}: +${amt}`;
   fire("win",`${why==="steals it"?"They stole it! ":""}${amt} points to ${t.n}!`);
 }
@@ -397,14 +399,14 @@ function reveal(i){
   if(S.phase==="steal"){award(other(),"steals it")}
   else if(S.rev.every(Boolean))award(S.ctrl,"cleared the board");
   else fire("ding",i===0?"Number one answer!":pick(DING));
-  clockGo();render();
+  stopClock();render();
 }
-const clockGo=()=>{if(S.tl&&(S.phase==="play"||S.phase==="steal"))S.tend=Date.now()+(S.phase==="steal"?Math.max(S.tl,15):S.tl)*1000};
+const stopClock=()=>{S.tend=0;S.clk=null};
 function strike(){
   if(S.phase!=="play")return;S.strikes=Math.min(3,S.strikes+1);
   if(S.strikes>=3){S.phase="steal";fire("x",`Three strikes! ${S.teams[other()].n}, huddle up. You can steal!`,3)}
   else fire("x","",S.strikes);
-  clockGo();render();
+  stopClock();render();
 }
 function nextSurvey(){
   if(S.view==="board"&&S.si!=null&&S.rev.some(Boolean))S.round++;
@@ -417,7 +419,7 @@ function newFM(){
 }
 function enterFM(){if(!S.fm)newFM();S.view="fm";fire("new","It's time for Fast Money! Two hundred points to win.");render()}
 function fmCheck(){if(!S.fm.won&&fmTotal()>=200){S.fm.won=true;fire("fmwin","Two hundred! You won Fast Money!")}}
-function fmTimeUp(){const f=S.fm;f.end=0;f.left=0;f.step=fmP()?"p2rev":"p1rev";render()}
+function fmTimeUp(){const f=S.fm;f.end=0;f.left=0;f.clk=0;f.step=fmP()?"p2rev":"p1rev";render()}
 function fmRevealNext(){
   const f=S.fm,p=fmP(),r=f.show[p].indexOf(false);if(r<0)return;
   f.show[p][r]=true;const pts=fmPts(p,r);fire(pts>0?"ding":"buzz",pts>0?`${pts}!`:"");
@@ -429,7 +431,9 @@ $("acts").addEventListener("click",e=>{
   const b=e.target.closest("button");if(!b)return;const a=b.dataset.a;
   if(b.dataset.ctrl!=null){S.ctrl=+b.dataset.ctrl;render();return}
   if(b.dataset.mult!=null){S.mult=+b.dataset.mult;render();return}
-  if(b.dataset.tl!=null){S.tl=+b.dataset.tl;S.tend=0;render();return}
+  if(b.dataset.tl!=null){S.tl=+b.dataset.tl;render();return}
+  if(b.dataset.clk==="go"){S.tend=Date.now()+S.tl*1000;S.clk=S.tl;render();return}
+  if(b.dataset.clk==="stop"){stopClock();render();return}
   if(b.dataset.award!=null){award(+b.dataset.award);render();return}
   if(a==="x")strike();
   else if(a==="stealno"){award(S.ctrl,"holds on");render()}
@@ -530,25 +534,29 @@ const paintBtns=()=>{$("sndBtn").textContent="Sound: "+(sound?"on":"off");$("snd
 $("sndBtn").onclick=()=>{sound=!sound;try{localStorage.setItem(KEY+"-snd",sound?"on":"off")}catch(e){}paintBtns()};
 $("voiceBtn").onclick=()=>{voiceOn=!voiceOn;try{localStorage.setItem(KEY+"-voice",voiceOn?"on":"off")}catch(e){}if(!voiceOn&&SS)SS.cancel();paintBtns()};
 
-/* Clocks: Fast Money countdown and the board's shot clock (both run from a shared end time, so the TV shows them too) */
-let lastRem=-1,lastS=-1;
-setInterval(()=>{
-  if(S.view==="fm"&&S.fm){
-    const f=S.fm,running=!!f.end;
-    const rem=running?Math.max(0,Math.ceil((f.end-Date.now())/1000)):f.left?Math.ceil(f.left/1000):(f.step==="p2ready"||f.step==="p2")?25:f.step.startsWith("p1")?20:0;
-    const c=$("clock");c.textContent=rem;c.classList.toggle("low",running&&rem<=5);
-    const local=!TVL||TVC;
-    if(running&&rem!==lastRem&&rem>0&&rem<=5&&local)sfx("tick");
-    if(running&&lastRem>0&&rem===0){if(local)sfx("buzz");if(!TVC)fmTimeUp()}
-    lastRem=running?rem:-1;return;
-  }
-  const sc=$("sclock");
-  if(!S.tl||!S.tend||S.view!=="board"){sc.hidden=!S.tl||S.view!=="board";sc.textContent=S.tl||"";sc.classList.remove("low");lastS=-1;return}
-  const rem=Math.max(0,Math.ceil((S.tend-Date.now())/1000));sc.hidden=false;sc.textContent=rem;sc.classList.toggle("low",rem<=3);
-  const local=!TVL||TVC;
-  if(rem!==lastS&&rem>0&&rem<=3&&local)sfx("tick");
-  if(lastS>0&&rem===0&&!TVC){S.tend=0;if(S.phase==="play")strike();else if(S.phase==="steal"){award(S.ctrl,"holds on");render()}}
-  lastS=rem;
+/* Clocks. Only the host's device keeps time; it writes the number to show into the game
+   (S.clk for the board, S.fm.clk for Fast Money) and the TV just draws that number,
+   so a TV whose own clock is off still shows the right countdown. */
+const fmDefault=f=>/rev|final/.test(f.step)?0:f.left?Math.ceil(f.left/1000):(f.step==="p2ready"||f.step==="p2")?25:20;
+let lastB=null,lastF=null;
+function paintClocks(){
+  const sc=$("sclock"),b=S.view==="board"?S.clk:null;
+  sc.hidden=b==null;if(b!=null){sc.textContent=b;sc.classList.toggle("low",b<=3)}
+  if(S.view==="fm"&&S.fm){const v=S.fm.clk!=null?S.fm.clk:fmDefault(S.fm),c=$("clock");c.textContent=v;c.classList.toggle("low",!!S.fm.end&&v<=5||S.fm.clk===0)}
+}
+function clockFx(){
+  const b=S.view==="board"?S.clk:null,f=S.view==="fm"&&S.fm?S.fm.clk:null;
+  if(b!=null&&lastB!=null&&b<lastB&&b>0&&b<=3)sfx("tick");
+  if(f!=null&&lastF!=null&&f<lastF&&f>0&&f<=5)sfx("tick");
+  lastB=b;lastF=f;
+}
+if(!TVC_EARLY())setInterval(()=>{
+  let ch=false;
+  if(S.tend){const v=Math.max(0,Math.ceil((S.tend-Date.now())/1000));if(v!==S.clk){S.clk=v;ch=true}if(v===0){S.tend=0;ch=true;fire("buzz","Time!")}}
+  if(S.fm){const f=S.fm,v=f.end?Math.max(0,Math.ceil((f.end-Date.now())/1000)):fmDefault(f);
+    if(v!==f.clk){f.clk=v;ch=true}
+    if(f.end&&v===0){fmTimeUp();fire("buzz","Time's up!");return}}
+  if(ch){paintClocks();if(!TVL)clockFx();save();if(S.tend===0&&S.clk===0)renderActs()}
 },200);
 
 /* ---------- TV link: the phone runs the game, the TV shows the board ----------
