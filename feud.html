@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Family Feud</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* Same harvest game-show look as jeopardy.html and chain.html: cranberry ground, gold letters, pumpkin accent. */
+:root{color-scheme:dark;--bg:#2a0a14;--tile:#5c1428;--tile2:#741a33;--gold:#f6b93b;--pump:#ef7d1a;--ink:#fff4e6;--mute:#d9b8a8;--line:#ffffff1f;--red:#e0321f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(1200px 600px at 50% -10%,#4a1020,var(--bg));color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+button,select{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;justify-content:space-between;padding:16px max(3vw,14px) 10px}
+h1{font:400 clamp(26px,4vw,42px)/1.05 "Alfa Slab One",Georgia,serif;margin:0;color:var(--gold);text-shadow:0 3px 0 #0006}
+h1 span{color:var(--ink)}
+.brand{display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px}
+.brand svg{width:clamp(48px,6vw,72px);height:clamp(48px,6vw,72px);flex:none;animation:bob 1.6s ease-in-out infinite;transform-origin:50% 90%}
+.tools{display:flex;flex-wrap:wrap;gap:8px}
+.btn{min-height:44px;padding:0 16px;border-radius:10px;background:#ffffff14;border:1px solid var(--line);font-weight:600}
+a.btn{display:inline-flex;align-items:center;color:var(--ink);text-decoration:none}
+.btn:hover{background:#ffffff24}
+.btn.hot{background:var(--pump);border-color:transparent;color:#2a0a14;font-weight:800}
+.btn.hot:hover{background:#ff9338}
+.btn.warn{background:#b3261e;border-color:transparent}
+.btn.good{background:#2e7d32;border-color:transparent}
+.btn:disabled{opacity:.4;cursor:default}
+.seg{display:flex;border:1px solid var(--line);border-radius:12px;overflow:hidden;flex-wrap:wrap}
+.seg button{min-height:44px;padding:0 14px;font-weight:600;background:#ffffff0d}
+.seg button[aria-pressed=true]{background:var(--gold);color:#2a0a14;font-weight:800}
+main{padding:0 max(3vw,14px)}
+.round{text-align:center;color:var(--pump);font-weight:800;font-size:clamp(14px,1.6vw,18px)}
+.status{text-align:center;font:400 clamp(20px,2.8vw,36px)/1.2 "Alfa Slab One",Georgia,serif;margin:2px auto 12px;text-wrap:balance;max-width:1100px}
+.status b{color:var(--gold);font-weight:400}
+.frame{max-width:1100px;margin:0 auto;padding:clamp(10px,1.6vw,18px);border-radius:22px;background:linear-gradient(#3b0d1b,#22070f);border:4px solid var(--gold);box-shadow:0 0 0 4px #2a0a14,0 0 40px #f6b93b33;position:relative}
+.bank{display:flex;justify-content:center;align-items:center;gap:14px;margin:0 0 12px}
+.bank .num{font:400 clamp(34px,5vw,60px)/1 "Alfa Slab One",Georgia,serif;color:var(--gold);background:#120307;border:3px solid var(--gold);border-radius:14px;padding:6px 22px;min-width:3.2em;text-align:center}
+.bank small{color:var(--mute);font-weight:600}
+.board{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-flow:column;gap:clamp(6px,1vw,12px)}
+.slot{position:relative;display:flex;align-items:center;min-height:clamp(52px,9vh,88px);border-radius:10px;background:linear-gradient(#6a1830,var(--tile));box-shadow:inset 0 2px 0 #ffffff1a,inset 0 -4px 0 #0005;padding:0 12px;text-align:left;perspective:600px}
+.slot:not(:disabled):hover{background:linear-gradient(#80203b,#6a1830)}
+.slot:disabled{cursor:default}
+.oval{margin:auto;display:grid;place-items:center;width:clamp(48px,6vw,72px);height:clamp(34px,5.4vh,50px);border-radius:50%;background:#120307;border:3px solid var(--gold);font:400 clamp(20px,2.6vw,30px)/1 "Alfa Slab One",Georgia,serif;color:var(--gold)}
+.ghost{position:absolute;left:12px;right:12px;bottom:4px;font-size:13px;color:#ffffffa0;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
+.slot.on{background:linear-gradient(#ffd36e,var(--gold));color:#2a0a14;animation:flip .45s ease-out both}
+.slot.on .ans{flex:1;font:400 clamp(17px,2.3vw,30px)/1.1 "Alfa Slab One",Georgia,serif;text-transform:uppercase;overflow-wrap:anywhere}
+.slot.on .p{flex:none;margin-left:10px;font:400 clamp(20px,2.6vw,34px)/1 "Alfa Slab One",Georgia,serif;background:#2a0a14;color:var(--gold);border-radius:8px;padding:6px 10px;min-width:2.2em;text-align:center}
+.slot.empty{background:#ffffff08;box-shadow:none}
+.strikes{display:flex;justify-content:center;gap:10px;margin-top:12px;min-height:44px}
+.strikes span{font:400 clamp(28px,4vw,44px)/1 "Alfa Slab One",Georgia,serif;color:#ffffff1c}
+.strikes span.hit{color:var(--red);text-shadow:0 0 18px #e0321f99}
+.bigx{position:fixed;inset:0;display:none;place-items:center;z-index:30;pointer-events:none;background:#0006}
+.bigx.show{display:grid}
+.bigx div{display:flex;gap:3vw}
+.bigx span{font:400 min(34vw,46vh)/1 "Alfa Slab One",Georgia,serif;color:var(--red);-webkit-text-stroke:6px #fff4e6;animation:pop .35s ease-out both}
+.acts{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center;margin:16px auto 0;max-width:1000px;min-height:52px}
+.big{min-height:52px;padding:0 22px;font-size:18px}
+.lbl{color:var(--mute);font-weight:600;font-size:14px}
+.teams{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;max-width:1100px;margin:18px auto 0;padding-bottom:20px}
+.team{background:#ffffff0f;border:2px solid var(--line);border-radius:14px;padding:12px 14px;width:min(280px,100%);display:grid;gap:6px;text-align:center}
+.team.up{border-color:var(--pump);background:#ef7d1a1f}
+.team input{font:600 16px Archivo,sans-serif;text-align:center;background:transparent;border:0;border-bottom:1px dashed #ffffff40;color:var(--ink);padding:4px;width:100%}
+.score{font:400 clamp(30px,3.6vw,44px)/1.1 "Alfa Slab One",Georgia,serif;color:var(--gold);white-space:nowrap}
+.uptag{font-weight:800;color:var(--pump);font-size:13px;text-transform:uppercase;letter-spacing:.06em;min-height:20px}
+.adj{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+.adj button{min-width:44px;min-height:36px;border-radius:8px;background:#ffffff14;font-size:13px;font-weight:600;padding:0 8px}
+.note{text-align:center;color:var(--mute);font-size:13px;margin:0 auto;padding-bottom:24px;max-width:760px}
+/* Fast Money */
+.fmtop{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px}
+.fmtop .clock{font:400 clamp(30px,4.4vw,54px)/1 "Alfa Slab One",Georgia,serif;color:var(--gold);background:#120307;border:3px solid var(--gold);border-radius:12px;padding:4px 16px;min-width:2.4em;text-align:center}
+.fmtop .clock.low{color:var(--red);border-color:var(--red)}
+.fmtop .tot{text-align:right;font:400 clamp(16px,2vw,22px)/1.1 "Alfa Slab One",Georgia,serif;color:var(--mute)}
+.fmtop .tot b{display:block;font-size:clamp(34px,5vw,60px);color:var(--gold);font-weight:400}
+.fmgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(8px,1.4vw,18px)}
+.fmcol{display:grid;gap:8px}
+.fmcol h3{margin:0;text-align:center;color:var(--pump);font-size:15px;text-transform:uppercase;letter-spacing:.06em}
+.fmr{display:flex;gap:6px;min-height:clamp(44px,7vh,66px)}
+.fmr .t,.fmr .p{display:flex;align-items:center;border-radius:8px;background:linear-gradient(#6a1830,var(--tile));font:400 clamp(15px,2vw,26px)/1.1 "Alfa Slab One",Georgia,serif;text-transform:uppercase;padding:0 12px}
+.fmr .t{flex:1;overflow-wrap:anywhere}
+.fmr .p{flex:none;width:3.2em;justify-content:center;background:#120307;color:var(--gold)}
+.fmr.on .t{background:linear-gradient(#ffd36e,var(--gold));color:#2a0a14}
+.fmhost{max-width:1100px;margin:16px auto 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.fmhost .col{background:#ffffff0c;border:1px solid var(--line);border-radius:14px;padding:12px;display:grid;gap:10px;align-content:start}
+.fmhost h3{margin:0;color:var(--gold);font-size:16px}
+.hr{display:grid;gap:6px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.hr .q{font-weight:600;font-size:14px;color:var(--mute)}
+.hr .row{display:flex;gap:6px;flex-wrap:wrap}
+.hr input,.hr select{font:16px Archivo,sans-serif;min-height:44px;border-radius:8px;border:1px solid #ffffff40;background:#ffffff10;color:var(--ink);padding:0 10px}
+.hr input{flex:1 1 9em}.hr select{flex:1 1 11em}
+.hr select option{color:#111}
+.hr button{min-height:44px;padding:0 12px;border-radius:8px;background:#ffffff14;border:1px solid var(--line);font-weight:700}
+.hr button[aria-pressed=true]{background:var(--gold);color:#2a0a14}
+/* host + TV (same as chain.html) */
+.host{position:fixed;left:clamp(6px,2vw,28px);bottom:clamp(6px,2vw,24px);width:clamp(84px,10vw,140px);pointer-events:none;z-index:5}
+.host svg{width:100%;aspect-ratio:1;display:block;transform-origin:50% 95%}
+.host.talk svg{animation:talk .28s ease-in-out infinite}
+.bubble{position:absolute;bottom:98%;left:4px;background:#fff4e6;color:#2a0a14;font-weight:800;font-size:clamp(13px,1.4vw,16px);line-height:1.25;padding:8px 12px;border-radius:14px 14px 14px 4px;width:max-content;max-width:min(300px,70vw);opacity:0;transition:opacity .2s}
+.bubble.show{opacity:1}
+.tvbar{max-width:1100px;margin:0 auto 12px;padding:10px 14px;border-radius:12px;background:#ffffff12;border:1px solid var(--line);display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:center;text-align:center}
+.tvbar[hidden]{display:none}
+.tvbar b.code{font:400 28px/1 "Alfa Slab One",Georgia,serif;color:var(--gold);letter-spacing:.12em}
+.tvbar input{font:600 18px Archivo,sans-serif;width:6em;text-align:center;text-transform:uppercase;padding:8px;border-radius:8px;border:1px solid #ffffff40;background:#ffffff10;color:var(--ink)}
+.tvbar .warnTxt{color:#ff8a7a;font-weight:700}
+.tvmode .tools>*:not(#fsBtn),.tvmode .note,.tvmode .adj,.tvmode .acts,.tvmode .fmhost,.tvmode .ghost{display:none}
+.tvmode .teams,.tvmode .board{pointer-events:none}
+.tvmode header{padding-top:8px;padding-bottom:4px}.tvmode .tvbar{padding:4px 14px;margin-bottom:6px}
+.tvtap{position:fixed;inset:0;z-index:40;background:#2a0a14ee;display:grid;place-items:center;font:400 clamp(28px,5vw,56px)/1.2 "Alfa Slab One",Georgia,serif;color:var(--gold);text-align:center;padding:20px}
+[hidden]{display:none!important}
+@keyframes bob{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg) translateY(-3px)}}
+@keyframes talk{0%,100%{transform:rotate(-3deg) scaleY(1)}50%{transform:rotate(3deg) scaleY(.94)}}
+@keyframes pop{0%{transform:scale(.4);opacity:0}60%{transform:scale(1.12);opacity:1}100%{transform:scale(1)}}
+@keyframes flip{0%{transform:rotateX(90deg)}100%{transform:rotateX(0)}}
+@media(max-width:600px){.board{grid-template-columns:minmax(0,1fr);grid-auto-flow:row}.board .slot{grid-row:auto!important}.team{width:calc(50% - 6px)}.fmhost{grid-template-columns:minmax(0,1fr)}.fmr .p{width:2.6em}}
+@media(prefers-reduced-motion:reduce){.brand svg,.host.talk svg,.slot.on,.bigx span{animation:none}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <radialGradient id="tkBody" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#a5643a"/><stop offset="1" stop-color="#5a3018"/></radialGradient>
+    <symbol id="tk" viewBox="0 0 100 100">
+      <g transform="translate(50 58)">
+        <ellipse rx="9" ry="34" fill="#c0392b" transform="rotate(-75) translate(0 -20)"/>
+        <ellipse rx="9" ry="36" fill="#ef7d1a" transform="rotate(-50) translate(0 -22)"/>
+        <ellipse rx="9" ry="38" fill="#f6b93b" transform="rotate(-25) translate(0 -24)"/>
+        <ellipse rx="9" ry="39" fill="#8e4a22" transform="rotate(0) translate(0 -25)"/>
+        <ellipse rx="9" ry="38" fill="#f6b93b" transform="rotate(25) translate(0 -24)"/>
+        <ellipse rx="9" ry="36" fill="#ef7d1a" transform="rotate(50) translate(0 -22)"/>
+        <ellipse rx="9" ry="34" fill="#c0392b" transform="rotate(75) translate(0 -20)"/>
+        <path d="M-6 26v9m-4 0h8M6 26v9m-4 0h8" stroke="#f39c12" stroke-width="3" stroke-linecap="round" fill="none"/>
+        <ellipse cy="10" rx="21" ry="20" fill="url(#tkBody)"/>
+        <ellipse cy="16" rx="12" ry="9" fill="#ffffff14"/>
+        <circle cy="-14" r="11" fill="#d9a77a"/>
+        <circle cx="-4" cy="-17" r="2.4" fill="#1b0b06"/><circle cx="4" cy="-17" r="2.4" fill="#1b0b06"/>
+        <circle cx="-3.3" cy="-17.8" r=".8" fill="#fff"/><circle cx="4.7" cy="-17.8" r=".8" fill="#fff"/>
+        <path d="M-4 -12h8l-4 6z" fill="#f39c12"/>
+        <path d="M2 -9c4 2 4 8 1 11c-2-3-3-7-1-11z" fill="#d62828"/>
+      </g>
+    </symbol>
+    <symbol id="tkc" viewBox="0 0 100 100">
+      <use href="#tk" x="0" y="6" width="100" height="100"/>
+      <path d="M31 64q19-6 38 0l4 31H27z" fill="#d4a017"/>
+      <path d="M50 63l-6 12 6 20 6-20z" fill="#fff"/><path d="M50 66l-2 4 2 14 2-14z" fill="#8b1a1a"/>
+      <path d="M44 63l-5 14 8-3zM56 63l5 14-8-3z" fill="#b8860b"/>
+      <path d="M37 45q0-16 13-16t13 16" fill="none" stroke="#222" stroke-width="2.6"/>
+      <rect x="34" y="42" width="6" height="9" rx="2.5" fill="#222"/><rect x="60" y="42" width="6" height="9" rx="2.5" fill="#222"/>
+      <path d="M37 50q2 9 9 8" fill="none" stroke="#222" stroke-width="1.8"/><circle cx="46.5" cy="58" r="2" fill="#444"/>
+    </symbol>
+  </defs>
+</svg>
+<header>
+  <div class="brand"><svg aria-hidden="true"><use href="#tk"/></svg><h1>Family <span>Feud</span></h1></div>
+  <div class="tools">
+    <a class="btn" href="./">⏱ Fishbowl</a>
+    <a class="btn" href="jeopardy.html">🦃 Jeopardy</a>
+    <a class="btn" href="chain.html">🔗 Chain</a>
+    <button class="btn" id="sndBtn" aria-pressed="true">Sound: on</button>
+    <button class="btn" id="voiceBtn" aria-pressed="true">Host voice: on</button>
+    <button class="btn" id="peekBtn" aria-pressed="false">👁 Answers: hidden</button>
+    <button class="btn hot" id="nextBtn">Next survey</button>
+    <button class="btn" id="fmBtn">⚡ Fast Money</button>
+    <button class="btn" id="tvBtn">📺 TV</button>
+    <button class="btn" id="fsBtn">Full screen</button>
+    <button class="btn" id="resetBtn">New game</button>
+  </div>
+</header>
+<main>
+  <div class="tvbar" id="tvBar" hidden></div>
+  <div class="round" id="round"></div>
+  <div class="status" id="status" aria-live="polite"></div>
+  <div class="frame" id="boardView">
+    <div class="bank"><small>Bank</small><span class="num" id="bank">0</span><small id="multTag"></small></div>
+    <div class="board" id="board"></div>
+    <div class="strikes" id="strikes"></div>
+  </div>
+  <div class="frame" id="fmView" hidden>
+    <div class="fmtop"><span class="clock" id="clock">20</span><span class="tot">Total<b id="fmTot">0</b></span></div>
+    <div class="fmgrid" id="fmGrid"></div>
+  </div>
+  <div class="fmhost" id="fmHost" hidden></div>
+  <div class="acts" id="acts"></div>
+  <div class="teams" id="teams"></div>
+  <p class="note">Face-off: one player from each team buzzes in; tap the answer if it's on the board. Pick the team that plays, then they go down the line naming answers. Tap a tile for a right answer, ✗ for a wrong one. Clear the board to bank the points. Three strikes and the other team gets one guess to steal everything. Round 3 is double points, round 4 and up are triple. Keys: 1–8 reveal, X strike, N next survey.</p>
+</main>
+<div class="bigx" id="bigX"><div></div></div>
+<div class="host" id="host" aria-hidden="true"><div class="bubble" id="bubble"></div><svg><use href="#tkc"/></svg></div>
+
+<script>
+{
+/* Survey format: Question|Answer points|Answer points… (6–8 answers each, written Feud-style for the family) */
+const SURVEYS=`Name something people do the day after Thanksgiving|Eat leftovers 31|Shop 26|Sleep in 12|Decorate for Christmas 10|Watch football 8|Exercise 5|Nap 4
+Name something you'd find in a junk drawer|Batteries 24|Rubber bands 17|Pens 15|Tape 11|Scissors 10|Keys 8|Takeout menus 6|Twist ties 4
+Name something people lose all the time|Keys 38|Phone 20|TV remote 12|Glasses 9|Socks 7|Wallet 5|Hair ties 4
+Name something a dog does that a cat won't|Fetch 32|Go on walks 19|Wag its tail 14|Bark 11|Swim 8|Ride in the car 6|Come when called 5
+Name a sport where players wear helmets|Football 40|Hockey 19|Baseball 13|Lacrosse 8|Biking 7|Skiing 5|Motocross 3
+Name something you need to build a snowman|Snow 33|Carrot 22|Scarf 12|Hat 10|Coal 9|Sticks 7|Gloves 4
+Name something parents say over and over|Clean your room 27|Because I said so 22|Brush your teeth 13|Turn that off 11|Go to bed 9|Shut the door 7|Stop fighting 6
+Name something that's hard to do with your eyes closed|Walk 30|Read 22|Drive 16|Eat 9|Cook 7|Text 6|Put on makeup 4
+Name something you see at a baseball game|Hot dogs 26|Mascot 16|Peanuts 13|Foul ball 12|Umpire 10|The wave 7|Kiss cam 5|Bat boy 3
+Name a reason you might be late for church|Overslept 36|Kids not ready 22|Can't find shoes 11|Traffic 9|Car trouble 7|Long breakfast 5|Bad hair day 4
+Name something that has lots of buttons|Remote 33|Keyboard 20|Shirt 14|Phone 9|Calculator 8|Elevator 6|Game controller 5
+Name something you pack for a road trip|Snacks 38|Phone charger 14|Pillow 12|Music 9|Games 8|Blanket 7|Drinks 6
+Name a reason someone yells at the TV|Bad call by the ref 35|Their team is losing 24|Game show answer 11|Scary movie 9|Loud commercial 7|Remote won't work 6|Cable went out 5
+Name something people put on a hot dog|Ketchup 34|Mustard 28|Relish 13|Onions 10|Chili 7|Cheese 5|Sauerkraut 3
+Name an animal you'd see on a farm|Cow 30|Pig 22|Chicken 18|Horse 13|Sheep 8|Goat 5|Duck 3
+Name something kids beg their parents for|Candy 25|A phone 20|Video games 16|A pet 14|Toys 10|Stay up late 7|Money 5
+Name something that gets passed around the Thanksgiving table|Mashed potatoes 26|Gravy 21|Stuffing 15|Rolls 13|Turkey 11|Cranberry sauce 7|Green beans 4
+Name something you'd find in a teenager's bedroom|Dirty clothes 34|Phone charger 14|Video games 13|Food wrappers 11|Posters 9|Headphones 7|Dirty dishes 6
+Name a word that comes after "Christmas"|Tree 35|Eve 20|Lights 15|Carol 10|Card 8|Present 5|Cookie 3
+Name something people do while waiting in a long line|Look at their phone 45|Complain 15|Talk 11|Tap their foot 9|People watch 7|Leave 5|Read 3
+Name something you think of with pirates|Ship 22|Eye patch 20|Parrot 16|Treasure 14|Sword 10|Peg leg 8|Hook 6
+Name something people are afraid of|Spiders 30|Snakes 22|Heights 17|The dark 10|Clowns 8|Public speaking 6|The dentist 4
+Name something you do at a birthday party|Eat cake 34|Sing 22|Open presents 18|Play games 10|Blow out candles 8|Hit a piñata 5
+Name a job where you wear a uniform|Police officer 28|Nurse 18|Firefighter 15|Soldier 12|Mail carrier 9|Chef 7|Pilot 5|Athlete 3
+Name something people do to stay warm in winter|Wear a coat 30|Drink hot cocoa 18|Sit by the fire 16|Use a blanket 14|Turn up the heat 10|Wear gloves 6|Cuddle 4
+Name something you'd see at a gas station|Gas pumps 30|Snacks 20|Cars 14|Pop 10|Lottery tickets 9|Air pump 7|Car wash 5
+Name something people do when stuck in traffic|Sing 25|Listen to the radio 20|Check their phone 17|Honk 12|Yell 10|Eat 7|Pick their nose 5
+Name something you see at the beach|Sand 26|Waves 22|Shells 15|Seagulls 12|Umbrellas 10|Lifeguard 7|Sandcastles 5
+Name a reason a kid gets sent to the principal's office|Fighting 35|Talking back 19|Cheating 12|Bullying 10|Phone in class 9|Skipping class 7|Throwing things 5
+Name a fruit that's round|Orange 32|Apple 28|Grape 12|Grapefruit 9|Cherry 7|Peach 6|Melon 4
+Name something you might find in a Christmas stocking|Candy 34|Socks 14|An orange 12|Gift card 10|Small toy 10|Coal 8|Toothbrush 5
+Name something you hear at a football game|Crowd cheering 28|Whistle 20|Marching band 16|Announcer 13|National anthem 9|Air horn 6|Booing 5
+Name something that comes in a pair|Shoes 33|Socks 22|Earrings 12|Gloves 10|Twins 8|Dice 6|Chopsticks 5
+Name a place you shouldn't fall asleep|Behind the wheel 36|At work 20|Church 14|School 12|In the bathtub 7|Movie theater 6|Dentist chair 3
+Name something people collect|Stamps 26|Coins 24|Baseball cards 18|Rocks 9|Dolls 8|Comic books 7|Shells 5
+Name something kids do on a snow day|Go sledding 30|Build a snowman 21|Sleep in 14|Snowball fight 12|Drink hot cocoa 9|Watch movies 7|Shovel 4
+Name something people wear on their head|Hat 40|Helmet 18|Headband 11|Sunglasses 9|Crown 8|Bandana 6|Earmuffs 4
+Name something you'd find in a doctor's office|Stethoscope 24|Magazines 18|Thermometer 14|Tongue depressor 12|Exam table 10|Scale 9|Sick people 7
+Name a superpower you'd want|Flying 40|Invisibility 20|Super strength 13|Teleporting 10|Reading minds 8|Super speed 6
+Name something you can't do when the power goes out|Watch TV 30|Charge your phone 20|Cook 14|Use the internet 12|See at night 10|Use the microwave 6|Do laundry 4
+Name something a kid takes to school|Backpack 33|Lunch 22|Pencil 14|Homework 10|Water bottle 8|Books 7|Laptop 4
+Name a pizza topping|Pepperoni 41|Sausage 17|Mushrooms 12|Extra cheese 9|Pineapple 7|Onions 5|Olives 4|Bacon 3
+Name something people do when they can't sleep|Count sheep 26|Watch TV 20|Look at their phone 17|Read 13|Drink warm milk 9|Toss and turn 7|Get a snack 5
+Name an excuse for not doing your homework|The dog ate it 40|Forgot 20|Too busy 13|Left it at home 10|Didn't understand it 8|Was sick 6
+Name something with wheels|Car 38|Bike 22|Skateboard 11|Bus 9|Wagon 7|Shopping cart 6|Wheelchair 4
+Name something you think of with Thanksgiving|Turkey 52|Pumpkin pie 13|Pilgrims 10|Football 9|Family 7|Parade 5|Stuffing 3
+Name a reason you'd leave a party early|Tired 31|Sick 19|Bored 17|Work in the morning 12|Babysitter 9|Too crowded 6|Drama 4
+Name something that's sticky|Glue 30|Tape 22|Honey 18|Gum 13|Syrup 9|Candy 5
+Name an animal you'd see at the zoo|Lion 26|Monkey 20|Elephant 18|Giraffe 13|Zebra 9|Tiger 7|Penguin 5
+Name a chore kids hate|Dishes 30|Cleaning their room 25|Taking out the trash 15|Laundry 11|Mowing the lawn 8|Vacuuming 6|Cleaning the bathroom 4
+Name something you do at a sleepover|Watch movies 30|Stay up late 22|Eat snacks 15|Pillow fight 11|Play games 9|Tell scary stories 6|Prank calls 4
+Name something people do at the gym|Lift weights 38|Run on the treadmill 22|Sweat 11|Stretch 9|Check themselves in the mirror 8|Swim 5|Take selfies 4
+Name something you'd find in Grandma's purse|Tissues 28|Candy 22|Lipstick 14|Wallet 12|Glasses 9|Coupons 7|Pictures of grandkids 5
+Name something that melts|Ice 40|Snow 18|Chocolate 15|Ice cream 12|Butter 7|Cheese 5|Candles 3
+Name a reason to get up in the middle of the night|Bathroom 48|Drink of water 15|Bad dream 10|Baby crying 9|Snack 7|Weird noise 5|Dog needs out 4`;
+const FASTMONEY=`Name a month with cold weather|January 38|December 27|February 21|November 9|March 4
+Name something you eat with a spoon|Cereal 36|Soup 32|Ice cream 17|Yogurt 9|Pudding 5
+Name something you do before bed|Brush your teeth 43|Pray 17|Read 13|Put on pajamas 12|Set an alarm 7|Watch TV 5
+Name a color for a car|Black 30|White 24|Red 20|Silver 13|Blue 10
+Name something in a first aid kit|Band-Aids 54|Gauze 14|Ointment 11|Tape 8|Scissors 6|Gloves 4
+Name a Christmas tree decoration|Lights 37|Ornaments 31|Star 17|Tinsel 8|Candy canes 5
+Name something people drink when they're sick|Water 30|Tea 26|Ginger ale 18|Orange juice 12|Gatorade 9
+Name an animal with stripes|Zebra 52|Tiger 30|Skunk 9|Bee 5
+Name something you take to the beach|Towel 35|Sunscreen 27|Umbrella 14|Chair 10|Cooler 8
+Name a kind of pie|Apple 40|Pumpkin 28|Cherry 15|Pecan 9|Blueberry 5
+Name something that flies|Bird 42|Airplane 33|Kite 9|Bug 8|Helicopter 6
+Name a vegetable kids won't eat|Broccoli 40|Brussels sprouts 24|Spinach 13|Peas 10|Carrots 6|Asparagus 4
+Name something you plug in|Phone charger 36|Lamp 20|TV 18|Toaster 10|Computer 9
+Name a breed of dog|Lab 34|German shepherd 20|Golden retriever 18|Poodle 12|Bulldog 9
+Name something kept in the garage|Car 40|Tools 30|Bikes 10|Lawn mower 9|Boxes 7
+Name a board game|Monopoly 45|Scrabble 15|Clue 13|Chutes and Ladders 10|Candy Land 9|Sorry 6
+Name something people do on a Sunday|Go to church 40|Watch football 22|Nap 14|Sleep in 10|Eat a big dinner 8
+Name a reason a phone stops working|Dead battery 45|Dropped it 25|Got wet 15|Too old 8|Cracked screen 5`;
+const parse=txt=>txt.trim().split("\n").map(l=>{const [q,...as]=l.split("|");return{q:q.trim(),a:as.map(x=>{const m=x.trim().match(/^(.*\S)\s+(\d+)$/);return{t:m[1],p:+m[2]}}).sort((x,y)=>y.p-x.p)}});
+const SV=parse(SURVEYS),FM=parse(FASTMONEY);
+const KEY="tg-feud-v1";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+
+let S,TVL=null,TVC=null,peek=false;
+const sv=()=>SV[S.si];
+const autoMult=r=>r<=2?1:r===3?2:3;
+const other=()=>1-S.ctrl;
+function startSurvey(){
+  let pool=SV.map((_,i)=>i).filter(i=>!S.played.includes(i));
+  if(!pool.length){S.played=[];pool=SV.map((_,i)=>i)}
+  S.si=pick(pool);S.played.push(S.si);
+  S.rev=sv().a.map(()=>false);S.strikes=0;S.bank=0;S.phase="play";S.msg="";S.mult=autoMult(S.round);S.view="board";
+}
+function fresh(){return{teams:[{n:"Team 1",s:0},{n:"Team 2",s:0}],round:1,ctrl:0,played:[],ev:{n:0},fm:null}}
+try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!S||!S.teams||!SV[S.si]||!S.rev||S.rev.length!==SV[S.si].a.length){S=fresh();startSurvey()}
+const save=()=>{if(TVC)return;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+
+/* ---------- drawing ---------- */
+const multName=m=>m===1?"":m===2?"Double points":"Triple points";
+function renderBoard(){
+  const a=sv().a,rows=Math.ceil(Math.max(a.length,6)/2),n=rows*2;
+  $("board").style.gridTemplateRows=`repeat(${rows},auto)`;
+  let h="";
+  for(let i=0;i<n;i++){
+    const x=a[i],r=(i%rows)+1;
+    if(!x){h+=`<div class="slot empty" style="grid-row:${r}"></div>`;continue}
+    if(S.rev[i])h+=`<button class="slot on" style="grid-row:${r}" disabled><span class="ans">${esc(x.t)}</span><span class="p">${x.p}</span></button>`;
+    else h+=`<button class="slot" style="grid-row:${r}" data-i="${i}" ${TVC?"disabled":""} aria-label="Reveal answer ${i+1}"><span class="oval">${i+1}</span>${showPeek()?`<span class="ghost">${esc(x.t)} · ${x.p}</span>`:""}</button>`;
+  }
+  $("board").innerHTML=h;
+  $("bank").textContent=S.bank;
+  $("multTag").textContent=multName(S.mult);
+  $("strikes").innerHTML=[0,1,2].map(k=>`<span class="${k<S.strikes?"hit":""}">✗</span>`).join("");
+}
+function renderStatus(){
+  if(S.view==="fm"){$("round").textContent="Bonus round";$("status").innerHTML="⚡ <b>Fast Money</b>: 200 points to win";return}
+  $("round").textContent="Round "+S.round+(S.mult>1?" · "+multName(S.mult):"");
+  const t=esc(S.teams[S.ctrl].n),o=esc(S.teams[other()].n);
+  let line=esc(sv().q);
+  if(S.phase==="steal")line=`<b>${o}</b> can steal! One guess for ${S.bank}.`;
+  else if(S.phase==="done")line=esc(S.msg||"Round over");
+  $("status").innerHTML=line;
+}
+function renderActs(){
+  let h="";
+  if(S.view==="fm"){
+    h=`<button class="btn big hot" data-a="t20">▶ 20 sec</button><button class="btn big hot" data-a="t25">▶ 25 sec</button><button class="btn big" data-a="tstop">Stop clock</button>
+    <button class="btn big" data-a="hide" aria-pressed="${!!S.fm.hide}">${S.fm.hide?"Show":"Hide"} player 1 on TV</button><button class="btn big" data-a="fmnew">New questions</button><button class="btn big" data-a="board">Back to board</button>`;
+  }else if(S.phase==="play"){
+    h=`<span class="lbl">Playing:</span><div class="seg" role="group" aria-label="Team in control">${S.teams.map((t,i)=>`<button data-ctrl="${i}" aria-pressed="${i===S.ctrl}">${esc(t.n)}</button>`).join("")}</div>
+    <button class="btn big warn" data-a="x">✗ Strike</button>
+    ${S.teams.map((t,i)=>`<button class="btn big" data-award="${i}" ${S.bank?"":"disabled"}>Bank → ${esc(t.n)}</button>`).join("")}`;
+  }else if(S.phase==="steal"){
+    h=`<span class="lbl">Right answer? Tap its tile.</span><button class="btn big warn" data-a="stealno">✗ Steal missed → ${esc(S.teams[S.ctrl].n)}</button>`;
+  }else{
+    h=`${S.rev.every(Boolean)?"":`<button class="btn big" data-a="rest">Reveal the rest</button>`}<button class="btn big hot" data-a="next">Next survey ▶</button><button class="btn big" data-a="fm">⚡ Fast Money</button>`;
+  }
+  if(S.view==="board")h+=`<span class="lbl">Points:</span><div class="seg" role="group" aria-label="Point multiplier">${[1,2,3].map(m=>`<button data-mult="${m}" aria-pressed="${S.mult===m}">×${m}</button>`).join("")}</div>`;
+  $("acts").innerHTML=h;
+}
+function renderTeams(){
+  $("teams").innerHTML=S.teams.map((t,i)=>`<div class="team${S.view==="board"&&S.phase!=="done"&&i===(S.phase==="steal"?other():S.ctrl)?" up":""}">
+    <div class="uptag">${S.view==="board"&&S.phase==="play"&&i===S.ctrl?"▶ Playing":S.view==="board"&&S.phase==="steal"&&i===other()?"▶ Stealing":""}</div>
+    <input value="${esc(t.n)}" data-i="${i}" aria-label="Team name">
+    <div class="score">${t.s}</div>
+    <div class="adj"><button data-adj="-10" data-i="${i}" aria-label="Subtract 10">−10</button><button data-adj="-1" data-i="${i}" aria-label="Subtract 1">−1</button><button data-adj="1" data-i="${i}" aria-label="Add 1">+1</button><button data-adj="10" data-i="${i}" aria-label="Add 10">+10</button></div>
+  </div>`).join("");
+}
+/* Fast Money: display (everyone) + host panel (built once, so typing isn't interrupted) */
+const fmPts=(p,r)=>{const e=S.fm.a[p][r];return e.k>0?FM[S.fm.qs[r]].a[e.k-1].p:0};
+const fmTxt=(p,r)=>{const e=S.fm.a[p][r];return e.t.trim()||(e.k>0?FM[S.fm.qs[r]].a[e.k-1].t:e.k===0?"—":"")};
+const fmTotal=()=>{let s=0;for(let p=0;p<2;p++)for(let r=0;r<5;r++)if(S.fm.show[p][r])s+=fmPts(p,r);return s};
+function renderFM(){
+  $("fmGrid").innerHTML=[0,1].map(p=>`<div class="fmcol"><h3>Player ${p+1}</h3>${[0,1,2,3,4].map(r=>{
+    const on=S.fm.show[p][r]&&!(p===0&&S.fm.hide);
+    return `<div class="fmr${on?" on":""}"><span class="t">${on?esc(fmTxt(p,r)):""}</span><span class="p">${on?fmPts(p,r):""}</span></div>`}).join("")}</div>`).join("");
+  $("fmTot").textContent=fmTotal();
+}
+function buildFMHost(){
+  if(TVC)return;
+  $("fmHost").innerHTML=[0,1].map(p=>`<div class="col"><h3>Player ${p+1} answers (only you see this)</h3>${S.fm.qs.map((qi,r)=>{const e=S.fm.a[p][r];return `<div class="hr"><span class="q">${r+1}. ${esc(FM[qi].q)}</span><div class="row">
+    <input data-p="${p}" data-r="${r}" value="${esc(e.t)}" placeholder="What they said" aria-label="Player ${p+1} answer ${r+1}">
+    <select data-p="${p}" data-r="${r}" aria-label="Match on the board"><option value="-1">Match…</option><option value="0" ${e.k===0?"selected":""}>✗ Not on board (0)</option>${FM[qi].a.map((x,k)=>`<option value="${k+1}" ${e.k===k+1?"selected":""}>${esc(x.t)} (${x.p})</option>`).join("")}</select>
+    <button data-show data-p="${p}" data-r="${r}" aria-pressed="${S.fm.show[p][r]}">${S.fm.show[p][r]?"Shown":"Show"}</button></div></div>`}).join("")}</div>`).join("");
+}
+function render(){
+  const fm=S.view==="fm"&&S.fm;
+  $("boardView").hidden=!!fm;$("fmView").hidden=!fm;$("fmHost").hidden=!fm||!!TVC;
+  if(fm)renderFM();else renderBoard();
+  renderStatus();renderActs();renderTeams();save();
+}
+
+/* ---------- game moves (host only) ---------- */
+const DING=["Good answer!","Survey says… yes!","On the board!","There it is!"];
+function fire(k,t,c){S.ev={n:S.ev.n+1,k,t:t||"",c:c||0};if(!TVL)play(S.ev)}
+function award(ti,why){
+  const amt=S.bank,t=S.teams[ti];t.s+=amt;S.bank=0;S.phase="done";
+  S.msg=`${t.n} ${why||"takes the round"}: +${amt}`;
+  fire("win",`${why==="steals it"?"They stole it! ":""}${amt} points to ${t.n}!`);
+}
+function reveal(i){
+  if(S.rev[i])return;S.rev[i]=true;const x=sv().a[i];
+  if(S.phase==="done"){fire("ding","");render();return}
+  S.bank+=x.p*S.mult;
+  if(S.phase==="steal"){award(other(),"steals it")}
+  else if(S.rev.every(Boolean))award(S.ctrl,"cleared the board");
+  else fire("ding",i===0?"Number one answer!":pick(DING));
+  render();
+}
+function strike(){
+  if(S.phase!=="play")return;S.strikes=Math.min(3,S.strikes+1);
+  if(S.strikes>=3){S.phase="steal";fire("x",`Three strikes! ${S.teams[other()].n}, huddle up. You can steal!`,3)}
+  else fire("x","",S.strikes);
+  render();
+}
+function nextSurvey(){
+  if(S.view==="board"&&S.si!=null&&S.rev.some(Boolean))S.round++;
+  startSurvey();
+  fire("new",`Round ${S.round}!${S.mult>1?" "+multName(S.mult)+"!":""} Top ${sv().a.length} answers on the board. ${sv().q}.`);
+  render();
+}
+function newFM(){
+  S.fm={qs:shuffle(FM.map((_,i)=>i)).slice(0,5),a:[0,1].map(()=>[0,1,2,3,4].map(()=>({t:"",k:-1}))),show:[0,1].map(()=>[0,0,0,0,0].map(()=>false)),hide:false,end:0,len:20,won:false};
+}
+function enterFM(){if(!S.fm)newFM();S.view="fm";buildFMHost();fire("new","It's time for Fast Money! Two hundred points to win.");render()}
+function fmCheck(){if(!S.fm.won&&fmTotal()>=200){S.fm.won=true;fire("fmwin","Two hundred! You won Fast Money!")}}
+
+$("board").addEventListener("click",e=>{const b=e.target.closest(".slot[data-i]");if(!b||TVC)return;reveal(+b.dataset.i)});
+$("acts").addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b)return;const a=b.dataset.a;
+  if(b.dataset.ctrl!=null){S.ctrl=+b.dataset.ctrl;render();return}
+  if(b.dataset.mult!=null){S.mult=+b.dataset.mult;render();return}
+  if(b.dataset.award!=null){award(+b.dataset.award);render();return}
+  if(a==="x")strike();
+  else if(a==="stealno"){award(S.ctrl,"holds on");render()}
+  else if(a==="rest"){S.rev=S.rev.map(()=>true);fire("ding","");render()}
+  else if(a==="next")nextSurvey();
+  else if(a==="fm")enterFM();
+  else if(a==="board"){S.view="board";render()}
+  else if(a==="fmnew"){newFM();buildFMHost();render()}
+  else if(a==="hide"){S.fm.hide=!S.fm.hide;render()}
+  else if(a==="t20"||a==="t25"){S.fm.len=a==="t20"?20:25;S.fm.end=Date.now()+S.fm.len*1000;fire("tick","");render()}
+  else if(a==="tstop"){S.fm.end=0;render()}
+});
+$("fmHost").addEventListener("input",e=>{const el=e.target;if(el.tagName!=="INPUT")return;S.fm.a[el.dataset.p][el.dataset.r].t=el.value;render()});
+$("fmHost").addEventListener("change",e=>{const el=e.target;if(el.tagName!=="SELECT")return;S.fm.a[el.dataset.p][el.dataset.r].k=+el.value;render()});
+$("fmHost").addEventListener("click",e=>{
+  const b=e.target.closest("button[data-show]");if(!b)return;const p=+b.dataset.p,r=+b.dataset.r;
+  S.fm.show[p][r]=!S.fm.show[p][r];b.setAttribute("aria-pressed",S.fm.show[p][r]);b.textContent=S.fm.show[p][r]?"Shown":"Show";
+  if(S.fm.show[p][r])fire(fmPts(p,r)>0?"ding":"buzz","");
+  fmCheck();render();
+});
+$("nextBtn").onclick=nextSurvey;
+$("fmBtn").onclick=enterFM;
+$("teams").addEventListener("input",e=>{if(e.target.dataset.i!=null){S.teams[e.target.dataset.i].n=e.target.value;save();renderActs()}});
+$("teams").addEventListener("click",e=>{const b=e.target.closest("button[data-adj]");if(!b)return;S.teams[b.dataset.i].s+=+b.dataset.adj;render()});
+const showPeek=()=>!TVC&&(peek||!!TVL);
+const paintPeek=()=>{$("peekBtn").textContent="👁 Answers: "+(showPeek()?"shown":"hidden");$("peekBtn").setAttribute("aria-pressed",showPeek());$("peekBtn").disabled=!!TVL};
+$("peekBtn").onclick=()=>{peek=!peek;paintPeek();render()};
+let armed=null;
+$("resetBtn").onclick=()=>{
+  const b=$("resetBtn");
+  if(!armed){b.textContent="Click again to reset";b.classList.add("warn");armed=setTimeout(()=>{armed=null;b.textContent="New game";b.classList.remove("warn")},3000);return}
+  clearTimeout(armed);armed=null;b.textContent="New game";b.classList.remove("warn");
+  S.teams.forEach(t=>t.s=0);S.round=1;S.fm=null;S.view="board";S.rev=[];nextSurvey();
+};
+$("fsBtn").onclick=()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}};
+document.addEventListener("keydown",e=>{
+  if(TVC||e.ctrlKey||e.metaKey||e.altKey||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;
+  if(S.view!=="board")return;
+  if(/^[1-8]$/.test(e.key)){const i=+e.key-1;if(sv().a[i])reveal(i)}
+  else if(e.key==="x"||e.key==="X")strike();
+  else if(e.key==="n"||e.key==="N")nextSurvey();
+});
+
+/* ---------- sound (synthesized) ---------- */
+let AC=null,sound=true,voiceOn=true;
+try{sound=localStorage.getItem(KEY+"-snd")!=="off";voiceOn=localStorage.getItem(KEY+"-voice")!=="off"}catch(e){}
+function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){return null}}if(AC.state==="suspended")AC.resume();return AC}
+function tone(type,t,f0,f1,len,vol){const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+len);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+len);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+len+.02)}
+function sfx(k){
+  if(!sound||!ac())return;const t=AC.currentTime+.02;
+  if(k==="ding"){tone("sine",t,1046,1046,.5,.32);tone("sine",t+.02,2093,2093,.35,.08)}
+  else if(k==="x"||k==="buzz"){tone("square",t,150,140,.7,.22);tone("sawtooth",t,155,145,.7,.18)}
+  else if(k==="win"||k==="fmwin"){[523,659,784,1047,784,1047].forEach((f,j)=>tone("triangle",t+j*.12,f,f,.4,.28))}
+  else if(k==="new"){tone("sine",t,660,990,.3,.25)}
+  else if(k==="tick"){tone("sine",t,880,880,.12,.2)}
+}
+function showX(c){
+  const box=$("bigX");box.firstElementChild.innerHTML=Array.from({length:c},()=>"<span>✗</span>").join("");
+  box.classList.add("show");clearTimeout(showX.t);showX.t=setTimeout(()=>box.classList.remove("show"),1300);
+}
+
+/* ---------- the host: Coach Turkey reads out what happened (same as chain.html) ---------- */
+const SS=window.speechSynthesis;let sayTok=0;
+function pickVoice(){
+  let best=null,bs=-1;
+  for(const v of SS?SS.getVoices():[]){
+    if(!/^en/i.test(v.lang))continue;let sc=0;
+    if(/natural|neural|online|premium|enhanced/i.test(v.name))sc+=20;
+    if(/guy|davis|andrew|christopher|eric|roger|brian|tom|aaron|fred|daniel|alex|male/i.test(v.name)&&!/female/i.test(v.name))sc+=30;
+    if(/en[-_]US/i.test(v.lang))sc+=4;
+    if(/novelty|whisper|bells|bubbles|cellos|zarvox|trinoids|organ|boing|jester|superstar|wobble/i.test(v.name))sc-=50;
+    if(sc>bs){bs=sc;best=v}
+  }
+  return best;
+}
+function say(text){
+  if(!text)return;
+  sayTok++;const tok=sayTok;$("bubble").textContent=text;$("bubble").classList.add("show");
+  const off=()=>{if(tok===sayTok){$("host").classList.remove("talk");setTimeout(()=>{if(tok===sayTok)$("bubble").classList.remove("show")},2500)}};
+  if(!voiceOn||!SS){off();return}
+  SS.cancel();const u=new SpeechSynthesisUtterance(text),v=pickVoice();
+  if(v)u.voice=v;u.pitch=.85;u.rate=1.05;u.onstart=()=>{if(tok===sayTok)$("host").classList.add("talk")};u.onend=u.onerror=off;
+  SS.speak(u);
+}
+let playT=null;
+function play(ev){if(!ev||!ev.k)return;clearTimeout(playT);sfx(ev.k);if(ev.k==="x")showX(ev.c||1);playT=setTimeout(()=>say(ev.t),ev.k==="x"?1100:ev.k==="win"||ev.k==="fmwin"?900:250)}
+const paintBtns=()=>{$("sndBtn").textContent="Sound: "+(sound?"on":"off");$("sndBtn").setAttribute("aria-pressed",sound);
+  $("voiceBtn").textContent=SS?"Host voice: "+(voiceOn?"on":"off"):"Host voice: not supported";$("voiceBtn").setAttribute("aria-pressed",voiceOn);$("voiceBtn").disabled=!SS};
+$("sndBtn").onclick=()=>{sound=!sound;try{localStorage.setItem(KEY+"-snd",sound?"on":"off")}catch(e){}paintBtns()};
+$("voiceBtn").onclick=()=>{voiceOn=!voiceOn;try{localStorage.setItem(KEY+"-voice",voiceOn?"on":"off")}catch(e){}if(!voiceOn&&SS)SS.cancel();paintBtns()};
+
+/* Fast Money clock (runs on every screen from the shared end time) */
+let lastRem=-1;
+setInterval(()=>{
+  if(S.view!=="fm"||!S.fm)return;
+  const rem=S.fm.end?Math.max(0,Math.ceil((S.fm.end-Date.now())/1000)):S.fm.len;
+  const c=$("clock");c.textContent=rem;c.classList.toggle("low",!!S.fm.end&&rem<=5);
+  if(S.fm.end&&lastRem>0&&rem===0&&(!TVL||TVC))sfx("buzz");
+  lastRem=S.fm.end?rem:-1;
+},200);
+
+/* ---------- TV link: the phone runs the game, the TV shows the board ----------
+   Same Big Dawg server functions as jeopardy.html and chain.html (tvHost/tvPush/tvWatch, codes live 6 hours). */
+const SRV="https://script.google.com/macros/s/AKfycbxPfcr0_vWObUwDG5-ZjuVAmiCNNFqTXo38-YpkEPfOcsEq6iehAkjhtPNVf0Az_rh_/exec";
+const api=(fn,...args)=>fetch(SRV,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({fn,args}),redirect:"follow"}).then(r=>r.json()).then(j=>{if(!j||!j.ok)throw new Error((j&&j.error)||"offline");return j.result});
+try{TVL=JSON.parse(localStorage.getItem(KEY+"-tv"))}catch(e){}
+const bar=$("tvBar");
+function paintBar(msg){
+  bar.hidden=false;paintPeek();
+  bar.innerHTML=TVL?`<span>📺 TV code</span><b class="code">${esc(TVL.code)}</b><span>On the TV, open this page, tap 📺 TV and enter the code. Your phone shows the answers, and the TV plays the sound.</span>${msg?`<span class="warnTxt">${esc(msg)}</span>`:""}<button class="btn" id="tvStop">Stop TV</button>`
+    :`<button class="btn hot" id="tvHostGo">Host from this phone</button><span>or this screen is the TV:</span><input id="tvIn" maxlength="4" placeholder="CODE" aria-label="TV code"><button class="btn" id="tvWatchGo">Watch</button>${msg?`<span class="warnTxt">${esc(msg)}</span>`:""}<button class="btn" id="tvX">✕</button>`;
+}
+$("tvBtn").onclick=()=>{if(!bar.hidden&&!TVL){bar.hidden=true;return}paintBar()};
+bar.addEventListener("click",e=>{
+  const id=e.target.id;
+  if(id==="tvX")bar.hidden=true;
+  if(id==="tvStop"){TVL=null;try{localStorage.removeItem(KEY+"-tv")}catch(x){}bar.hidden=true;paintPeek();render()}
+  if(id==="tvHostGo"){e.target.disabled=true;e.target.textContent="Getting a code…";
+    api("tvHost").then(r=>{TVL=r;try{localStorage.setItem(KEY+"-tv",JSON.stringify(r))}catch(x){}last="";paintBar();render()},err=>paintBar("Couldn't get a code: "+err.message))}
+  if(id==="tvWatchGo"){const c=$("tvIn").value.toUpperCase().replace(/[^A-Z]/g,"");if(c.length===4)location.search="?tv="+c}
+});
+bar.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="tvIn")$("tvWatchGo").click()});
+let last="",busy=false;
+function hostLoop(){
+  if(!TVL||busy)return;
+  const v=JSON.stringify({S,snd:sound,vo:voiceOn});if(v===last)return;
+  busy=true;api("tvPush",TVL.code,TVL.key,JSON.parse(v)).then(()=>{last=v;busy=false;if(bar.querySelector(".warnTxt"))paintBar()},err=>{busy=false;
+    if(/No game/.test(err.message)){TVL=null;try{localStorage.removeItem(KEY+"-tv")}catch(x){}paintBar("That TV code expired. Tap Host from this phone for a new one.");render()}
+    else paintBar("TV not reached, retrying…")});
+}
+TVC=(new URLSearchParams(location.search).get("tv")||"").toUpperCase().replace(/[^A-Z]/g,"").slice(0,4)||null;
+if(TVC){
+  TVL=null;document.body.classList.add("tvmode");
+  bar.hidden=false;bar.innerHTML=`<span>📺 Watching game</span><b class="code">${esc(TVC)}</b><span id="tvMsg"></span>`;
+  document.body.insertAdjacentHTML("beforeend",`<div class="tvtap" id="tvTap">📺 Tap to start the TV<br><small style="font-size:.45em;color:var(--ink)">(lets it play the sound and the host's voice)</small></div>`);
+  $("tvTap").onclick=()=>{ac();if(SS){const u=new SpeechSynthesisUtterance(" ");u.volume=0;SS.speak(u)}$("tvTap").remove()};
+  let waiting=false,lastEv=null,lastV="";
+  setInterval(()=>{if(waiting)return;waiting=true;api("tvWatch",TVC).then(v=>{waiting=false;$("tvMsg").textContent=v?"":"Waiting for the host…";
+    if(!v||!v.S||!SV[v.S.si])return;sound=v.snd;voiceOn=v.vo;
+    const j=JSON.stringify(v.S);if(j!==lastV){lastV=j;S=v.S;render()}
+    if(lastEv!==null&&S.ev.n!==lastEv)play(S.ev);lastEv=S.ev.n;
+  },err=>{waiting=false;$("tvMsg").textContent=/No game/.test(err.message)?"No game with that code. Check it on the host's phone.":"Reconnecting…"})},1000);
+}else{
+  if(TVL)paintBar();
+  if(S.view==="fm"&&S.fm)buildFMHost();
+  setInterval(hostLoop,400);
+}
+paintBtns();paintPeek();render();
+}
+</script>
+</body>
+</html>
