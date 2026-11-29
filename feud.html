@@ -324,10 +324,10 @@ function renderActs(){
     h=`<button class="btn" data-a="fmnew">New questions</button><button class="btn" data-a="board">Back to board</button>`;
   }else if(S.phase==="play"){
     h=`<span class="lbl">Playing:</span><div class="seg" role="group" aria-label="Team in control">${S.teams.map((t,i)=>`<button data-ctrl="${i}" aria-pressed="${i===S.ctrl}">${esc(t.n)}</button>`).join("")}</div>
-    <button class="btn big warn" data-a="x">✗ Strike</button>
+    <button class="btn big warn" data-a="x">✗ Strike</button>${S.strikes?`<button class="btn big" data-a="unx">↩ Undo ✗</button>`:""}
     ${S.teams.map((t,i)=>`<button class="btn big" data-award="${i}" ${S.bank?"":"disabled"}>Bank → ${esc(t.n)}</button>`).join("")}`;
   }else if(S.phase==="steal"){
-    h=`<span class="lbl">Right answer? Tap its tile.</span><button class="btn big warn" data-a="stealno">✗ Steal missed → ${esc(S.teams[S.ctrl].n)}</button>`;
+    h=`<span class="lbl">Right answer? Tap its tile.</span><button class="btn big warn" data-a="stealno">✗ Steal missed → ${esc(S.teams[S.ctrl].n)}</button><button class="btn big" data-a="unx">↩ Undo ✗ (back to ${esc(S.teams[S.ctrl].n)})</button>`;
   }else{
     h=`${S.rev.every(Boolean)?"":`<button class="btn big" data-a="rest">Reveal the rest</button>`}<button class="btn big hot" data-a="next">Next survey ▶</button><button class="btn big" data-a="fm">⚡ Fast Money</button>`;
   }
@@ -436,6 +436,7 @@ $("acts").addEventListener("click",e=>{
   if(b.dataset.clk==="stop"){stopClock();render();return}
   if(b.dataset.award!=null){award(+b.dataset.award);render();return}
   if(a==="x")strike();
+  else if(a==="unx"){S.strikes=Math.max(0,S.strikes-1);if(S.phase==="steal")S.phase="play";stopClock();render()}
   else if(a==="stealno"){award(S.ctrl,"holds on");render()}
   else if(a==="rest"){S.rev=S.rev.map(()=>true);fire("ding","");render()}
   else if(a==="next")nextSurvey();
