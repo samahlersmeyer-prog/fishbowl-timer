@@ -69,7 +69,7 @@ main{padding:0 max(3vw,14px)}
 .note{text-align:center;color:var(--mute);font-size:13px;margin:0 auto;padding-bottom:24px;max-width:760px}
 /* Fast Money */
 .fmtop{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px}
-.fmtop .clock{font:400 clamp(30px,4.4vw,54px)/1 "Alfa Slab One",Georgia,serif;color:var(--gold);background:#120307;border:3px solid var(--gold);border-radius:12px;padding:4px 16px;min-width:2.4em;text-align:center}
+.fmtop .clock{font:400 clamp(48px,8vw,110px)/1 "Alfa Slab One",Georgia,serif;color:var(--gold);background:#120307;border:3px solid var(--gold);border-radius:12px;padding:4px 16px;min-width:2.4em;text-align:center}
 .fmtop .clock.low{color:var(--red);border-color:var(--red)}
 .fmtop .tot{text-align:right;font:400 clamp(16px,2vw,22px)/1.1 "Alfa Slab One",Georgia,serif;color:var(--mute)}
 .fmtop .tot b{display:block;font-size:clamp(34px,5vw,60px);color:var(--gold);font-weight:400}
@@ -81,17 +81,19 @@ main{padding:0 max(3vw,14px)}
 .fmr .t{flex:1;overflow-wrap:anywhere}
 .fmr .p{flex:none;width:3.2em;justify-content:center;background:#120307;color:var(--gold)}
 .fmr.on .t{background:linear-gradient(#ffd36e,var(--gold));color:#2a0a14}
-.fmhost{max-width:1100px;margin:16px auto 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
-.fmhost .col{background:#ffffff0c;border:1px solid var(--line);border-radius:14px;padding:12px;display:grid;gap:10px;align-content:start}
-.fmhost h3{margin:0;color:var(--gold);font-size:16px}
-.hr{display:grid;gap:6px;padding-bottom:10px;border-bottom:1px solid var(--line)}
-.hr .q{font-weight:600;font-size:14px;color:var(--mute)}
-.hr .row{display:flex;gap:6px;flex-wrap:wrap}
-.hr input,.hr select{font:16px Archivo,sans-serif;min-height:44px;border-radius:8px;border:1px solid #ffffff40;background:#ffffff10;color:var(--ink);padding:0 10px}
-.hr input{flex:1 1 9em}.hr select{flex:1 1 11em}
-.hr select option{color:#111}
-.hr button{min-height:44px;padding:0 12px;border-radius:8px;background:#ffffff14;border:1px solid var(--line);font-weight:700}
-.hr button[aria-pressed=true]{background:var(--gold);color:#2a0a14}
+.fmhost{max-width:900px;margin:16px auto 0;background:#ffffff0c;border:2px solid var(--pump);border-radius:16px;padding:14px;display:grid;gap:12px;text-align:center}
+.fmhost .step{color:var(--pump);font-weight:800;text-transform:uppercase;letter-spacing:.06em;font-size:13px}
+.fmhost .q{font:400 clamp(20px,3vw,30px)/1.2 "Alfa Slab One",Georgia,serif;text-wrap:balance}
+.fmhost .hint{color:var(--mute);font-size:14px}
+.ansg{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.ansg button{min-height:60px;border-radius:12px;background:linear-gradient(#ffd36e,var(--gold));color:#2a0a14;font-weight:800;font-size:17px;padding:6px 10px;line-height:1.15}
+.ansg button small{display:block;font-weight:600;opacity:.75}
+.ansg button.dup{background:#ffffff1a;color:var(--mute)}
+.ansg button.miss{background:#b3261e;color:#fff4e6}
+.ansg button.pass{background:#ffffff24;color:var(--ink)}
+.giant{min-height:72px;font-size:22px;padding:0 28px;border-radius:14px}
+.sclock{font:400 clamp(26px,3.6vw,44px)/1 "Alfa Slab One",Georgia,serif;color:var(--gold);background:#120307;border:3px solid var(--gold);border-radius:50%;width:2.2em;height:2.2em;display:grid;place-items:center}
+.sclock.low{color:var(--red);border-color:var(--red)}
 /* host + TV (same as chain.html) */
 .host{position:fixed;left:clamp(6px,2vw,28px);bottom:clamp(6px,2vw,24px);width:clamp(84px,10vw,140px);pointer-events:none;z-index:5}
 .host svg{width:100%;aspect-ratio:1;display:block;transform-origin:50% 95%}
@@ -171,7 +173,7 @@ main{padding:0 max(3vw,14px)}
   <div class="round" id="round"></div>
   <div class="status" id="status" aria-live="polite"></div>
   <div class="frame" id="boardView">
-    <div class="bank"><small>Bank</small><span class="num" id="bank">0</span><small id="multTag"></small></div>
+    <div class="bank"><small>Bank</small><span class="num" id="bank">0</span><small id="multTag"></small><span class="sclock" id="sclock" hidden></span></div>
     <div class="board" id="board"></div>
     <div class="strikes" id="strikes"></div>
   </div>
@@ -182,7 +184,7 @@ main{padding:0 max(3vw,14px)}
   <div class="fmhost" id="fmHost" hidden></div>
   <div class="acts" id="acts"></div>
   <div class="teams" id="teams"></div>
-  <p class="note">Face-off: one player from each team buzzes in; tap the answer if it's on the board. Pick the team that plays, then they go down the line naming answers. Tap a tile for a right answer, ✗ for a wrong one. Clear the board to bank the points. Three strikes and the other team gets one guess to steal everything. Round 3 is double points, round 4 and up are triple. Keys: 1–8 reveal, X strike, N next survey.</p>
+  <p class="note">Face-off: one player from each team buzzes in; tap the answer if it's on the board. Pick the team that plays, then they go down the line naming answers. Tap a tile for a right answer, ✗ for a wrong one. Clear the board to bank the points. Three strikes and the other team gets one guess to steal everything. Round 3 is double points, round 4 and up are triple. Shot clock: after the face-off, every answer and every ✗ restarts the clock; if it runs out, that counts as a strike. Keys: 1–8 reveal, X strike, N next survey.</p>
 </main>
 <div class="bigx" id="bigX"><div></div></div>
 <div class="host" id="host" aria-hidden="true"><div class="bubble" id="bubble"></div><svg><use href="#tkc"/></svg></div>
@@ -279,10 +281,12 @@ function startSurvey(){
   let pool=SV.map((_,i)=>i).filter(i=>!S.played.includes(i));
   if(!pool.length){S.played=[];pool=SV.map((_,i)=>i)}
   S.si=pick(pool);S.played.push(S.si);
-  S.rev=sv().a.map(()=>false);S.strikes=0;S.bank=0;S.phase="play";S.msg="";S.mult=autoMult(S.round);S.view="board";
+  S.rev=sv().a.map(()=>false);S.strikes=0;S.tend=0;S.bank=0;S.phase="play";S.msg="";S.mult=autoMult(S.round);S.view="board";
 }
-function fresh(){return{teams:[{n:"Team 1",s:0},{n:"Team 2",s:0}],round:1,ctrl:0,played:[],ev:{n:0},fm:null}}
+function fresh(){return{tl:10,tend:0,teams:[{n:"Team 1",s:0},{n:"Team 2",s:0}],round:1,ctrl:0,played:[],ev:{n:0},fm:null}}
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(S&&S.fm&&!S.fm.step)S.fm=null;
+if(S&&S.tl==null)S.tl=10;
 if(!S||!S.teams||!SV[S.si]||!S.rev||S.rev.length!==SV[S.si].a.length){S=fresh();startSurvey()}
 const save=()=>{if(TVC)return;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 
@@ -315,8 +319,7 @@ function renderStatus(){
 function renderActs(){
   let h="";
   if(S.view==="fm"){
-    h=`<button class="btn big hot" data-a="t20">▶ 20 sec</button><button class="btn big hot" data-a="t25">▶ 25 sec</button><button class="btn big" data-a="tstop">Stop clock</button>
-    <button class="btn big" data-a="hide" aria-pressed="${!!S.fm.hide}">${S.fm.hide?"Show":"Hide"} player 1 on TV</button><button class="btn big" data-a="fmnew">New questions</button><button class="btn big" data-a="board">Back to board</button>`;
+    h=`<button class="btn" data-a="fmnew">New questions</button><button class="btn" data-a="board">Back to board</button>`;
   }else if(S.phase==="play"){
     h=`<span class="lbl">Playing:</span><div class="seg" role="group" aria-label="Team in control">${S.teams.map((t,i)=>`<button data-ctrl="${i}" aria-pressed="${i===S.ctrl}">${esc(t.n)}</button>`).join("")}</div>
     <button class="btn big warn" data-a="x">✗ Strike</button>
@@ -326,6 +329,7 @@ function renderActs(){
   }else{
     h=`${S.rev.every(Boolean)?"":`<button class="btn big" data-a="rest">Reveal the rest</button>`}<button class="btn big hot" data-a="next">Next survey ▶</button><button class="btn big" data-a="fm">⚡ Fast Money</button>`;
   }
+  if(S.view==="board")h+=`<span class="lbl">Shot clock:</span><div class="seg" role="group" aria-label="Seconds per answer">${[0,5,10,15].map(s=>`<button data-tl="${s}" aria-pressed="${(S.tl||0)===s}">${s?s+"s":"Off"}</button>`).join("")}</div>`;
   if(S.view==="board")h+=`<span class="lbl">Points:</span><div class="seg" role="group" aria-label="Point multiplier">${[1,2,3].map(m=>`<button data-mult="${m}" aria-pressed="${S.mult===m}">×${m}</button>`).join("")}</div>`;
   $("acts").innerHTML=h;
 }
@@ -337,22 +341,39 @@ function renderTeams(){
     <div class="adj"><button data-adj="-10" data-i="${i}" aria-label="Subtract 10">−10</button><button data-adj="-1" data-i="${i}" aria-label="Subtract 1">−1</button><button data-adj="1" data-i="${i}" aria-label="Add 1">+1</button><button data-adj="10" data-i="${i}" aria-label="Add 10">+10</button></div>
   </div>`).join("");
 }
-/* Fast Money: display (everyone) + host panel (built once, so typing isn't interrupted) */
+/* Fast Money: guided host flow. Steps: p1ready → p1 (answering) → p1rev (reveal) → p2ready → p2 → p2rev → final */
 const fmPts=(p,r)=>{const e=S.fm.a[p][r];return e.k>0?FM[S.fm.qs[r]].a[e.k-1].p:0};
-const fmTxt=(p,r)=>{const e=S.fm.a[p][r];return e.t.trim()||(e.k>0?FM[S.fm.qs[r]].a[e.k-1].t:e.k===0?"—":"")};
+const fmTxt=(p,r)=>{const e=S.fm.a[p][r];return e.k>0?FM[S.fm.qs[r]].a[e.k-1].t:e.k===-2?"Pass":"✗"};
 const fmTotal=()=>{let s=0;for(let p=0;p<2;p++)for(let r=0;r<5;r++)if(S.fm.show[p][r])s+=fmPts(p,r);return s};
+const fmP=()=>S.fm.step.startsWith("p2")?1:0;
+const fmHideP1=()=>S.fm.step==="p2ready"||S.fm.step==="p2";
 function renderFM(){
   $("fmGrid").innerHTML=[0,1].map(p=>`<div class="fmcol"><h3>Player ${p+1}</h3>${[0,1,2,3,4].map(r=>{
-    const on=S.fm.show[p][r]&&!(p===0&&S.fm.hide);
+    const on=S.fm.show[p][r]&&!(p===0&&fmHideP1());
     return `<div class="fmr${on?" on":""}"><span class="t">${on?esc(fmTxt(p,r)):""}</span><span class="p">${on?fmPts(p,r):""}</span></div>`}).join("")}</div>`).join("");
   $("fmTot").textContent=fmTotal();
-}
-function buildFMHost(){
   if(TVC)return;
-  $("fmHost").innerHTML=[0,1].map(p=>`<div class="col"><h3>Player ${p+1} answers (only you see this)</h3>${S.fm.qs.map((qi,r)=>{const e=S.fm.a[p][r];return `<div class="hr"><span class="q">${r+1}. ${esc(FM[qi].q)}</span><div class="row">
-    <input data-p="${p}" data-r="${r}" value="${esc(e.t)}" placeholder="What they said" aria-label="Player ${p+1} answer ${r+1}">
-    <select data-p="${p}" data-r="${r}" aria-label="Match on the board"><option value="-1">Match…</option><option value="0" ${e.k===0?"selected":""}>✗ Not on board (0)</option>${FM[qi].a.map((x,k)=>`<option value="${k+1}" ${e.k===k+1?"selected":""}>${esc(x.t)} (${x.p})</option>`).join("")}</select>
-    <button data-show data-p="${p}" data-r="${r}" aria-pressed="${S.fm.show[p][r]}">${S.fm.show[p][r]?"Shown":"Show"}</button></div></div>`}).join("")}</div>`).join("");
+  const f=S.fm,p=fmP(),st=f.step;let h="";
+  if(st==="p1ready"||st==="p2ready"){
+    h=`<div class="step">Player ${p+1}</div><div class="hint">${p?"Player 1's answers are hidden on the TV. ":""}Read each question out loud, tap what they say, and the next question comes up on its own.</div>
+    <button class="btn hot giant" data-fm="go">▶ Start Player ${p+1} · ${p?25:20} seconds</button>`;
+  }else if(st==="p1"||st==="p2"){
+    const r=f.q,qi=f.qs[r],dupK=p?f.a[0][r].k:-9;
+    h=`<div class="step">Player ${p+1} · Question ${r+1} of 5</div><div class="q">${esc(FM[qi].q)}</div>
+    <div class="ansg">${FM[qi].a.map((x,k)=>`<button data-fa="${k+1}" class="${dupK===k+1?"dup":""}">${esc(x.t)}<small>${dupK===k+1?"Duplicate: buzz":x.p+" pts"}</small></button>`).join("")}
+    <button data-fa="0" class="miss">✗ Not on board</button><button data-fa="-2" class="pass">Pass ⏭</button></div>
+    <div class="hint">If what they said isn't listed, tap ✗.${p?" Grayed out = Player 1 already said it.":""}</div>
+    <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">${r>0?`<button class="btn" data-fm="back">↩ Redo last answer</button>`:""}<button class="btn" data-fm="pause">${f.end?"⏸ Pause clock":"▶ Resume clock"}</button><button class="btn" data-fm="stopnow">Done answering</button></div>`;
+  }else if(st==="p1rev"||st==="p2rev"){
+    const n=f.show[p].filter(Boolean).length;
+    h=`<div class="step">Player ${p+1} · reveal</div><div class="hint">Read each answer out loud, then tap to show it with its points.</div>
+    <button class="btn hot giant" data-fm="rev">Reveal answer ${n+1} of 5</button><button class="btn" data-fm="revall">Reveal all</button>`;
+  }else{
+    const t=fmTotal();
+    h=`<div class="step">Final</div><div class="q">${t>=200?"🎉 "+t+" points: they win Fast Money!":t+" points: "+(200-t)+" short of 200"}</div>
+    <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn hot big" data-fm="again">New Fast Money</button><button class="btn big" data-a="board">Back to board</button></div>`;
+  }
+  $("fmHost").innerHTML=h;
 }
 function render(){
   const fm=S.view==="fm"&&S.fm;
@@ -365,7 +386,7 @@ function render(){
 const DING=["Good answer!","Survey says… yes!","On the board!","There it is!"];
 function fire(k,t,c){S.ev={n:S.ev.n+1,k,t:t||"",c:c||0};if(!TVL)play(S.ev)}
 function award(ti,why){
-  const amt=S.bank,t=S.teams[ti];t.s+=amt;S.bank=0;S.phase="done";
+  const amt=S.bank,t=S.teams[ti];t.s+=amt;S.bank=0;S.phase="done";S.tend=0;
   S.msg=`${t.n} ${why||"takes the round"}: +${amt}`;
   fire("win",`${why==="steals it"?"They stole it! ":""}${amt} points to ${t.n}!`);
 }
@@ -376,13 +397,14 @@ function reveal(i){
   if(S.phase==="steal"){award(other(),"steals it")}
   else if(S.rev.every(Boolean))award(S.ctrl,"cleared the board");
   else fire("ding",i===0?"Number one answer!":pick(DING));
-  render();
+  clockGo();render();
 }
+const clockGo=()=>{if(S.tl&&(S.phase==="play"||S.phase==="steal"))S.tend=Date.now()+(S.phase==="steal"?Math.max(S.tl,15):S.tl)*1000};
 function strike(){
   if(S.phase!=="play")return;S.strikes=Math.min(3,S.strikes+1);
   if(S.strikes>=3){S.phase="steal";fire("x",`Three strikes! ${S.teams[other()].n}, huddle up. You can steal!`,3)}
   else fire("x","",S.strikes);
-  render();
+  clockGo();render();
 }
 function nextSurvey(){
   if(S.view==="board"&&S.si!=null&&S.rev.some(Boolean))S.round++;
@@ -391,16 +413,23 @@ function nextSurvey(){
   render();
 }
 function newFM(){
-  S.fm={qs:shuffle(FM.map((_,i)=>i)).slice(0,5),a:[0,1].map(()=>[0,1,2,3,4].map(()=>({t:"",k:-1}))),show:[0,1].map(()=>[0,0,0,0,0].map(()=>false)),hide:false,end:0,len:20,won:false};
+  S.fm={qs:shuffle(FM.map((_,i)=>i)).slice(0,5),a:[0,1].map(()=>[0,1,2,3,4].map(()=>({k:-1}))),show:[0,1].map(()=>[0,0,0,0,0].map(()=>false)),step:"p1ready",q:0,end:0,left:0,len:20,won:false};
 }
-function enterFM(){if(!S.fm)newFM();S.view="fm";buildFMHost();fire("new","It's time for Fast Money! Two hundred points to win.");render()}
+function enterFM(){if(!S.fm)newFM();S.view="fm";fire("new","It's time for Fast Money! Two hundred points to win.");render()}
 function fmCheck(){if(!S.fm.won&&fmTotal()>=200){S.fm.won=true;fire("fmwin","Two hundred! You won Fast Money!")}}
-
+function fmTimeUp(){const f=S.fm;f.end=0;f.left=0;f.step=fmP()?"p2rev":"p1rev";render()}
+function fmRevealNext(){
+  const f=S.fm,p=fmP(),r=f.show[p].indexOf(false);if(r<0)return;
+  f.show[p][r]=true;const pts=fmPts(p,r);fire(pts>0?"ding":"buzz",pts>0?`${pts}!`:"");
+  if(!f.show[p].includes(false))f.step=p?"final":"p2ready";
+  fmCheck();
+}
 $("board").addEventListener("click",e=>{const b=e.target.closest(".slot[data-i]");if(!b||TVC)return;reveal(+b.dataset.i)});
 $("acts").addEventListener("click",e=>{
   const b=e.target.closest("button");if(!b)return;const a=b.dataset.a;
   if(b.dataset.ctrl!=null){S.ctrl=+b.dataset.ctrl;render();return}
   if(b.dataset.mult!=null){S.mult=+b.dataset.mult;render();return}
+  if(b.dataset.tl!=null){S.tl=+b.dataset.tl;S.tend=0;render();return}
   if(b.dataset.award!=null){award(+b.dataset.award);render();return}
   if(a==="x")strike();
   else if(a==="stealno"){award(S.ctrl,"holds on");render()}
@@ -408,18 +437,27 @@ $("acts").addEventListener("click",e=>{
   else if(a==="next")nextSurvey();
   else if(a==="fm")enterFM();
   else if(a==="board"){S.view="board";render()}
-  else if(a==="fmnew"){newFM();buildFMHost();render()}
-  else if(a==="hide"){S.fm.hide=!S.fm.hide;render()}
-  else if(a==="t20"||a==="t25"){S.fm.len=a==="t20"?20:25;S.fm.end=Date.now()+S.fm.len*1000;fire("tick","");render()}
-  else if(a==="tstop"){S.fm.end=0;render()}
+  else if(a==="fmnew"){newFM();render()}
 });
-$("fmHost").addEventListener("input",e=>{const el=e.target;if(el.tagName!=="INPUT")return;S.fm.a[el.dataset.p][el.dataset.r].t=el.value;render()});
-$("fmHost").addEventListener("change",e=>{const el=e.target;if(el.tagName!=="SELECT")return;S.fm.a[el.dataset.p][el.dataset.r].k=+el.value;render()});
 $("fmHost").addEventListener("click",e=>{
-  const b=e.target.closest("button[data-show]");if(!b)return;const p=+b.dataset.p,r=+b.dataset.r;
-  S.fm.show[p][r]=!S.fm.show[p][r];b.setAttribute("aria-pressed",S.fm.show[p][r]);b.textContent=S.fm.show[p][r]?"Shown":"Show";
-  if(S.fm.show[p][r])fire(fmPts(p,r)>0?"ding":"buzz","");
-  fmCheck();render();
+  const b=e.target.closest("button");if(!b||!S.fm)return;const f=S.fm,p=fmP();
+  if(b.dataset.a==="board"){S.view="board";render();return}
+  if(b.dataset.fa!=null){
+    const k=+b.dataset.fa;
+    if(p&&k>0&&f.a[0][f.q].k===k){fire("buzz","Duplicate! Try again.");return}
+    f.a[p][f.q].k=k;f.q++;
+    if(f.q>=5){f.end=0;f.left=0;f.step=p?"p2rev":"p1rev";fire(k>0?"tick":"tick","Time's up! Let's see how you did.")}else fire("tick","");
+    render();return;
+  }
+  const a=b.dataset.fm;
+  if(a==="go"){f.q=0;f.len=p?25:20;f.end=Date.now()+f.len*1000;f.step=p?"p2":"p1";fire("new",p?"Player two, twenty-five seconds on the clock. Go!":"Twenty seconds on the clock. Go!")}
+  else if(a==="back"&&f.q>0){f.q--;f.a[p][f.q].k=-1}
+  else if(a==="pause"){if(f.end){f.left=Math.max(0,f.end-Date.now());f.end=0}else{f.end=Date.now()+(f.left||1000)}}
+  else if(a==="stopnow")fmTimeUp();
+  else if(a==="rev")fmRevealNext();
+  else if(a==="revall"){while(S.fm.show[p].includes(false))fmRevealNext()}
+  else if(a==="again")newFM();
+  render();
 });
 $("nextBtn").onclick=nextSurvey;
 $("fmBtn").onclick=enterFM;
@@ -492,14 +530,25 @@ const paintBtns=()=>{$("sndBtn").textContent="Sound: "+(sound?"on":"off");$("snd
 $("sndBtn").onclick=()=>{sound=!sound;try{localStorage.setItem(KEY+"-snd",sound?"on":"off")}catch(e){}paintBtns()};
 $("voiceBtn").onclick=()=>{voiceOn=!voiceOn;try{localStorage.setItem(KEY+"-voice",voiceOn?"on":"off")}catch(e){}if(!voiceOn&&SS)SS.cancel();paintBtns()};
 
-/* Fast Money clock (runs on every screen from the shared end time) */
-let lastRem=-1;
+/* Clocks: Fast Money countdown and the board's shot clock (both run from a shared end time, so the TV shows them too) */
+let lastRem=-1,lastS=-1;
 setInterval(()=>{
-  if(S.view!=="fm"||!S.fm)return;
-  const rem=S.fm.end?Math.max(0,Math.ceil((S.fm.end-Date.now())/1000)):S.fm.len;
-  const c=$("clock");c.textContent=rem;c.classList.toggle("low",!!S.fm.end&&rem<=5);
-  if(S.fm.end&&lastRem>0&&rem===0&&(!TVL||TVC))sfx("buzz");
-  lastRem=S.fm.end?rem:-1;
+  if(S.view==="fm"&&S.fm){
+    const f=S.fm,running=!!f.end;
+    const rem=running?Math.max(0,Math.ceil((f.end-Date.now())/1000)):f.left?Math.ceil(f.left/1000):(f.step==="p2ready"||f.step==="p2")?25:f.step.startsWith("p1")?20:0;
+    const c=$("clock");c.textContent=rem;c.classList.toggle("low",running&&rem<=5);
+    const local=!TVL||TVC;
+    if(running&&rem!==lastRem&&rem>0&&rem<=5&&local)sfx("tick");
+    if(running&&lastRem>0&&rem===0){if(local)sfx("buzz");if(!TVC)fmTimeUp()}
+    lastRem=running?rem:-1;return;
+  }
+  const sc=$("sclock");
+  if(!S.tl||!S.tend||S.view!=="board"){sc.hidden=!S.tl||S.view!=="board";sc.textContent=S.tl||"";sc.classList.remove("low");lastS=-1;return}
+  const rem=Math.max(0,Math.ceil((S.tend-Date.now())/1000));sc.hidden=false;sc.textContent=rem;sc.classList.toggle("low",rem<=3);
+  const local=!TVL||TVC;
+  if(rem!==lastS&&rem>0&&rem<=3&&local)sfx("tick");
+  if(lastS>0&&rem===0&&!TVC){S.tend=0;if(S.phase==="play")strike();else if(S.phase==="steal"){award(S.ctrl,"holds on");render()}}
+  lastS=rem;
 },200);
 
 /* ---------- TV link: the phone runs the game, the TV shows the board ----------
@@ -545,8 +594,7 @@ if(TVC){
   },err=>{waiting=false;$("tvMsg").textContent=/No game/.test(err.message)?"No game with that code. Check it on the host's phone.":"Reconnecting…"})},1000);
 }else{
   if(TVL)paintBar();
-  if(S.view==="fm"&&S.fm)buildFMHost();
-  setInterval(hostLoop,400);
+    setInterval(hostLoop,400);
 }
 paintBtns();paintPeek();render();
 }
