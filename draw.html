@@ -204,8 +204,9 @@ const load=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return nu
    and drops that code in one of three shared "boxes" until the TV has read it. */
 const SRV="https://script.google.com/macros/s/AKfycbxPfcr0_vWObUwDG5-ZjuVAmiCNNFqTXo38-YpkEPfOcsEq6iehAkjhtPNVf0Az_rh_/exec";
 const api=(fn,...args)=>fetch(SRV,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({fn,args}),redirect:"follow"}).then(r=>r.json()).then(j=>{if(!j||!j.ok)throw new Error((j&&j.error)||"offline");return j.result});
-/* getting a code is worth a few tries before giving up */
-const newCode=async()=>{for(let i=0;;i++)try{return await api("tvHost")}catch(e){if(i>3)throw e;await sleep(700)}};
+/* a dropped connection is worth a few more tries; a wrong code is not */
+const again=async(...a)=>{for(let i=0;;i++)try{return await api(...a)}catch(e){if(i>4||/No game/.test(e.message))throw e;await sleep(600)}};
+const newCode=()=>again("tvHost");
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const awake=()=>{try{navigator.wakeLock&&navigator.wakeLock.request("screen").catch(()=>{})}catch(e){}};
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)awake()});
@@ -380,7 +381,7 @@ function joinForm(msg){
     if(!nm){$("jm").textContent="Type your name first.";$("nm").focus();return}
     if(c.length!==4){$("jm").textContent="The code is the 4 letters on the TV.";$("cd").focus();return}
     $("jb").disabled=true;$("jb").textContent="Joining…";
-    try{await api("tvWatch",c);const h=await newCode();ME={c:h.code,k:h.key,nm,room:c};store(KEY+"-me",ME);phone()}
+    try{await again("tvWatch",c);const h=await newCode();ME={c:h.code,k:h.key,nm,room:c};store(KEY+"-me",ME);phone()}
     catch(err){$("jb").disabled=false;$("jb").textContent="Join";$("jm").textContent=/No game/.test(err.message)?"No game with that code. Check the TV.":"Can't connect. Check your internet and try again."}};
 }
 let running=false;
