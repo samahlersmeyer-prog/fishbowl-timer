@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bad Art</title>
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Bad Art">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* Same game-show type as the other party pages, on a dark gallery wall. */
+:root{color-scheme:dark;--bg:#221433;--wall:#35204d;--gold:#ffcf4a;--ink:#fbf7ff;--mute:#cbb9df;--line:#ffffff2b;--good:#34b37a;--red:#ff7a6b;--slab:"Alfa Slab One",Georgia,serif}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:radial-gradient(1200px 600px at 50% -10%,#54307a,var(--bg));background-attachment:fixed;color:var(--ink);font:17px/1.45 Archivo,system-ui,sans-serif;min-height:100vh;min-height:100dvh;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;touch-action:manipulation;transition:transform 120ms ease-out}
+button:active{transform:scale(.96)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+h1,h2{font-family:var(--slab);font-weight:400;margin:0;line-height:1.12;text-wrap:balance}
+h1{color:var(--gold);font-size:clamp(28px,4vw,46px)}
+.btn{min-height:46px;padding:0 18px;border-radius:12px;background:#ffffff1c;border:1px solid var(--line);font-weight:700}
+a.btn{display:inline-flex;align-items:center;color:var(--ink);text-decoration:none}
+.btn.hot{background:var(--gold);color:#2a1a00;border-color:transparent;min-height:60px;font-size:20px;font-weight:800;padding:0 26px}
+.btn:disabled{opacity:.5}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center}
+header{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;padding:12px max(3vw,14px)}
+main{padding:0 max(3vw,14px) calc(24px + env(safe-area-inset-bottom));text-align:center}
+.how{color:var(--mute);max-width:56ch;margin:8px auto;text-wrap:balance}
+.warn{color:var(--red);font-weight:700;min-height:1.5em;margin:6px 0}
+.stack{display:grid;gap:14px;justify-items:center;max-width:560px;margin:0 auto}
+input{width:100%;font-size:20px;font-weight:600;padding:13px 14px;border-radius:12px;border:2px solid var(--line);background:#ffffff14;text-align:center}
+label{width:100%;font-weight:700;display:grid;gap:6px}
+canvas{display:block;background:#fffdf8;border-radius:10px;width:100%;aspect-ratio:1}
+/* phone: drawing */
+#pad{touch-action:none;cursor:crosshair}
+.padbox{width:min(100%,62dvh);margin:0 auto}
+.tools{display:flex;gap:8px;justify-content:center;margin:10px auto;flex-wrap:wrap}
+.ink{width:44px;height:44px;border-radius:50%;border:3px solid #fff5}
+.ink[aria-pressed=true]{border-color:#fff;box-shadow:0 0 0 3px var(--gold)}
+.job{font:400 clamp(22px,6.4vw,32px)/1.15 var(--slab);margin:4px 0 8px;text-wrap:balance}
+.left{font-family:var(--slab);color:var(--gold);font-size:24px}
+.left.low{color:var(--red)}
+.pick{width:100%;min-height:58px;border-radius:14px;background:var(--wall);border:2px solid var(--line);font-weight:800;text-transform:uppercase;padding:10px 14px;text-align:left}
+.pick[aria-pressed=true]{background:var(--gold);color:#2a1a00}
+/* TV */
+.tv main{min-height:calc(100vh - 84px);display:grid;align-content:center;gap:1.8vh;padding-bottom:0}.tv header{padding-top:8px;padding-bottom:6px}.tv .warn{margin:0;min-height:0}.tv .how{margin:0 auto}
+.tv .how{font-size:clamp(18px,2.7vh,32px)}
+.tv h2{font-size:clamp(30px,6vh,76px)}
+.join{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4vw;align-items:center;text-align:left;max-width:1200px;margin:0 auto}
+.qr{background:#fff;padding:14px;border-radius:16px;width:min(38vh,34vw)}.qr img,.qr svg{display:block;width:100%;height:auto;image-rendering:pixelated}
+.code{font:400 clamp(54px,13vh,150px)/1 var(--slab);color:var(--gold);letter-spacing:.1em}
+.who{display:flex;flex-wrap:wrap;gap:1.2vh;justify-content:center}
+.who button,.who span{background:var(--wall);border:2px solid var(--line);border-radius:999px;padding:.8vh 2.2vh;font-weight:800;font-size:clamp(17px,2.8vh,32px)}
+.who .in{background:var(--good);border-color:transparent;color:#04200f}
+.show{display:grid;grid-template-columns:min(66vh,44vw) minmax(0,1fr);gap:3vw;align-items:center;max-width:1700px;margin:0 auto}
+.frame{padding:1.6vh;border-radius:12px;background:linear-gradient(135deg,#d9a441,#8d5f16);box-shadow:0 2vh 5vh #0008}
+.side{display:grid;gap:1.6vh}
+.clock{font:400 clamp(44px,10vh,120px)/1 var(--slab);color:var(--gold)}.clock.low{color:var(--red)}
+.opts{display:grid;gap:1.1vh}
+.opt{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;justify-content:space-between;background:var(--wall);border-radius:12px;padding:1.1vh 1.6vw;text-align:left;font-weight:800;font-size:clamp(17px,3vh,36px);line-height:1.15;text-transform:uppercase}
+.opt small{font-size:.62em;font-weight:600;text-transform:none;color:var(--mute)}
+.opt.real{background:var(--gold);color:#2a1a00}.opt.real small{color:#4d3400}
+/* 7+ titles: two columns and smaller type, so it all stays on one screen */
+.many{grid-template-columns:min(50vh,32vw) minmax(0,1fr);gap:2vw}.many .opts{grid-template-columns:repeat(2,minmax(0,1fr));gap:1vh 1vw}.many .opt{font-size:clamp(14px,2.3vh,27px);padding:.9vh 1vw;align-content:center}.many .opt small{width:100%}.many .side{gap:1.2vh}.many h2{font-size:clamp(26px,4.6vh,56px)}.many .clock{font-size:clamp(34px,7vh,80px)}.many .who>*{font-size:clamp(13px,2vh,24px);padding:.5vh 1.4vh}.many .how{display:none}
+.wall{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(120px,14vw),1fr));gap:2vh;max-width:1500px;margin:0 auto}
+.wall figure{margin:0;max-width:24vh;justify-self:center;width:100%}.wall figcaption{font-weight:700;padding-top:4px;font-size:clamp(13px,1.8vh,20px);line-height:1.2}
+.board{display:grid;gap:8px;max-width:760px;margin:0 auto;width:100%}
+.board div{display:flex;justify-content:space-between;background:var(--wall);border-radius:12px;padding:.7vh 20px;font-weight:800;font-size:clamp(15px,2.6vh,32px)}
+.board div:first-child{background:var(--gold);color:#2a1a00}
+.host{position:fixed;left:16px;bottom:12px;width:clamp(64px,9vh,110px);pointer-events:none;z-index:5}.host svg{display:block;width:100%}
+.host.talk svg{animation:talk .28s ease-in-out infinite}@keyframes talk{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
+.bubble{position:absolute;bottom:100%;left:0;background:var(--ink);color:#2a1a3d;font-weight:800;padding:8px 12px;border-radius:14px 14px 14px 4px;width:max-content;max-width:min(320px,60vw);opacity:0;transition:opacity .2s;line-height:1.25}.bubble.show{opacity:1}
+body:not(.tv) .host,body:not(.tv) .tvonly{display:none}
+@media(prefers-reduced-motion:reduce){.host.talk svg{animation:none}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Bad Art</h1>
+  <div class="row">
+    <a class="btn" id="home" href="./">Other games</a>
+    <button class="btn tvonly" id="sndBtn">Sound: on</button>
+    <button class="btn tvonly" id="voiceBtn">Host voice: on</button>
+    <button class="btn tvonly" id="fsBtn">Full screen</button>
+    <button class="btn tvonly" id="endBtn">End game</button>
+  </div>
+</header>
+<main id="app"></main>
+<div class="host" id="host" aria-hidden="true"><div class="bubble" id="bubble"></div><svg viewBox="0 0 100 100"><path d="M50 22c26-4 42 14 38 36s-24 36-46 32S8 70 14 46s20-22 36-24z" fill="#ff8fb1"/><path d="M22 27q26-24 56 2-12 8-28 5-18-2-28-7z" fill="#2b6cff"/><circle cx="52" cy="12" r="4" fill="#2b6cff"/><circle cx="40" cy="50" r="5" fill="#221433"/><circle cx="62" cy="50" r="5" fill="#221433"/><path d="M38 66q13 12 26 0" fill="none" stroke="#221433" stroke-width="4" stroke-linecap="round"/><circle cx="28" cy="74" r="5" fill="#ffcf4a"/><circle cx="76" cy="70" r="4" fill="#34b37a"/></svg></div>
+
+<script src="qrcode.js"></script>
+<script>
+{
+const PROMPTS=`a cow at the dentist
+Santa stuck in a car wash
+a penguin on a hot date
+grandpa riding a dinosaur
+a snowman at the beach
+a dog driving a school bus
+a cat who hates Mondays
+a chicken lifting weights
+the world's worst haircut
+a burrito wearing a tie
+an elephant hiding badly
+a shark at a birthday party
+a reindeer who missed the bus
+a pizza running from someone hungry
+a very fancy worm
+a baby running a business meeting
+a cowboy riding a goose
+a ghost afraid of the dark
+a giraffe in a tiny car
+a grumpy marshmallow
+a horse on roller skates
+an octopus playing drums
+a turkey with a plan
+a frog at a job interview
+two socks in love
+a bear who loves yoga
+a pirate at the grocery store
+a robot making pancakes
+a squirrel stealing a wallet
+an angry snow shovel
+a pig who can fly, but not well
+a cheeseburger on vacation
+a dragon with a cold
+a cactus who wants a hug
+an elf on his day off
+a llama getting married
+a toilet with superpowers
+the fastest snail alive
+a moose in the bathtub
+a sleepy volcano
+a goat on a trampoline
+a zombie eating salad
+a fish who can't swim
+a lion with bad hair
+a potato running for president
+a kangaroo with too many groceries
+a monkey fixing a computer
+a wizard who lost his glasses
+a raccoon in a tuxedo
+a T. rex trying to clap
+a gingerbread man in milk
+a hamster lifting a truck
+a banana slipping on a person
+an owl who sleeps at night
+a football player doing ballet
+a vampire at the dentist
+a donut chasing a police officer
+an alien ordering tacos
+a bee with a broken heart
+a crab at the piano
+a dog walking a person
+the tooth fairy caught on camera
+a duck with a secret
+a teacher on the last day of school
+a turtle in a race car
+a sheep counting people
+a clown stuck in traffic
+an ice cream cone in the sun
+a tree wearing underwear
+a mouse who scares cats
+a camel ordering a drink
+a ninja who is very loud
+a Christmas tree falling down
+a hot dog in a bun bed
+a whale in a swimming pool
+a cloud having a bad day
+a lobster at the hair salon
+a skunk at a perfume store
+a mailman being chased by a chicken
+an astronaut who forgot his pants
+a knight scared of a bunny
+a hippo in a hammock
+a waffle fighting a pancake
+a scarecrow making friends with crows
+a grandma winning a race
+a unicorn at the gas station
+a bowling ball with feelings
+a spider knitting a sweater
+a caveman with a cell phone
+a snake trying on shoes
+a rooster who slept in
+a mermaid at the car wash
+a taco crying
+a parrot who tells secrets
+a snowball fight with cavemen
+a bull in a china shop, being careful`.split("\n");
+const INKS=["#1c1530","#e03131","#1c7ed6","#2f9e44","#f59f00","#8d5524"],WID=[7,20];
+const DRAW=80,TITLE=50,VOTE=35,GRACE=7,MAX=14,MIN=3,CAP=5800;
+const Q=new URLSearchParams(location.search);
+/* ?as=2 lets one browser act as a second player, for testing */
+const KEY="tg-draw-v1"+(Q.get("as")?"-"+Q.get("as").slice(0,3):"");
+const $=id=>document.getElementById(id),app=$("app");
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const norm=s=>String(s).toLowerCase().replace(/[^a-z0-9 ]/g,"").replace(/\b(a|an|the)\b/g,"").replace(/\s+/g," ").trim();
+const load=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},store=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+/* Same Big Dawg server functions as the other games (tvHost/tvPush/tvWatch, codes live 6 hours).
+   The TV runs the game and pushes to the room code. Every phone gets a code of its own to answer on,
+   and drops that code in one of three shared "boxes" until the TV has read it. */
+const SRV="https://script.google.com/macros/s/AKfycbxPfcr0_vWObUwDG5-ZjuVAmiCNNFqTXo38-YpkEPfOcsEq6iehAkjhtPNVf0Az_rh_/exec";
+const api=(fn,...args)=>fetch(SRV,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({fn,args}),redirect:"follow"}).then(r=>r.json()).then(j=>{if(!j||!j.ok)throw new Error((j&&j.error)||"offline");return j.result});
+/* a dropped connection is worth a few more tries; a wrong code is not */
+const again=async(...a)=>{for(let i=0;;i++)try{return await api(...a)}catch(e){if(i>4||/No game/.test(e.message))throw e;await sleep(600)}};
+const newCode=()=>again("tvHost");
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const awake=()=>{try{navigator.wakeLock&&navigator.wakeLock.request("screen").catch(()=>{})}catch(e){}};
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)awake()});
+
+/* ---------- drawings: each stroke is ink, width, then 3 letters per point on a 512 grid ---------- */
+const B64="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
+const enc=st=>st.map(s=>s.c+""+s.w+s.p.map(([x,y])=>{const v=x<<9|y;return B64[v>>12]+B64[v>>6&63]+B64[v&63]}).join("")).join(".");
+const dec=t=>String(t||"").split(".").filter(s=>s.length>=5).map(s=>{const p=[];for(let i=2;i+2<s.length;i+=3){const v=B64.indexOf(s[i])<<12|B64.indexOf(s[i+1])<<6|B64.indexOf(s[i+2]);p.push([v>>9&511,v&511])}return{c:+s[0]||0,w:+s[1]||0,p}});
+function thin(p,e){ /* drop points that sit on an almost straight line */
+  if(p.length<3)return p;const[a,b]=[p[0],p[p.length-1]],L=Math.hypot(b[0]-a[0],b[1]-a[1]);let m=0,k=0;
+  for(let i=1;i<p.length-1;i++){const q=p[i],d=L?Math.abs((b[0]-a[0])*(a[1]-q[1])-(a[0]-q[0])*(b[1]-a[1]))/L:Math.hypot(q[0]-a[0],q[1]-a[1]);if(d>m){m=d;k=i}}
+  return m>e?thin(p.slice(0,k+1),e).slice(0,-1).concat(thin(p.slice(k),e)):[a,b];
+}
+function paint(cv,st,upto=1e9){
+  const g=cv.getContext("2d"),z=cv.width/512;g.setTransform(z,0,0,z,0,0);g.clearRect(0,0,512,512);g.lineCap=g.lineJoin="round";
+  for(const s of st){if(upto<=0)break;const p=s.p.slice(0,upto);upto-=s.p.length;
+    g.strokeStyle=g.fillStyle=INKS[s.c]||INKS[0];g.lineWidth=WID[s.w]||WID[0];g.beginPath();
+    if(p.length===1||p.length===2&&p[0]+""===p[1]+""){g.arc(p[0][0],p[0][1],g.lineWidth/2,0,7);g.fill();continue}
+    g.moveTo(...p[0]);for(let i=1;i<p.length-1;i++)g.quadraticCurveTo(p[i][0],p[i][1],(p[i][0]+p[i+1][0])/2,(p[i][1]+p[i+1][1])/2);
+    g.lineTo(...p[p.length-1]);g.stroke()}
+}
+/* On the TV the drawing draws itself. */
+let anim=0;
+function replay(cv,d){const st=dec(d),n=st.reduce((a,s)=>a+s.p.length,0),t0=performance.now(),T=matchMedia("(prefers-reduced-motion:reduce)").matches?1:4000,me=++anim;
+  (function f(t){if(me!==anim)return;const k=Math.max(0,Math.min(1,(t-t0)/T));paint(cv,st,Math.ceil(n*k));if(k<1)requestAnimationFrame(f)})(t0)}
+
+/* ============================== TV ============================== */
+let S=null;
+function tvStart(){
+  document.body.classList.add("tv");awake();
+  const old=load(KEY+"-tv");
+  if(old&&Date.now()-old.at<3*36e5){S=old;tvRun();return}
+  app.innerHTML=`<h2>Setting up the room…</h2>`;
+  (async()=>{
+    try{
+      /* codes without vowels can't spell anything */
+      let r;for(let i=0;i<10;i++){r=await newCode();if(!/[AEIOUY]/.test(r.code))break}
+      const bx=await Promise.all([0,1,2].map(newCode));
+      S={at:Date.now(),code:r.code,key:r.key,box:bx.map(b=>[b.code,b.key]),ph:"lobby",n:1,pl:[],used:[],end:0};tvRun();
+    }catch(e){app.innerHTML=`<h2>Can't reach the game server</h2><p class="how">Check the internet on this screen.</p><div class="row"><button class="btn hot" onclick="location.reload()">Try again</button></div>`}
+  })();
+}
+const P=c=>S.pl.find(p=>p.c===c),art=()=>S.draws[S.i];
+/* who still owes an answer right now */
+const owes=()=>S.ph==="draw"?S.pl.filter(p=>S.got[p.c]==null):S.ph==="title"||S.ph==="vote"?S.pl.filter(p=>p.c!==art().by&&S.got[p.c]==null):S.pl;
+function view(){
+  const v={ph:S.ph,n:S.n,p:S.pl.map(p=>[p.c,p.nm,p.s]),s:S.end?Math.max(1,Math.round((S.end-Date.now())/1000)):0};
+  if(S.ph==="lobby"||S.ph==="final")v.box=S.box;
+  if(S.ph==="draw")v.pr=S.pr;
+  if(S.ph==="title"){v.by=art().by;v.d=art().d;v.no=S.no}
+  if(S.ph==="vote"){v.by=art().by;v.o=S.opts.map(o=>o.t);v.own=Object.fromEntries(S.opts.flatMap((o,i)=>o.by.map(c=>[c,i])))}
+  if(S.ph==="reveal")v.g=S.gain;
+  return v;
+}
+let dirty=true,pushing=false;
+function step(ph,secs){S.ph=ph;S.n++;S.got={};S.end=secs?Date.now()+secs*1000:0;dirty=true;tvDraw();store(KEY+"-tv",S)}
+function tell(k,t){sfx(k);setTimeout(()=>say(t),350)}
+function toDraw(){
+  let pool=PROMPTS.filter(p=>!S.used.includes(p));if(pool.length<S.pl.length+3){S.used=[];pool=PROMPTS}
+  pool=shuffle(pool);S.pr={};S.pl.forEach((p,i)=>{S.pr[p.c]=pool[i];S.used.push(pool[i]);p.s=0});S.draws=[];S.i=-1;
+  step("draw",DRAW);tell("new","Look at your phone and draw what it says. Don't tell anyone what it is!");
+}
+function endDraw(){
+  S.draws=shuffle(S.pl.filter(p=>S.got[p.c]).map(p=>({by:p.c,pr:S.pr[p.c],d:S.got[p.c]})));
+  nextArt();
+}
+function nextArt(){
+  S.i++;if(S.i>=S.draws.length){step("final");const w=rank()[0];tell("win",S.draws.length&&w?`${w.nm} wins! What a terrible, beautiful art show.`:"Nobody drew anything!");return}
+  S.no={};step("title",TITLE);tell("new","What is this supposed to be? Make up a title that sounds real.");
+}
+function toVote(){
+  const m=new Map();for(const[c,t]of Object.entries(S.got)){if(!t)continue;const k=norm(t);if(m.has(k))m.get(k).by.push(c);else m.set(k,{t,by:[c]})}
+  const o=[...m.values()];
+  /* small groups get house fakes so there is always something to choose from */
+  const spare=shuffle(PROMPTS.filter(p=>!Object.values(S.pr).includes(p)&&!m.has(norm(p))));
+  while(o.length<3)o.push({t:spare.pop(),by:[]});
+  S.opts=shuffle([...o,{t:art().pr,by:[],real:1}]);
+  step("vote",VOTE);tell("new","Which title is the real one? Vote on your phone.");
+}
+function toReveal(){
+  const g={},add=(c,n)=>{if(P(c))g[c]=(g[c]||0)+n};
+  S.opts.forEach((o,i)=>{o.v=Object.keys(S.got).filter(c=>S.got[c]===i);
+    if(o.real){o.v.forEach(c=>add(c,2));add(art().by,o.v.length)}else o.by.forEach(c=>add(c,o.v.length))});
+  for(const c in g)P(c).s+=g[c];S.gain=g;
+  const r=S.opts.find(o=>o.real);step("reveal",30);tell(r.v.length?"ding":"buzz",`It was ${art().pr}! ${r.v.length?r.v.length===1?"One person got it.":r.v.length+" people got it.":"Nobody got it!"}`);
+}
+const rank=()=>S.pl.slice().sort((a,b)=>b.s-a.s);
+const NEXT={draw:endDraw,title:toVote,vote:toReveal,reveal:nextArt};
+function take(p,r){
+  if(!r||r.n!==S.n||r.a==null)return;const a=r.a;
+  if(a==="go"){if(S.ph==="lobby"){if(S.pl.length>=MIN)toDraw()}else if(S.ph==="reveal")nextArt();else if(S.ph==="final"){S.pl.forEach(p=>p.s=0);toDraw()}return}
+  if(!owes().includes(p))return;
+  if(S.ph==="draw"){if(/^[\w.-]*$/.test(a)&&a.length<=CAP)S.got[p.c]=a}
+  else if(S.ph==="title"){
+    /* somebody typed the real answer: ask for another one */
+    if(a&&norm(a)===norm(art().pr)){if(S.no[p.c]!==r.k){S.no[p.c]=r.k;dirty=true}return}
+    S.got[p.c]=String(a).replace(/\s+/g," ").trim().slice(0,42);
+  }else if(S.ph==="vote"){if(Number.isInteger(a)&&a>=0&&a<S.opts.length&&!S.opts[a].by.includes(p.c))S.got[p.c]=a}
+  store(KEY+"-tv",S);tick(p.c);if(!owes().length)NEXT[S.ph]();
+}
+function tick(c){sfx("tick");const e=document.querySelector(`[data-p="${c}"]`);if(e)e.classList.add("in")}
+async function tvPush(){
+  if(!dirty||pushing)return;pushing=true;dirty=false;
+  try{await api("tvPush",S.code,S.key,view());$("net")&&($("net").textContent="")}
+  catch(e){dirty=true;if(/No game/.test(e.message)&&$("net"))$("net").textContent="This room expired. Tap End game for a new one.";else if($("net"))$("net").textContent="Reconnecting…";await sleep(1500)}
+  pushing=false;
+}
+/* Read only the phones that owe something, a few at a time, so a big family doesn't flood the server. */
+async function reader(){
+  for(let k=0;;k++){
+    const n=S.n,l=owes();
+    for(let i=0;i<l.length&&S.n===n;i+=4)await Promise.all(l.slice(i,i+4).map(p=>api("tvWatch",p.c).then(r=>{if(S.n===n&&P(p.c))take(p,r)},()=>{})));
+    await sleep(900);
+  }
+}
+async function doorman(){
+  for(;;){
+    if((S.ph==="lobby"||S.ph==="final")&&S.pl.length<MAX)await Promise.all(S.box.map(b=>api("tvWatch",b[0]).then(j=>{
+      if(j&&/^[A-Z]{4}$/.test(j.c)&&(S.ph==="lobby"||S.ph==="final")&&S.pl.length<MAX&&!P(j.c)){S.pl.push({c:j.c,nm:String(j.nm||"Player").slice(0,14),s:0});dirty=true;tvDraw();store(KEY+"-tv",S);sfx("ding")}},()=>{})));
+    await sleep(300);
+  }
+}
+let lastC=null;
+function tvClock(){
+  if(!S.end)return;const v=Math.max(0,Math.ceil((S.end-Date.now())/1000)),c=$("clock");
+  if(c){c.textContent=v;c.classList.toggle("low",v<=5)}
+  if(v!==lastC&&v>0&&v<=5&&S.ph!=="reveal")sfx("tick");lastC=v;
+  /* phones run a second or two behind, so wait for the last answers to land */
+  if(Date.now()>S.end+(S.ph==="reveal"?0:GRACE*1000)){NEXT[S.ph]()}
+}
+const chips=l=>`<div class="who">${l.map(p=>`<span data-p="${p.c}" class="${S.got&&S.got[p.c]!=null?"in":""}">${esc(p.nm)}</span>`).join("")}</div>`;
+function tvDraw(){
+  anim++;const u=location.origin+location.pathname+"?join="+S.code;let h="";
+  if(S.ph==="lobby"){
+    const q=qrcode(0,"M");q.addData(u);q.make();
+    h=`<div class="join"><div class="qr">${q.createSvgTag({scalable:true,margin:0})}</div><div><h2>Point your phone camera here</h2><p class="how" style="margin:1vh 0;text-align:left">Or open this page on your phone and enter</p><div class="code">${S.code}</div></div></div>
+    <div class="who">${S.pl.map(p=>`<button data-kick="${p.c}" title="Remove">${esc(p.nm)}</button>`).join("")}</div>
+    <p class="how">${S.pl.length<MIN?`Need at least ${MIN} players. ${S.pl.length} in so far.`:"Everybody in? Tap Start here or on any phone."}</p>
+    ${S.pl.length>=MIN?`<div class="row"><button class="btn hot" data-go>Start</button></div>`:""}`;
+  }else if(S.ph==="draw")h=`<h2>Draw what your phone says</h2><p class="how">Keep it secret. Bad drawings are the best drawings.</p><div class="clock" id="clock"></div>${chips(S.pl)}`;
+  else if(S.ph==="title"||S.ph==="vote"||S.ph==="reveal"){
+    const a=art(),o=S.opts,nm=c=>esc(P(c)?P(c).nm:"?");
+    h=`<div class="show${S.ph!=="title"&&o.length>6?" many":""}"><div class="frame"><canvas id="cv" width="900" height="900"></canvas></div><div class="side">`;
+    if(S.ph==="title")h+=`<h2>What is this?</h2><p class="how">By ${nm(a.by)}. Everyone else: type a fake title that could fool people.</p><div class="clock" id="clock"></div>${chips(S.pl.filter(p=>p.c!==a.by))}`;
+    if(S.ph==="vote")h+=`<h2>Find the real title</h2><div class="opts">${o.map(x=>`<div class="opt">${esc(x.t)}</div>`).join("")}</div><div class="clock" id="clock"></div>${chips(S.pl.filter(p=>p.c!==a.by))}`;
+    if(S.ph==="reveal")h+=`<div class="opts">${o.map(x=>`<div class="opt ${x.real?"real":""}">${esc(x.t)}<small>${x.real?`Real, by ${nm(a.by)}`:x.by.length?"By "+x.by.map(nm).join(", "):"House fake"}${x.v.length?`. ${x.real?"Got it":"Fooled"}: ${x.v.map(nm).join(", ")}`:""}</small></div>`).join("")}</div><p class="how">Right guess: 2 points. Artist: 1 for each right guess. Faker: 1 for each person fooled.</p><div class="who">${rank().slice(0,5).map(p=>`<span>${esc(p.nm)} ${p.s}</span>`).join("")}</div><div class="row"><button class="btn hot" data-go>${S.i+1<S.draws.length?"Next drawing":"See who won"}</button></div>`;
+    h+=`</div></div>`;
+  }else h=`<h2>${S.draws.length?"🏆 "+esc(rank()[0].nm)+" wins!":"No drawings this time"}</h2><div class="board">${rank().slice(0,5).map(p=>`<div><span>${esc(p.nm)}</span><span>${p.s}</span></div>`).join("")}</div><div class="wall">${S.draws.slice(0,6).map((d,i)=>`<figure><canvas data-w="${i}" width="300" height="300"></canvas><figcaption>${esc(d.pr)}</figcaption></figure>`).join("")}</div><div class="row"><button class="btn hot" data-go>Play again</button></div>`;
+  app.innerHTML=h+`<p class="warn" id="net"></p>`;
+  if($("cv")){if(S.ph==="title")replay($("cv"),art().d);else paint($("cv"),dec(art().d))}
+  app.querySelectorAll("[data-w]").forEach(c=>paint(c,dec(S.draws[c.dataset.w].d)));
+  tvClock();
+}
+function tvRun(){
+  tvDraw();dirty=true;setInterval(tvPush,300);setInterval(tvClock,250);reader();doorman();
+  app.addEventListener("click",e=>{ac();const k=e.target.closest("[data-kick]");
+    if(k){S.pl=S.pl.filter(p=>p.c!==k.dataset.kick);dirty=true;tvDraw();store(KEY+"-tv",S);return}
+    if(e.target.closest("[data-go]")){if(S.ph==="lobby"||S.ph==="final")toDraw();else if(S.ph==="reveal")nextArt()}});
+}
+let armed=0;
+$("endBtn").onclick=()=>{if(!armed){armed=1;$("endBtn").textContent="Tap again to end";setTimeout(()=>{armed=0;$("endBtn").textContent="End game"},3000);return}store(KEY+"-tv",null);location.href=location.pathname};
+$("fsBtn").onclick=()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}};
+
+/* ============================== PHONE ============================== */
+let ME=load(KEY+"-me"),V=null,room="",acked=false,sent=0,due=0,st=[],ink=0,wid=0;
+function joinForm(msg){
+  app.innerHTML=`<form class="stack" id="jf"><h2>Join the art show</h2>
+  <label>Your name<input id="nm" maxlength="14" autocomplete="nickname" value="${esc(ME?ME.nm:"")}"></label>
+  <label>Code on the TV<input id="cd" maxlength="4" autocapitalize="characters" autocomplete="off" spellcheck="false" style="text-transform:uppercase;letter-spacing:.15em" value="${esc((Q.get("join")||"").slice(0,4))}"></label>
+  <p class="warn" id="jm">${esc(msg||"")}</p><button class="btn hot" id="jb">Join</button><p class="how">Little ones can team up with a grown-up and share a phone.</p></form>`;
+  $("jf").onsubmit=async e=>{e.preventDefault();const nm=$("nm").value.trim(),c=$("cd").value.toUpperCase().replace(/[^A-Z]/g,"");
+    if(!nm){$("jm").textContent="Type your name first.";$("nm").focus();return}
+    if(c.length!==4){$("jm").textContent="The code is the 4 letters on the TV.";$("cd").focus();return}
+    $("jb").disabled=true;$("jb").textContent="Joining…";
+    try{await again("tvWatch",c);const h=await newCode();ME={c:h.code,k:h.key,nm,room:c};store(KEY+"-me",ME);phone()}
+    catch(err){$("jb").disabled=false;$("jb").textContent="Join";$("jm").textContent=/No game/.test(err.message)?"No game with that code. Check the TV.":"Can't connect. Check your internet and try again."}};
+}
+let running=false;
+async function phone(){
+  room=ME.room;acked=false;V=null;awake();wait("Getting you in…");if(running)return;running=true;let miss=0,tries=0;
+  for(;;){
+    try{
+      const v=await api("tvWatch",room);miss=0;
+      if(v){
+        const inn=v.p.some(p=>p[0]===ME.c);
+        if(inn){const was=acked;acked=true;if(!was||!V||V.n!==v.n||V.p.length!==v.p.length||JSON.stringify(V.no)!==JSON.stringify(v.no)){const same=was&&V&&V.n===v.n;V=v;phoneDraw(same)}}
+        else if(acked){running=false;return joinForm("You were taken off the list. Join again?")}
+        else if(v.box){if(++tries>25)wait("The room may be full. Ask to be let in, or share a phone.");const b=v.box[Math.floor(Math.random()*v.box.length)];await api("tvPush",b[0],b[1],{c:ME.c,nm:ME.nm})}
+        else wait("They already started. You can join when this game ends.",1);
+      }
+    }catch(e){if(/No game/.test(e.message)){running=false;return joinForm("That game is over.")}if(++miss>2&&$("pm"))$("pm").textContent="Reconnecting…"}
+    await sleep(acked?1300:900+Math.random()*1400);
+  }
+}
+const wait=(t,again)=>{app.innerHTML=`<div class="stack" style="padding-top:12vh"><h2>${esc(t)}</h2><p class="how">Watch the TV.</p>${again?`<button class="btn" id="aj">Use a different code</button>`:""}<p class="warn" id="pm"></p></div>`;if(again)$("aj").onclick=()=>location.href=location.pathname};
+let sk=0;
+async function send(a,after){
+  const n=V.n;sent=n;due=0;after&&wait(after);
+  for(let i=0;i<8;i++){try{await api("tvPush",ME.c,ME.k,{n,a,k:++sk});return}catch(e){if($("pm"))$("pm").textContent="Sending…";await sleep(1200)}}
+  if($("pm"))$("pm").textContent="That didn't send. Check your internet.";
+}
+function phoneDraw(same){
+  const v=V,me=ME.c,mine=v.by===me,my=v.p.find(p=>p[0]===me);
+  if(v.ph==="title"&&v.no&&v.no[me]&&sent===v.n&&v.no[me]===sk){titleForm(v,"That's the real title! Type a different one.");return}
+  if(same){if(v.ph==="lobby"&&sent!==v.n)lobby(v);return}
+  due=v.s?Date.now()+v.s*1000:0;
+  if(v.ph==="lobby")lobby(v);
+  else if(v.ph==="draw")drawPad(v);
+  else if(v.ph==="title")mine?wait("That's your drawing! Act natural."):titleForm(v,"");
+  else if(v.ph==="vote"){
+    if(mine){wait("They're voting on your drawing. Don't give it away.");return}
+    app.innerHTML=`<div class="stack"><h2>Which is the real title?</h2><div class="left" id="left"></div>${v.o.map((t,i)=>i===v.own[me]?"":`<button class="pick" data-v="${i}">${esc(t)}</button>`).join("")}<p class="warn" id="pm"></p></div>`;
+    app.querySelectorAll("[data-v]").forEach(b=>b.onclick=()=>send(+b.dataset.v,"Vote's in."));
+  }else if(v.ph==="reveal"){const g=(v.g||{})[me]||0;app.innerHTML=`<div class="stack" style="padding-top:8vh"><h2>${g?"+"+g+(g===1?" point":" points"):"No points that time"}</h2><p class="how">You have ${my[2]}.</p><button class="btn hot" id="go">Next</button><p class="warn" id="pm"></p></div>`;$("go").onclick=()=>send("go","Next one coming up…")}
+  else if(v.ph==="final"){const r=v.p.filter(p=>p[2]>my[2]).length+1;app.innerHTML=`<div class="stack" style="padding-top:8vh"><h2>${r===1?"🏆 You won!":"You came in #"+r}</h2><p class="how">${my[2]} points</p><button class="btn hot" id="go">Play again</button><p class="warn" id="pm"></p></div>`;$("go").onclick=()=>send("go","Starting a new game…")}
+  clockP();
+}
+function lobby(v){app.innerHTML=`<div class="stack" style="padding-top:8vh"><h2>You're in, ${esc(ME.nm)}!</h2><p class="how">${v.p.length} ${v.p.length===1?"player":"players"} so far.${v.p.length<MIN?` Need at least ${MIN}.`:""}</p>${v.p.length>=MIN?`<button class="btn hot" id="go">Everybody's in, start</button>`:""}<p class="warn" id="pm"></p></div>`;if($("go"))$("go").onclick=()=>send("go","Starting…")}
+function titleForm(v,msg){
+  const keep=$("ti")?$("ti").value:"";sent=0;due=due||Date.now()+20000;
+  app.innerHTML=`<form class="stack" id="tf"><div style="width:min(56%,30dvh)"><canvas id="mini" width="400" height="400"></canvas></div><label>Make up a title for this<input id="ti" maxlength="42" autocomplete="off" enterkeyhint="send" placeholder="a cow at the dentist" value="${esc(keep)}"></label><p class="warn" id="pm">${esc(msg)}</p><div class="row"><span class="left" id="left"></span><button class="btn hot">Send it</button></div></form>`;
+  paint($("mini"),dec(v.d));
+  $("tf").onsubmit=e=>{e.preventDefault();const t=$("ti").value.trim();if(!t){$("pm").textContent="Type something. Silly is good.";return}send(t,"Sent. Let's see who falls for it.")};
+}
+function drawPad(v){
+  const dr=load(KEY+"-dr");st=dr&&dr.n===v.n&&dr.r===room?dec(dr.d):[];ink=0;wid=0;
+  app.innerHTML=`<div class="job">${esc(v.pr[ME.c]||"anything you want")}</div><div class="padbox"><canvas id="pad" width="800" height="800" aria-label="Drawing area"></canvas></div>
+  <div class="tools">${INKS.map((c,i)=>`<button class="ink" data-ink="${i}" style="background:${c}" aria-label="Color ${i+1}" aria-pressed="${!i}"></button>`).join("")}</div>
+  <div class="tools"><button class="btn" id="wd">Thick pen</button><button class="btn" id="un">Undo</button><span class="left" id="left"></span><button class="btn hot" id="dn" style="min-height:46px">Done</button></div><p class="warn" id="pm"></p>`;
+  const cv=$("pad"),pt=e=>{const r=cv.getBoundingClientRect(),q=(a,b)=>Math.max(0,Math.min(511,Math.round((a-b)/r.width*512)));return[q(e.clientX,r.left),q(e.clientY,r.top)]};
+  let cur=null,id=null;paint(cv,st);
+  const keep=()=>store(KEY+"-dr",{n:v.n,r:room,d:enc(st)});
+  cv.onpointerdown=e=>{if(cur)return;e.preventDefault();id=e.pointerId;try{cv.setPointerCapture(id)}catch(x){}cur={c:ink,w:wid,p:[pt(e)]};st.push(cur);paint(cv,st)};
+  cv.onpointermove=e=>{if(!cur||e.pointerId!==id)return;const p=pt(e),l=cur.p[cur.p.length-1];if(Math.hypot(p[0]-l[0],p[1]-l[1])<3)return;cur.p.push(p);paint(cv,st)};
+  cv.onpointerup=cv.onpointercancel=e=>{if(!cur||e.pointerId!==id)return;const raw=cur.p;
+    for(const x of [1.5,3,6]){cur.p=thin(raw,x);if(enc(st).length<=CAP)break}
+    if(enc(st).length>CAP){st.pop();$("pm").textContent="Out of ink! Undo something to draw more."}else $("pm").textContent="";
+    cur=null;paint(cv,st);keep()};
+  app.querySelectorAll("[data-ink]").forEach(b=>b.onclick=()=>{ink=+b.dataset.ink;app.querySelectorAll("[data-ink]").forEach(x=>x.setAttribute("aria-pressed",x===b))});
+  $("wd").onclick=()=>{wid=1-wid;$("wd").textContent=wid?"Thin pen":"Thick pen"};
+  $("un").onclick=()=>{st.pop();$("pm").textContent="";paint(cv,st);keep()};
+  $("dn").onclick=()=>{if(!st.length){$("pm").textContent="Draw something first, even a blob.";return}send(enc(st),"Masterpiece. Waiting on the others.")};
+}
+/* The phone hands in whatever it has when its clock runs out. */
+function clockP(){
+  if(!due||!V||sent===V.n)return;const s=Math.max(0,Math.ceil((due-Date.now())/1000)),l=$("left");
+  if(l){l.textContent=s;l.classList.toggle("low",s<=10)}
+  if(s>0)return;
+  if(V.ph==="draw"){st=st.filter(x=>x.p.length);let d=enc(st);if(d.length>CAP){st.pop();d=enc(st)}send(d,"Time's up! Pencils down.")}
+  else if(V.ph==="title"&&V.by!==ME.c)send(($("ti")&&$("ti").value.trim())||"","Time's up!");
+  else if(V.ph==="vote"){due=0;wait("Time's up!")}
+}
+
+/* ---------- sound (synthesized) ---------- */
+let AC=null,sound=true,voiceOn=true;
+try{sound=localStorage.getItem(KEY+"-snd")!=="off";voiceOn=localStorage.getItem(KEY+"-voice")!=="off"}catch(e){}
+function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){return null}}if(AC.state==="suspended")AC.resume();return AC}
+function tone(type,t,f0,f1,len,vol){const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+len);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+len);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+len+.02)}
+function sfx(k){
+  if(!sound||!ac())return;const t=AC.currentTime+.02;
+  if(k==="ding"){tone("sine",t,1046,1046,.5,.32);tone("sine",t+.02,2093,2093,.35,.08)}
+  else if(k==="x"||k==="buzz"){tone("square",t,150,140,.7,.22);tone("sawtooth",t,155,145,.7,.18)}
+  else if(k==="win"||k==="fmwin"){[523,659,784,1047,784,1047].forEach((f,j)=>tone("triangle",t+j*.12,f,f,.4,.28))}
+  else if(k==="new"){tone("sine",t,660,990,.3,.25)}
+  else if(k==="tick"){tone("sine",t,880,880,.12,.2)}
+}
+
+/* ---------- the host: the snowman reads out what happened (same as chain.html) ---------- */
+const SS=window.speechSynthesis;let sayTok=0;
+function pickVoice(){
+  let best=null,bs=-1;
+  for(const v of SS?SS.getVoices():[]){
+    if(!/^en/i.test(v.lang))continue;let sc=0;
+    if(/natural|neural|online|premium|enhanced/i.test(v.name))sc+=20;
+    if(/guy|davis|andrew|christopher|eric|roger|brian|tom|aaron|fred|daniel|alex|male/i.test(v.name)&&!/female/i.test(v.name))sc+=30;
+    if(/en[-_]US/i.test(v.lang))sc+=4;
+    if(/novelty|whisper|bells|bubbles|cellos|zarvox|trinoids|organ|boing|jester|superstar|wobble/i.test(v.name))sc-=50;
+    if(sc>bs){bs=sc;best=v}
+  }
+  return best;
+}
+function say(text){
+  if(!text)return;
+  sayTok++;const tok=sayTok;$("bubble").textContent=text;$("bubble").classList.add("show");
+  const off=()=>{if(tok===sayTok){$("host").classList.remove("talk");setTimeout(()=>{if(tok===sayTok)$("bubble").classList.remove("show")},2500)}};
+  if(!voiceOn||!SS){off();return}
+  SS.cancel();const u=new SpeechSynthesisUtterance(text),v=pickVoice();
+  if(v)u.voice=v;u.pitch=.85;u.rate=1.05;u.onstart=()=>{if(tok===sayTok)$("host").classList.add("talk")};u.onend=u.onerror=off;
+  SS.speak(u);
+}
+let playT=null;
+function play(ev){if(!ev||!ev.k)return;clearTimeout(playT);sfx(ev.k);playT=setTimeout(()=>say(ev.t),ev.k==="win"?900:250)}
+const paintBtns=()=>{$("sndBtn").textContent="Sound: "+(sound?"on":"off");$("sndBtn").setAttribute("aria-pressed",sound);
+  $("voiceBtn").textContent=SS?"Host voice: "+(voiceOn?"on":"off"):"Host voice: not supported";$("voiceBtn").setAttribute("aria-pressed",voiceOn);$("voiceBtn").disabled=!SS};
+$("sndBtn").onclick=()=>{sound=!sound;try{localStorage.setItem(KEY+"-snd",sound?"on":"off")}catch(e){}paintBtns()};
+$("voiceBtn").onclick=()=>{voiceOn=!voiceOn;try{localStorage.setItem(KEY+"-voice",voiceOn?"on":"off")}catch(e){}if(!voiceOn&&SS)SS.cancel();paintBtns()};
+
+
+/* ---------- which screen is this? ---------- */
+paintBtns();setInterval(clockP,250);
+if(Q.has("tv"))tvStart();
+else if(ME&&ME.room&&(!Q.get("join")||Q.get("join")===ME.room))phone();
+else if(Q.has("join"))joinForm();
+else{app.innerHTML=`<div class="stack" style="padding-top:8vh"><h2>Everyone draws. Everyone lies. Find the real title.</h2><p class="how">Use a TV or computer as the big screen. Each player uses a phone. 3 to 14 players, about a minute and a half per drawing.</p><button class="btn hot" id="bTv">This screen is the TV</button><button class="btn" id="bPh">Join on this phone</button></div>`;
+  $("bTv").onclick=()=>{location.search="?tv"};$("bPh").onclick=()=>joinForm()}
+}
+</script>
+</body>
+</html>
