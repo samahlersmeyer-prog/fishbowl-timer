@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sleigh Race</title>
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Sleigh Race">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* Same game-show layout as feud.html, in Christmas colors: pine ground, snow letters, berry accent. */
+:root{color-scheme:dark;--bg:#07241d;--tile:#0f3d31;--gold:#ffd166;--pump:#e5383b;--ink:#f7fbf6;--mute:#b5d0c4;--line:#ffffff26;--red:#ff5a4f;--deep:#041712}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(1200px 600px at 50% -10%,#14594a,var(--bg));color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip;min-height:100vh;min-height:100dvh;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;touch-action:manipulation;transition:transform 120ms ease-out}
+button:active{transform:scale(.96)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+h1,h2,.slab{font-family:"Alfa Slab One",Georgia,serif;font-weight:400}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px;justify-content:space-between;padding:14px max(3vw,14px) 8px}
+h1{font-size:clamp(26px,4vw,42px);line-height:1.05;margin:0;color:var(--gold)}h1 span{color:var(--ink)}
+.tools{display:flex;flex-wrap:wrap;gap:8px}.tools.shut{display:none}
+.btn{min-height:44px;padding:0 16px;border-radius:10px;background:#ffffff14;border:1px solid var(--line);font-weight:600}
+a.btn{display:inline-flex;align-items:center;color:var(--ink);text-decoration:none}
+.btn.hot{background:var(--gold);border-color:transparent;color:#22170a;font-weight:800}
+.btn.warn{background:#a4161a;border-color:transparent}.btn.good{background:#2b9348;border-color:transparent;font-weight:800}
+.btn:disabled{opacity:.45;cursor:default}
+.huge{min-height:64px;padding:0 28px;font-size:21px;border-radius:14px}
+main{padding:0 max(3vw,14px) 40px;max-width:1500px;margin:0 auto}
+[hidden]{display:none!important}
+/* race track */
+.track{display:grid;gap:8px;margin:4px 0 14px}
+.lane{position:relative;border-radius:14px;background:var(--tile);border:2px solid var(--line);padding:6px 12px 8px}
+.lane.up{border-color:var(--gold)}
+.lane .top{display:flex;justify-content:space-between;gap:10px;font-weight:800}
+.lane .top b{color:var(--gold)}
+.run{position:relative;height:clamp(34px,5vh,52px);margin:0 42px 0 0;border-bottom:3px dashed #ffffff40;overflow-x:clip}
+.run i{position:absolute;inset:0;font-style:normal;transition:transform 700ms cubic-bezier(.65,0,.35,1)}
+.run i span{position:absolute;left:0;bottom:0;font-size:clamp(26px,4.4vh,44px);line-height:1;transform:scaleX(-1)}
+.pole{position:absolute;right:10px;bottom:8px;font-size:clamp(24px,4vh,38px);line-height:1}
+/* stage */
+.stage{background:var(--deep);border:3px solid var(--gold);border-radius:20px;padding:clamp(14px,2.4vw,28px);text-align:center;display:grid;gap:14px;justify-items:center}
+.ev{font-weight:800;color:var(--gold)}
+.big{font-family:"Alfa Slab One",Georgia,serif;font-size:clamp(24px,4.6vw,54px);line-height:1.15;text-wrap:balance;margin:0;overflow-wrap:anywhere}
+.how{color:var(--mute);max-width:60ch;margin:0;text-wrap:balance}
+.word{background:var(--ink);color:#0b2c24;border-radius:16px;padding:18px 24px;width:min(640px,100%)}
+.secret{color:var(--red);font-weight:800}
+.row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;width:100%}
+.clock{font-family:"Alfa Slab One",Georgia,serif;font-size:clamp(48px,8vw,100px);line-height:1;color:var(--gold)}
+.clock.low{color:var(--red)}
+.pips{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:clamp(3px,.7vw,10px);width:min(900px,100%)}
+.pips button,.pips span{display:grid;place-items:center;min-height:52px;border-radius:10px;background:var(--tile);font-family:"Alfa Slab One",Georgia,serif;font-size:clamp(17px,2.6vw,32px)}
+.pips .hit{background:var(--gold);color:#22170a}.pips .guess{outline:4px solid var(--red)}
+.ends{display:flex;justify-content:space-between;gap:16px;width:min(900px,100%);font-weight:800;font-size:clamp(15px,2.2vw,28px)}
+.spin{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.spin span{padding:10px 14px;border-radius:12px;background:var(--tile);font-weight:800;border:2px solid transparent}
+.spin.go span{animation:lit 900ms linear}
+.spin span:nth-child(2){animation-delay:.12s}.spin span:nth-child(3){animation-delay:.24s}.spin span:nth-child(4){animation-delay:.36s}.spin span:nth-child(5){animation-delay:.48s}
+@keyframes lit{0%,40%{background:var(--gold);color:#22170a}41%{background:var(--tile)}}
+.setup{display:grid;gap:14px;width:min(640px,100%);text-align:left}
+.setup label{font-weight:600;display:grid;gap:4px}
+.setup input{font:600 18px Archivo,sans-serif;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:#ffffff12;color:var(--ink);width:100%}
+.seg{display:flex;flex-wrap:wrap;gap:8px}.seg button{min-height:44px;padding:0 16px;border-radius:10px;background:var(--tile);font-weight:600;border:2px solid transparent}
+.seg button[aria-pressed=true]{border-color:var(--gold);background:#ffd16626}
+.fix summary{cursor:pointer;color:var(--mute);font-weight:600;min-height:44px;display:flex;align-items:center;justify-content:center}
+.fix div{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+/* host + TV (same as feud.html) */
+.host{position:fixed;left:clamp(6px,2vw,24px);bottom:clamp(6px,2vw,20px);width:clamp(80px,9vw,130px);pointer-events:none;z-index:5}
+.host svg{width:100%;aspect-ratio:1;display:block;transform-origin:50% 95%}
+.host.talk svg{animation:talk .28s ease-in-out infinite}
+@keyframes talk{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
+.bubble{position:absolute;bottom:98%;left:4px;background:var(--ink);color:#0b2c24;font-weight:800;font-size:clamp(13px,1.4vw,17px);line-height:1.25;padding:8px 12px;border-radius:14px 14px 14px 4px;width:max-content;max-width:min(300px,60vw);opacity:0;transition:opacity .2s}
+.bubble.show{opacity:1}
+.tvbar{margin:0 0 12px;padding:10px 14px;border-radius:12px;background:#ffffff12;border:1px solid var(--line);display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:center;text-align:center}
+.tvbar b.code{font:400 28px/1 "Alfa Slab One",Georgia,serif;color:var(--gold);letter-spacing:.12em}
+.tvbar input{font:600 18px Archivo,sans-serif;width:6em;text-align:center;text-transform:uppercase;padding:8px;border-radius:8px;border:1px solid var(--line);background:#ffffff10;color:var(--ink)}
+.warnTxt{color:#ffb3ab;font-weight:700}
+.tvmode .tools>*:not(#fsBtn),.tvmode #menuBtn,.tvmode .fix{display:none!important}.tvmode .tools{display:flex!important}
+.tvmode main{padding-bottom:0}.tvmode .tvbar{padding:2px 14px;margin-bottom:6px;font-size:13px}.tvmode .tvbar b.code{font-size:18px}
+.tvmode .stage{min-height:46vh;align-content:center}.tvmode .big{font-size:clamp(34px,7vh,88px)}.tvmode .clock{font-size:clamp(60px,14vh,170px)}.tvmode .pips{width:min(1300px,100%)}.tvmode .pips span{min-height:9vh;font-size:clamp(22px,4.6vh,54px)}.tvmode .ends{width:min(1300px,100%);font-size:clamp(20px,3.6vh,42px)}.tvmode .spin span{font-size:clamp(18px,3vh,34px)}.tvmode main{max-width:1760px}
+body.racing:not(.tvmode) .tvbar span:not(.warnTxt){display:none}
+.tvmode .how{font-size:clamp(17px,2.8vh,30px)}.tvmode .ev{font-size:clamp(18px,3vh,32px)}
+.tvtap{position:fixed;inset:0;z-index:40;background:#07241df2;display:grid;place-items:center;font:400 clamp(28px,5vw,56px)/1.2 "Alfa Slab One",Georgia,serif;color:var(--gold);text-align:center;padding:20px;cursor:pointer}
+#menuBtn{display:none}@media(max-width:900px){#menuBtn{display:inline-flex;align-items:center}}
+@media(max-width:600px){body:not(.tvmode) .host{display:none}}
+@media(prefers-reduced-motion:reduce){.run i{transition:none}.spin.go span,.host.talk svg{animation:none}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Sleigh <span>Race</span></h1>
+  <button class="btn" id="menuBtn" aria-expanded="false">☰ Menu</button>
+  <div class="tools" id="tools">
+    <a class="btn" href="./">⏱ Fishbowl</a>
+    <a class="btn" href="feud.html">👨‍👩‍👧 Feud</a>
+    <button class="btn" id="sndBtn" aria-pressed="true">Sound: on</button>
+    <button class="btn" id="voiceBtn" aria-pressed="true">Host voice: on</button>
+    <button class="btn" id="tvBtn">📺 TV</button>
+    <button class="btn" id="fsBtn">Full screen</button>
+    <button class="btn" id="resetBtn">New game</button>
+  </div>
+</header>
+<main>
+  <div class="tvbar" id="tvBar" hidden></div>
+  <div class="track" id="track"></div>
+  <div class="stage" id="stage" aria-live="polite"></div>
+  <details class="fix" id="fix"><summary>Fix a score</summary><div id="fixBtns"></div></details>
+</main>
+<div class="host" id="host" aria-hidden="true"><div class="bubble" id="bubble"></div>
+<svg viewBox="0 0 100 100"><circle cx="50" cy="74" r="24" fill="#f7fbf6"/><circle cx="50" cy="38" r="17" fill="#f7fbf6"/><path d="M35 54q15 9 30 0l2 6q-17 10-34 0z" fill="#e5383b"/><path d="M58 58l8 18-8 2-5-18z" fill="#c1272d"/><circle cx="44" cy="35" r="2.4" fill="#10231d"/><circle cx="56" cy="35" r="2.4" fill="#10231d"/><path d="M50 39l16 4-16 2z" fill="#f48c06"/><path d="M42 46q7 5 13 1" fill="none" stroke="#10231d" stroke-width="2" stroke-linecap="round"/><path d="M33 26q17-9 34 0l-3-14q-14-7-28 0z" fill="#2b9348"/><path d="M29 27q21-10 42 0" fill="none" stroke="#ffd166" stroke-width="4" stroke-linecap="round"/><circle cx="50" cy="70" r="2.4" fill="#10231d"/><circle cx="50" cy="80" r="2.4" fill="#10231d"/></svg></div>
+
+<script>
+{
+/* Every event is written so all ages can play. Answers and secret numbers only ever draw on the host's phone. */
+const EV={
+  stunt:{n:"🥤 Stunt",how:"Every team sends one player. First to finish wins, or whoever did the most when time runs out."},
+  act:{n:"🎭 Act It Out",how:"One player holds the phone and acts out each word. No talking! 1 space for each word the team gets, up to 5."},
+  meld:{n:"🧠 Mind Meld",how:"All teams play. Don't discuss it! On three, each team's two players shout an answer. Match and move 2 spaces."},
+  scale:{n:"🎚️ Hot Number",how:"One player sees a secret number from 1 to 10 and names something that fits it on the scale. No numbers in the clue! The team picks the number."},
+  quiz:{n:"❓ Trivia",how:"Talk it over as a team, then give one answer. Right is 2 spaces. Miss it and any other team can steal 1."}
+};
+const L=s=>s.trim().split("\n");
+const C={
+stunt:L(`Stack 10 cups into a pyramid, then back into one stack|60
+Balance a wrapped candy cane on your nose. Longest wins|60
+Move 10 cotton balls into a bowl using only a spoon in your mouth|60
+Stick bows on a teammate. Most bows wins|45
+Wrap your teammate up like a snowman with toilet paper. Best snowman wins|60
+Toss rolled-up socks into a laundry basket from 8 big steps away. Most in wins|45
+Wrap a box while wearing oven mitts. Best wrapped wins|60
+Blow a plastic cup across the table without touching it. First one off the end wins|30
+Draw a reindeer on a paper plate held on top of your head. Best reindeer wins|45
+Walk across the room and back with a book on your head. First one back wins|45
+Build the tallest tower you can out of shoes|45
+Keep two balloons in the air, no holding. Longest wins|60
+Shake the ornaments out: tape an empty tissue box to your waist with 6 balls inside and wiggle them out|60
+Unwrap a piece of candy with mittens on|45
+Slide a cookie from your forehead to your mouth with no hands|60
+Whole team: line up by birthday without talking. First team done wins|60`).map(x=>x.split("|")),
+act:L(`Building a snowman
+Wrapping a present
+Penguin
+Decorating the tree
+Santa stuck in a chimney
+Reindeer
+Snowball fight
+Ice skating
+Opening a bad present
+Drinking hot cocoa
+Shepherd
+Baby
+Hitting a home run
+Sledding
+Angel
+Making cookies
+Camel
+Shoveling snow
+Untangling lights
+Robot
+Falling asleep in church
+Elf making toys
+Nutcracker
+Burning your tongue
+Chicken
+Walking on ice
+Singing a solo
+Dog
+Brushing your teeth
+Football touchdown
+Gingerbread man
+Astronaut
+Baking a pie
+Snow angel
+Driving in a blizzard
+Monkey
+Carving a ham
+Roller coaster
+Taking a family photo
+Zombie
+Fishing
+Wise man
+Playing guitar
+Putting on tight boots
+Dinosaur
+Mowing the lawn
+Lost your phone
+Bowling
+Elephant
+Hanging a stocking
+Waiter with too many plates
+Superhero
+Giraffe
+Changing a diaper
+Pirate
+Stepping on a Lego
+Lifting weights
+Cold swimming pool
+Rock star
+Skiing
+Superglue on your fingers
+Pulling a sled
+Waking up early on Christmas
+Grandpa in a recliner`),
+meld:L(`Name a Christmas cookie
+Name something on top of a tree
+Name a color of ornament
+Name Santa's best reindeer, not counting Rudolph
+Name a Christmas song
+Name something you'd put in a stocking
+Name a Christmas movie
+Name a reason to be on the naughty list
+Name something cold
+Name something you do on Christmas Eve
+Name a food at Christmas dinner
+Name something Santa says to himself
+Name a word that rhymes with snow
+Name something Grandma always says
+Name a gift nobody wants
+Name a gift every kid wants
+Name something in the Nativity scene
+Name a kind of pie
+Name something that smells like Christmas
+Name something you'd find in a snowman
+Name a number from 1 to 5
+Name a pizza topping
+Name something you wear in the snow
+Name a zoo animal
+Name something with lights on it
+Name an ice cream flavor
+Name a board game
+Name a farm animal
+Name a sport
+Name something the dog would steal`),
+scale:L(`Freezing cold|Boiling hot
+Worst Christmas gift|Best Christmas gift
+Quiet|Loud
+Boring|Exciting
+Tiny|Huge
+Gross food|Delicious food
+Slow|Fast
+Easy to wrap|Impossible to wrap
+Not scary|Terrifying
+Cheap|Expensive
+Bad superpower|Amazing superpower
+Kid thing|Grandpa thing
+Naughty|Nice
+Soft|Hard
+Bad pet|Great pet
+Not Christmassy|Super Christmassy
+Light as a feather|Super heavy
+Easy chore|Awful chore
+Smells bad|Smells amazing
+Short trip|Long trip
+Healthy|Junk food
+Old-fashioned|Brand new
+Dull|Sharp
+Bad movie|Great movie`).map(x=>x.split("|")),
+quiz:L(`How many reindeer pull Santa's sleigh, counting Rudolph?|Nine
+What did the wise men follow to find Jesus?|A star
+What three gifts did the wise men bring?|Gold, frankincense and myrrh
+What did baby Jesus sleep in?|A manger
+What was the name of the angel who came to Mary?|Gabriel
+In what town was Jesus born?|Bethlehem
+In what town did Mary and Joseph live before that?|Nazareth
+How many sides does a snowflake usually have?|Six
+Do penguins live near the North Pole or the South Pole?|South Pole
+Which of Santa's reindeer starts with a B?|Blitzen
+What brought Frosty the Snowman to life?|His hat
+What do people kiss under at Christmas?|Mistletoe
+How many days after Christmas is New Year's Day?|Seven
+What holiday drink is named for the egg in it?|Eggnog
+Who was king in Judea when Jesus was born?|Herod
+What were the shepherds watching when the angel came?|Their sheep (their flocks)
+Which Gospel tells about the shepherds?|Luke
+Which Gospel tells about the wise men?|Matthew
+What country gave us the Christmas tree tradition?|Germany
+Old stories say which church reformer first put candles on a Christmas tree?|Martin Luther
+What language was "Silent Night" first written in?|German
+In "The Twelve Days of Christmas," how many lords are a-leaping?|Ten
+In "The Twelve Days of Christmas," what is the gift on day five?|Golden rings
+Who wrote "A Christmas Carol"?|Charles Dickens
+What is the name of Scrooge's dead business partner?|Jacob Marley
+Who wrote the music for "The Nutcracker"?|Tchaikovsky
+What red Christmas plant comes from Mexico?|Poinsettia
+How many Sundays are in Advent?|Four
+On what date is Epiphany?|January 6
+What town is "It's a Wonderful Life" set in?|Bedford Falls
+What is the family's last name in "Home Alone"?|McCallister
+Rudolph was created in 1939 for what department store?|Montgomery Ward
+What modern country was the real St. Nicholas from?|Turkey
+What does "Noel" mean in French?|Christmas`).map(x=>x.split("|"))
+};
+const KEY="tg-sleigh-v1",PINS=["🛷","🦌","⛄","🚂"];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let S,TVL=null,TVC=null;
+const fresh=()=>({teams:[{n:"Red Team",s:0},{n:"Green Team",s:0}],goal:15,turn:0,step:"setup",ev:{n:0},used:{},kind:"",card:0,clk:null,end:0,got:0,num:0,guess:0,msg:""});
+try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!S||!S.teams||!S.step)S=fresh();
+const save=()=>{if(TVC)return;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const card=()=>C[S.kind][S.card];
+/* Draw a card not used yet this game; start the pile over when it runs out. */
+function draw(k){
+  let u=S.used[k]||[];if(u.length>=C[k].length)u=[];
+  const left=C[k].map((_,i)=>i).filter(i=>!u.includes(i)),i=left[Math.floor(Math.random()*left.length)];
+  S.used[k]=[...u,i];return i;
+}
+
+/* ---------- drawing ---------- */
+const team=()=>S.teams[S.turn];
+const nm=i=>esc(S.teams[i].n);
+const teamBtns=(a,label,cls="good",skip=-1)=>`<div class="row">${S.teams.map((t,i)=>i===skip?"":`<button class="btn huge ${cls}" data-a="${a}" data-i="${i}">${label(esc(t.n))}</button>`).join("")}</div>`;
+function renderTrack(){
+  $("track").hidden=S.step==="setup";
+  /* keep the lanes in place so the sleighs slide instead of jumping */
+  if($("track").children.length!==S.teams.length)$("track").innerHTML=S.teams.map((t,i)=>`<div class="lane"><div class="top"><span></span><b></b></div><div class="run"><i><span>${PINS[i]}</span></i></div><span class="pole" aria-hidden="true">🎄</span></div>`).join("");
+  [...$("track").children].forEach((el,i)=>{const t=S.teams[i];
+    el.classList.toggle("up",i===S.turn&&S.step!=="win");
+    el.querySelector(".top span").textContent=t.n;el.querySelector(".top b").textContent=`${Math.min(t.s,S.goal)} / ${S.goal}`;
+    el.querySelector("i").style.transform=`translateX(calc(${Math.min(1,t.s/S.goal)*100}% - ${Math.min(1,t.s/S.goal)*34}px))`});
+}
+function renderStage(){
+  const tv=!!TVC,k=S.kind,E=EV[k],t=esc(team().n);let h="";
+  const head=E?`<div class="ev">${E.n}${k==="stunt"||k==="meld"?" · everybody plays":" · "+t}</div>`:"";
+  const clock=`<div class="clock${S.clk!=null&&S.clk<=5?" low":""}" id="clock">${S.clk??""}</div>`;
+  if(S.step==="setup"){
+    h=tv?`<p class="big">Pick your teams!</p><p class="how">The host is setting up on the phone.</p>`:
+    `<h2 class="big">Race to the North Pole</h2><p class="how">Teams take turns. The spinner picks an event, and winning it moves your sleigh. First one there wins.</p>
+    <div class="setup">${S.teams.map((x,i)=>`<label>Team ${i+1} ${PINS[i]}<input data-n="${i}" value="${esc(x.n)}" maxlength="24" autocomplete="off"></label>`).join("")}
+    <div class="seg" role="group" aria-label="Number of teams">${[2,3,4].map(n=>`<button data-a="teams" data-i="${n}" aria-pressed="${n===S.teams.length}">${n} teams</button>`).join("")}</div>
+    <div class="seg" role="group" aria-label="Game length">${[[10,"Short race"],[15,"Regular"],[25,"Long race"]].map(([g,l])=>`<button data-a="goal" data-i="${g}" aria-pressed="${g===S.goal}">${l}: ${g}</button>`).join("")}</div>
+    <p class="how"><b>Grab these first:</b> 20 plastic cups, a spoon for each team, cotton balls, bows, toilet paper, socks and a laundry basket, 2 boxes with wrapping paper and tape, oven mitts, paper plates and markers, candy canes, balloons, cookies. Missing something? Tap Swap.</p>
+    <button class="btn hot huge" data-a="begin">Start the race</button></div>`;
+  }else if(S.step==="spin"){
+    h=`<p class="big">${t}, you're up!</p><div class="spin">${Object.values(EV).map(e=>`<span>${e.n}</span>`).join("")}</div>${tv?"":`<button class="btn hot huge" data-a="spin">Spin</button>`}`;
+  }else if(S.step==="ready"){
+    const c=card(),show={stunt:c[0],act:"Pick an actor",meld:"Pick two players from each team",scale:"Pick a clue giver",quiz:c[0]}[k];
+    h=`${head}<p class="big">${esc(show)}</p><p class="how">${E.how}</p>`;
+    if(!tv)h+=k==="quiz"?`<p class="secret">Answer: ${esc(c[1])}</p><div class="row"><button class="btn huge good" data-a="right">Right: +2</button><button class="btn huge warn" data-a="wrong">Missed it</button></div>`
+      :`<div class="row"><button class="btn hot huge" data-a="go">${{stunt:`Start ${c[1]} seconds`,act:"Start 45 seconds",meld:"Show the question",scale:"Show me the secret number"}[k]}</button></div>`;
+    if(!tv)h+=`<button class="btn" data-a="swap">Swap this one</button>`;
+  }else if(S.step==="play"){
+    const c=card();
+    if(k==="stunt")h=`${head}<p class="big">${esc(c[0])}</p>${clock}${tv?"":`<p class="how">Who won?</p>${teamBtns("win",n=>n+": +3")}<button class="btn" data-a="none">Nobody</button>`}`;
+    else if(k==="act")h=`${head}${clock}<p class="how"><b>${S.got}</b> so far</p>${tv?`<p class="big">Guess it, ${t}!</p>`:S.clk===0?`<button class="btn hot huge" data-a="actdone">Move ${spaces(Math.min(5,S.got))}</button><button class="btn" data-a="got">Count the last one too</button>`:`<div class="word big">${esc(c)}</div><div class="row"><button class="btn huge good" data-a="got">Got it</button><button class="btn huge" data-a="skip">Skip</button></div><button class="btn" data-a="stop">Stop early</button>`}`;
+    else if(k==="meld")h=`${head}<p class="big">${esc(c)}</p><p class="how">One, two, three, shout!</p>${tv?"":`<p class="how">Tap every team that matched.</p><div class="row">${S.teams.map((x,i)=>`<button class="btn huge${(S.hit||[]).includes(i)?" good":""}" data-a="match" data-i="${i}" aria-pressed="${(S.hit||[]).includes(i)}">${(S.hit||[]).includes(i)?"✓ ":""}${esc(x.n)}</button>`).join("")}</div><button class="btn hot huge" data-a="melddone">${(S.hit||[]).length?"Move them 2 spaces":"Nobody matched"}</button>`}`;
+    else if(k==="scale")h=`${head}<div class="ends"><span>1 = ${esc(c[0])}</span><span>${esc(c[1])} = 10</span></div><div class="pips">${Array.from({length:10},(_,i)=>tv?`<span>${i+1}</span>`:`<button data-a="guess" data-i="${i+1}">${i+1}</button>`).join("")}</div>${tv?`<p class="big">Listen to the clue, ${t}!</p>`:`<p class="secret">Clue giver only</p><div class="word big">${S.num}</div><p class="how">Say one thing that's a ${S.num} on this scale. Then tap the number your team picks. Exact is 3 spaces, one off is 2, two off is 1.</p>`}`;
+    else if(k==="quiz")h=`${head}<p class="big">${esc(c[0])}</p><p class="how">Who can steal it for 1 space?</p>${tv?"":`<p class="secret">Answer: ${esc(c[1])}</p>${teamBtns("steal",n=>n+" stole it","good",S.turn)}<button class="btn huge" data-a="none">Nobody got it</button>`}`;
+  }else if(S.step==="done"){
+    const c=card();
+    h=`${head}<p class="big">${esc(S.msg)}</p>`;
+    if(k==="quiz")h+=`<p class="how">Answer: <b>${esc(c[1])}</b></p>`;
+    if(k==="scale")h+=`<div class="ends"><span>${esc(c[0])}</span><span>${esc(c[1])}</span></div><div class="pips">${Array.from({length:10},(_,i)=>`<span class="${i+1===S.num?"hit":""}${i+1===S.guess?" guess":""}">${i+1}</span>`).join("")}</div>`;
+    if(!tv)h+=`<button class="btn hot huge" data-a="next">Next team</button>`;
+  }else{
+    h=`<p class="big">🏆 ${esc(S.msg)}</p><p class="how">First sleigh to the North Pole!</p>${tv?"":`<button class="btn hot huge" data-a="again">Play again</button>`}`;
+  }
+  $("stage").innerHTML=h;
+}
+function render(){
+  document.body.classList.toggle("racing",S.step!=="setup");
+  renderTrack();renderStage();
+  $("fix").hidden=S.step==="setup";
+  $("fixBtns").innerHTML=S.teams.map((t,i)=>`<button class="btn" data-fix="-1" data-i="${i}">${esc(t.n)} −1</button><button class="btn" data-fix="1" data-i="${i}">${esc(t.n)} +1</button>`).join("");
+  save();
+}
+
+/* ---------- game moves (host only) ---------- */
+function fire(k,t){S.ev={n:S.ev.n+1,k,t:t||""};if(!TVL)play(S.ev)}
+function finish(moves,msg,sound){
+  moves.forEach(([i,n])=>S.teams[i].s+=n);
+  S.end=0;S.clk=null;S.msg=msg;S.step="done";
+  /* A tie at the line goes to the sleigh that went furthest, then to the team whose turn it is. */
+  const top=Math.max(...S.teams.map(t=>t.s));
+  if(top>=S.goal){
+    const w=S.teams.map((t,i)=>i).filter(i=>S.teams[i].s===top),i=w.includes(S.turn)?S.turn:w[0];
+    S.step="win";S.msg=S.teams[i].n+" wins!";fire("win",S.msg+" Merry Christmas!");
+  }else fire(sound||(moves.length?"ding":"buzz"),msg);
+  render();
+}
+const spaces=n=>n+(n===1?" space":" spaces");
+function deal(k){S.kind=k;S.card=draw(k);S.got=0;S.hit=[];S.guess=0;S.clk=null;S.end=0;S.step="ready"}
+const start=s=>{S.end=Date.now()+s*1000;S.clk=s};
+let spinning=false;
+const A={
+  teams(i){while(S.teams.length<i)S.teams.push({n:["","","Blue Team","Gold Team"][S.teams.length],s:0});S.teams.length=i;$("track").innerHTML=""},
+  goal(i){S.goal=i},
+  begin(){S.teams.forEach((t,i)=>{t.n=t.n.trim()||"Team "+(i+1);t.s=0});S.turn=0;S.step="spin";fire("new",`Welcome to the Sleigh Race! ${team().n}, you're up first.`)},
+  spin(){
+    if(spinning)return true;spinning=true;document.querySelector(".spin").classList.add("go");sfx("new");
+    /* never the same event twice in a row */
+    const ks=Object.keys(EV).filter(k=>k!==S.kind),k=ks[Math.floor(Math.random()*ks.length)];
+    setTimeout(()=>{spinning=false;deal(k);const n=EV[k].n.replace(/^\S+ /,"");fire("new",n+"! "+(k==="quiz"||k==="stunt"?card()[0]:""));render()},900);return true;
+  },
+  swap(){deal(S.kind)},
+  go(){S.step="play";const c=card();if(S.kind==="stunt"){start(+c[1]);fire("new","Go!")}else if(S.kind==="act"){start(45);fire("new","Go!")}else if(S.kind==="scale")S.num=1+Math.floor(Math.random()*10);else fire("new",c+". One, two, three, shout!")},
+  win(i){finish([[i,3]],`${S.teams[i].n} moves 3 spaces!`);return true},
+  none(){finish([],"No spaces this time.");return true},
+  got(){S.got++;if(S.clk>0){S.card=draw("act");fire("ding","")}},
+  skip(){S.card=draw("act")},
+  stop(){S.end=0;S.clk=0},
+  actdone(){const n=Math.min(5,S.got);finish(n?[[S.turn,n]]:[],n?`${team().n} moves ${spaces(n)}!`:"No spaces this time.");return true},
+  match(i){const h=S.hit||[];S.hit=h.includes(i)?h.filter(x=>x!==i):[...h,i]},
+  melddone(){const h=S.hit||[];finish(h.map(i=>[i,2]),h.length?h.map(i=>S.teams[i].n).join(" and ")+" matched! 2 spaces.":"Nobody matched!");return true},
+  guess(i){S.guess=i;const n=Math.max(0,3-Math.abs(i-S.num));finish(n?[[S.turn,n]]:[],`It was ${S.num}! ${n?`${team().n} moves ${spaces(n)}.`:"Too far off."}`);return true},
+  right(){finish([[S.turn,2]],`Right! ${team().n} moves 2 spaces.`);return true},
+  wrong(){S.step="play";fire("buzz","Who can steal it?")},
+  steal(i){finish([[i,1]],`${S.teams[i].n} steals 1 space!`);return true},
+  next(){S.turn=(S.turn+1)%S.teams.length;S.step="spin";fire("tick","")},
+  again(){const n=S.ev.n,u=S.used;S={...fresh(),teams:S.teams.map(t=>({n:t.n,s:0})),goal:S.goal,used:u};S.ev={n}}
+};
+$("stage").addEventListener("click",e=>{const b=e.target.closest("button[data-a]");if(!b||TVC)return;ac();if(!A[b.dataset.a](+b.dataset.i))render()});
+$("stage").addEventListener("input",e=>{if(e.target.dataset.n!=null){S.teams[e.target.dataset.n].n=e.target.value;save()}});
+$("fixBtns").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||TVC)return;const t=S.teams[b.dataset.i];t.s=Math.max(0,t.s+ +b.dataset.fix);render()});
+let armed=null;
+$("resetBtn").onclick=()=>{const b=$("resetBtn");
+  if(!armed){b.textContent="Tap again to reset";b.classList.add("warn");armed=setTimeout(()=>{armed=null;b.textContent="New game";b.classList.remove("warn")},3000);return}
+  clearTimeout(armed);armed=null;b.textContent="New game";b.classList.remove("warn");A.again();render()};
+$("fsBtn").onclick=()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}};
+/* Only the host's phone keeps time; the TV just draws the number it is sent. */
+let lastClk=null;
+function clockFx(){if(S.clk!=null&&lastClk!=null&&S.clk<lastClk&&S.clk>0&&S.clk<=5)sfx("tick");lastClk=S.clk}
+const paintClock=()=>{const c=$("clock");if(c){c.textContent=S.clk??"";c.classList.toggle("low",S.clk!=null&&S.clk<=5)}};
+if(!new URLSearchParams(location.search).get("tv"))setInterval(()=>{
+  if(!S.end)return;const v=Math.max(0,Math.ceil((S.end-Date.now())/1000));if(v===S.clk)return;
+  S.clk=v;if(!TVL)clockFx();
+  if(v===0){S.end=0;fire("buzz","Time!");render()}else{paintClock();save()}
+},200);
+
+/* ---------- sound (synthesized) ---------- */
+let AC=null,sound=true,voiceOn=true;
+try{sound=localStorage.getItem(KEY+"-snd")!=="off";voiceOn=localStorage.getItem(KEY+"-voice")!=="off"}catch(e){}
+function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){return null}}if(AC.state==="suspended")AC.resume();return AC}
+function tone(type,t,f0,f1,len,vol){const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+len);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+len);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+len+.02)}
+function sfx(k){
+  if(!sound||!ac())return;const t=AC.currentTime+.02;
+  if(k==="ding"){tone("sine",t,1046,1046,.5,.32);tone("sine",t+.02,2093,2093,.35,.08)}
+  else if(k==="x"||k==="buzz"){tone("square",t,150,140,.7,.22);tone("sawtooth",t,155,145,.7,.18)}
+  else if(k==="win"||k==="fmwin"){[523,659,784,1047,784,1047].forEach((f,j)=>tone("triangle",t+j*.12,f,f,.4,.28))}
+  else if(k==="new"){tone("sine",t,660,990,.3,.25)}
+  else if(k==="tick"){tone("sine",t,880,880,.12,.2)}
+}
+
+/* ---------- the host: the snowman reads out what happened (same as chain.html) ---------- */
+const SS=window.speechSynthesis;let sayTok=0;
+function pickVoice(){
+  let best=null,bs=-1;
+  for(const v of SS?SS.getVoices():[]){
+    if(!/^en/i.test(v.lang))continue;let sc=0;
+    if(/natural|neural|online|premium|enhanced/i.test(v.name))sc+=20;
+    if(/guy|davis|andrew|christopher|eric|roger|brian|tom|aaron|fred|daniel|alex|male/i.test(v.name)&&!/female/i.test(v.name))sc+=30;
+    if(/en[-_]US/i.test(v.lang))sc+=4;
+    if(/novelty|whisper|bells|bubbles|cellos|zarvox|trinoids|organ|boing|jester|superstar|wobble/i.test(v.name))sc-=50;
+    if(sc>bs){bs=sc;best=v}
+  }
+  return best;
+}
+function say(text){
+  if(!text)return;
+  sayTok++;const tok=sayTok;$("bubble").textContent=text;$("bubble").classList.add("show");
+  const off=()=>{if(tok===sayTok){$("host").classList.remove("talk");setTimeout(()=>{if(tok===sayTok)$("bubble").classList.remove("show")},2500)}};
+  if(!voiceOn||!SS){off();return}
+  SS.cancel();const u=new SpeechSynthesisUtterance(text),v=pickVoice();
+  if(v)u.voice=v;u.pitch=.85;u.rate=1.05;u.onstart=()=>{if(tok===sayTok)$("host").classList.add("talk")};u.onend=u.onerror=off;
+  SS.speak(u);
+}
+let playT=null;
+function play(ev){if(!ev||!ev.k)return;clearTimeout(playT);sfx(ev.k);playT=setTimeout(()=>say(ev.t),ev.k==="win"?900:250)}
+const paintBtns=()=>{$("sndBtn").textContent="Sound: "+(sound?"on":"off");$("sndBtn").setAttribute("aria-pressed",sound);
+  $("voiceBtn").textContent=SS?"Host voice: "+(voiceOn?"on":"off"):"Host voice: not supported";$("voiceBtn").setAttribute("aria-pressed",voiceOn);$("voiceBtn").disabled=!SS};
+$("sndBtn").onclick=()=>{sound=!sound;try{localStorage.setItem(KEY+"-snd",sound?"on":"off")}catch(e){}paintBtns()};
+$("voiceBtn").onclick=()=>{voiceOn=!voiceOn;try{localStorage.setItem(KEY+"-voice",voiceOn?"on":"off")}catch(e){}if(!voiceOn&&SS)SS.cancel();paintBtns()};
+
+/* ---------- TV link: the phone runs the game, the TV shows the board ----------
+   Same Big Dawg server functions as jeopardy.html and the others (tvHost/tvPush/tvWatch, codes live 6 hours). */
+const SRV="https://script.google.com/macros/s/AKfycbxPfcr0_vWObUwDG5-ZjuVAmiCNNFqTXo38-YpkEPfOcsEq6iehAkjhtPNVf0Az_rh_/exec";
+const api=(fn,...args)=>fetch(SRV,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({fn,args}),redirect:"follow"}).then(r=>r.json()).then(j=>{if(!j||!j.ok)throw new Error((j&&j.error)||"offline");return j.result});
+try{TVL=JSON.parse(localStorage.getItem(KEY+"-tv"))}catch(e){}
+const bar=$("tvBar");
+function paintBar(msg){
+  bar.hidden=false;
+  bar.innerHTML=TVL?`<span>📺 TV code</span><b class="code">${esc(TVL.code)}</b><span>On the TV, open this page, tap 📺 TV and enter the code. Secret words and answers stay on this phone, and the TV plays the sound.</span>${msg?`<span class="warnTxt">${esc(msg)}</span>`:""}<button class="btn" id="tvStop">Stop TV</button>`
+    :`<button class="btn hot" id="tvHostGo">Host from this phone</button><span>or this screen is the TV:</span><input id="tvIn" maxlength="4" placeholder="CODE" aria-label="TV code"><button class="btn" id="tvWatchGo">Watch</button>${msg?`<span class="warnTxt">${esc(msg)}</span>`:""}<button class="btn" id="tvX">✕</button>`;
+}
+$("tvBtn").onclick=()=>{if(!bar.hidden&&!TVL){bar.hidden=true;return}paintBar()};
+bar.addEventListener("click",e=>{
+  const id=e.target.id;
+  if(id==="tvX")bar.hidden=true;
+  if(id==="tvStop"){TVL=null;try{localStorage.removeItem(KEY+"-tv")}catch(x){}bar.hidden=true;render()}
+  if(id==="tvHostGo"){e.target.disabled=true;e.target.textContent="Getting a code…";
+    api("tvHost").then(r=>{TVL=r;try{localStorage.setItem(KEY+"-tv",JSON.stringify(r))}catch(x){}last="";paintBar();render()},err=>paintBar("Couldn't get a code: "+err.message))}
+  if(id==="tvWatchGo"){const c=$("tvIn").value.toUpperCase().replace(/[^A-Z]/g,"");if(c.length===4)location.search="?tv="+c}
+});
+bar.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="tvIn")$("tvWatchGo").click()});
+let last="",busy=false;
+function hostLoop(){
+  if(!TVL||busy)return;
+  const v=JSON.stringify({S,snd:sound,vo:voiceOn});if(v===last)return;
+  busy=true;api("tvPush",TVL.code,TVL.key,JSON.parse(v)).then(()=>{last=v;busy=false;if(bar.querySelector(".warnTxt"))paintBar()},err=>{busy=false;
+    if(/No game/.test(err.message)){TVL=null;try{localStorage.removeItem(KEY+"-tv")}catch(x){}paintBar("That TV code expired. Tap Host from this phone for a new one.");render()}
+    else paintBar("TV not reached, retrying…")});
+}
+TVC=(new URLSearchParams(location.search).get("tv")||"").toUpperCase().replace(/[^A-Z]/g,"").slice(0,4)||null;
+if(TVC){
+  TVL=null;document.body.classList.add("tvmode");
+  bar.hidden=false;bar.innerHTML=`<span>📺 Watching game</span><b class="code">${esc(TVC)}</b><span id="tvMsg"></span>`;
+  document.body.insertAdjacentHTML("beforeend",`<div class="tvtap" id="tvTap">📺 Tap to start the TV<br><small style="font-size:.45em;color:var(--ink)">(lets it play the sound and the host's voice)</small></div>`);
+  $("tvTap").onclick=()=>{ac();if(SS){const u=new SpeechSynthesisUtterance(" ");u.volume=0;SS.speak(u)}$("tvTap").remove()};
+  let waiting=false,lastEv=null,lastV="";
+  setInterval(()=>{if(waiting)return;waiting=true;api("tvWatch",TVC).then(v=>{waiting=false;$("tvMsg").textContent=v?"":"Waiting for the host…";
+    if(!v||!v.S||!v.S.step)return;sound=v.snd;voiceOn=v.vo;
+    const j=JSON.stringify(v.S);if(j!==lastV){lastV=j;S=v.S;render();clockFx()}
+    if(lastEv!==null&&S.ev.n!==lastEv)play(S.ev);lastEv=S.ev.n;
+  },err=>{waiting=false;$("tvMsg").textContent=/No game/.test(err.message)?"No game with that code. Check it on the host's phone.":"Reconnecting…"})},1000);
+}else{
+  if(TVL)paintBar();
+    setInterval(hostLoop,400);
+}
+const tools=$("tools"),setMenu=o=>{tools.classList.toggle("shut",!o);$("menuBtn").setAttribute("aria-expanded",o);$("menuBtn").textContent=o?"✕ Close menu":"☰ Menu"};
+setMenu(!TVL&&innerWidth>900);
+$("menuBtn").onclick=()=>setMenu(tools.classList.contains("shut"));
+tools.addEventListener("click",e=>{if(e.target.closest("button")&&e.target.id!=="sndBtn"&&e.target.id!=="voiceBtn"&&innerWidth<=900)setMenu(false)});
+paintBtns();render();
+}
+</script>
+</body>
+</html>
