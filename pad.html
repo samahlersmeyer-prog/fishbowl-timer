@@ -60,14 +60,15 @@ canvas{background:#fff;border-radius:14px;width:100%;aspect-ratio:4/3;touch-acti
 <main id="m"></main>
 <div id="react" hidden role="group" aria-label="Send a reaction to the TV"></div>
 <div id="ctl"></div>
-<script src="party.js?v=5"></script>
+<script src="party.js?v=6"></script>
 <script>
 const $=id=>document.getElementById(id),m=$("m"),esc=Party.esc;
 const COL=["#111111","#d32f2f","#1565c0","#2e7d32","#f9a825","#8d5524","#ffffff"],CN=["Black","Red","Blue","Green","Yellow","Brown","Eraser"];
-let link=null,flush=null,me=0;
+let link=null,flush=null,me=0,ctl=[],sure=0;
 const store=(k,v)=>{try{if(v==null)return localStorage.getItem(k)||"";localStorage.setItem(k,v)}catch(e){return ""}};
 function form(err){
-  $("top").hidden=$("react").hidden=true;$("ctl").innerHTML="";
+  clearInterval(flush);ctl=[];
+  $("top").hidden=$("react").hidden=true;paintCtl();
   const r=(new URLSearchParams(location.search).get("r")||"").toUpperCase().replace(/[^A-Z]/g,"").slice(0,4);
   m.innerHTML=`<form class="mid"><h1>Your phone is the controller</h1>
    <label ${r?"hidden":""}>Code on the TV<input id="code" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" value="${esc(r)}"></label>
@@ -92,13 +93,22 @@ function start(c,n,av){
     if(k==="lost")$("net").textContent="Reconnecting…";
     if(k==="none"){if(v)$("net").textContent="Waiting for the TV…";else{link.stop();link=null;form("No game with code "+c+". Check the TV and try again.")}}
     if(k==="full"||k==="gone"){link=null;form(k==="full"?"This game is full.":"You joined from another tab or phone. Tap Join to play here.")}
-    if(k==="ctl")$("ctl").innerHTML=v.map(x=>`<button data-id="${esc(x.id)}" class="${x.hot?"hot":""}">${esc(x.t)}</button>`).join("");
+    if(k==="ctl"){ctl=v;paintCtl()}
+    if(k==="kick"){link=null;form("The host removed you. Tap Join to come back.")}
     if(k==="view"){$("net").textContent="";if(!same)draw(v)}
   }});
 }
 $("react").innerHTML=Party.REACT.map((e,i)=>`<button data-e="${i}" aria-label="${["Love","Laugh","Clap","Wow","Fire","Party"][i]}">${e}</button>`).join("");
 $("react").onclick=e=>{const b=e.target.closest("button");if(!b||!link)return;link.react(+b.dataset.e);b.classList.remove("hit");void b.offsetWidth;b.classList.add("hit");setTimeout(()=>b.classList.remove("hit"),300)};
-$("ctl").onclick=e=>{const b=e.target.closest("button");if(b&&link)link.ctl(b.dataset.id)};
+/* Quit takes a second tap. "Keep playing" sits where "Quit game" was, so a double tap is safe. */
+function paintCtl(){
+  if(sure&&!ctl.some(x=>x.id==="quit")){clearTimeout(sure);sure=0}
+  $("ctl").innerHTML=(sure?[{id:"yes",t:"Yes, quit",hot:1},{id:"keep",t:"Keep playing"}]:ctl).map(x=>`<button data-id="${esc(x.id)}" class="${x.hot?"hot":""}">${esc(x.t)}</button>`).join("");
+}
+$("ctl").onclick=e=>{const b=e.target.closest("button");if(!b||!link)return;const id=b.dataset.id;
+  if(id==="quit"){sure=setTimeout(()=>{sure=0;paintCtl()},5000);paintCtl();return}
+  if(id==="yes"||id==="keep"){clearTimeout(sure);sure=0;paintCtl();if(id==="yes")link.ctl("quit");return}
+  link.ctl(id)};
 const wait=v=>{m.innerHTML=`<div class="mid"><div class="em">${Party.deco(v.emoji||"📺")}</div><h2>${esc(v.msg)}</h2>${v.sub?`<p class="sub">${esc(v.sub)}</p>`:""}</div>`};
 const head=v=>`${v.q?`<h2>${esc(v.q)}</h2>`:""}${v.sub?`<p class="sub">${esc(v.sub)}</p>`:""}`;
 function draw(v){
