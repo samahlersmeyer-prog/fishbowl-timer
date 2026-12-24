@@ -55,6 +55,8 @@ ol{list-style:none;margin:0;padding:0;display:grid;gap:1vh;width:min(900px,90vw)
 ol.stand li{font-size:clamp(16px,2.8vh,34px);padding:.6vh 2vw}
 .ic{width:1.35em;height:1.35em;vertical-align:-.32em;border-radius:22%;object-fit:cover}.ic[src*="/a"]{border-radius:50%}
 .card .ic{width:min(28vh,40vw);height:min(28vh,40vw);box-shadow:0 14px 50px #000a}
+/* act card with standings: smaller picture so five rows and the countdown fit */
+.card:has(~ol.stand) .ic{width:12vh;height:12vh}
 body::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(#1a050db3,#1a050dcc),url(art/stage.webp) center/cover;transition:opacity .4s}body.xmas::before{background-image:linear-gradient(#1a050d8c,#1a050db3),url(art/stage-xmas.webp)}
 body.live::after{content:"";position:fixed;inset:0;z-index:-1;background:#1a050d4d}
 .podium .ic{width:1.7em;height:1.7em}
@@ -294,7 +296,7 @@ async function fibber(rounds=Math.max(4,Math.min(6,room.live().length))){
     const el=st.querySelectorAll(".tiles div"),won=new Map();const add=(p,n,w)=>{const x=won.get(p)||{n:0,w:[]};x.n+=n;x.w.push(w);won.set(p,x)};
     o.forEach((c,k)=>{const f=[...v].filter(([,g])=>g.a===k).map(([p])=>p);el[k].classList.add(c.real?"yes":"no");if(c.real)el[k].className="c3 yes";
       if(c.real)f.forEach(p=>add(p,1000,"You found the truth"));else f.forEach(()=>c.by.forEach(p=>add(p,500,"You fooled someone")));
-      const t=[c.real?"THE TRUTH":c.by.length?c.by.map(who2).join(" & ")+"'s fib":"Our fib",f.length?"picked by "+f.map(who2).join(", "):""].filter(Boolean).join(" · ");el[k].insertAdjacentHTML("beforeend",`<small>${esc(t)}</small>`)});
+      const t=[c.real?"THE TRUTH":c.by.length?c.by.map(who2).join(" & ")+"'s fib":"Our fib",f.length>4?"picked by "+f.length+" players":f.length?"picked by "+f.map(who2).join(", "):""].filter(Boolean).join(" · ");el[k].insertAdjacentHTML("beforeend",`<small>${esc(t)}</small>`)});
     sfx("good");
     concerned(v,won).forEach(p=>{const x=won.get(p);if(x){give(p,x.n);say(p,"🎉","+"+x.n,[...new Set(x.w)].join(". "))}else say(p,"🙈","Fooled!","It was "+truth)});
     await hold(10,{show:false});
