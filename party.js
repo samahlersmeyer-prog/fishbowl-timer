@@ -12,22 +12,22 @@ const AV=[["🦊","Fox"],["🐻","Bear"],["🐧","Penguin"],["🐸","Frog"],["�
 const ART=new Map([...AV.map(([e],i)=>[e,"a"+i]),["🎬","g0"],["🏆","g0"],["🧠","g1"],["🐣","g2"],["✏️","g3"],["🤥","g4"],["👉","g5"],["🚦","g6"],["🌟","g7"]]);
 const RX=new RegExp([...ART.keys()].join("|"),"g");
 const REACT=["❤️","😂","👏","😮","🔥","🎉"];
-/* a reaction floats up the right side of the TV with the sender's face; one per 300ms each, 24 on screen at most */
+/* a reaction floats up a narrow strip at the far right with the sender's face; one per 800ms each, 10 on screen at most */
 let sky=null;
 function float(p,i){
-  const now=Date.now();if(!REACT[i]||now-(p.re||0)<300)return;p.re=now;
+  const now=Date.now();if(!REACT[i]||now-(p.re||0)<800)return;p.re=now;
   if(!sky){
-    document.head.insertAdjacentHTML("beforeend",`<style>#sky{position:fixed;right:0;bottom:0;width:20vw;height:100vh;overflow:hidden;pointer-events:none;z-index:70}
-#sky div{position:absolute;bottom:9vh;right:var(--x);font-size:clamp(40px,8.5vh,96px);line-height:1;animation:rise 3.4s cubic-bezier(.2,.6,.4,1) both}#sky span{display:block;animation:sway 1.7s ease-in-out infinite alternate}
-#sky b{position:absolute;top:92%;font:800 clamp(14px,2.2vh,24px)/1 Archivo,system-ui,sans-serif;background:#12030ae6;color:#fff4e6;border-radius:99px;padding:.25em .6em .25em .25em;white-space:nowrap;display:flex;align-items:center;gap:.3em;left:50%;transform:translateX(-50%)}#sky b .ic{width:1.6em;height:1.6em;border-radius:50%}
+    document.head.insertAdjacentHTML("beforeend",`<style>#sky{position:fixed;right:0;bottom:0;width:max(6vw,48px);height:100vh;overflow:hidden;pointer-events:none;z-index:70}
+#sky div{position:absolute;bottom:9vh;left:calc(var(--x)*(100% - 1.3em));width:1.3em;text-align:center;font-size:clamp(26px,5vh,54px);line-height:1;animation:rise 3.4s cubic-bezier(.2,.6,.4,1) both}#sky span{display:block;animation:sway 1.7s ease-in-out infinite alternate}
+#sky b{display:block}#sky b .ic{width:.8em;height:.8em;border-radius:50%;vertical-align:top}
 @keyframes rise{0%{opacity:0;transform:translateY(4vh) scale(.5)}10%{opacity:1;transform:translateY(0) scale(1.12)}18%{transform:translateY(-6vh) scale(1)}75%{opacity:1}100%{opacity:0;transform:translateY(-72vh)}}
-@keyframes sway{from{transform:translateX(-.18em) rotate(-6deg)}to{transform:translateX(.18em) rotate(6deg)}}@keyframes blink{0%,100%{opacity:0}15%,75%{opacity:1}}
+@keyframes sway{from{transform:translateX(-.12em) rotate(-6deg)}to{transform:translateX(.12em) rotate(6deg)}}@keyframes blink{0%,100%{opacity:0}15%,75%{opacity:1}}
 @media(prefers-reduced-motion:reduce){#sky div{animation:blink 2.4s both;bottom:var(--y)}#sky span{animation:none}}</style>`);
     sky=document.createElement("div");sky.id="sky";sky.setAttribute("aria-hidden","true");document.body.append(sky);
   }
-  if(sky.children.length>=24)sky.firstChild.remove();
-  const d=document.createElement("div");d.style.cssText=`--x:${(2.5+Math.random()*9).toFixed(1)}vw;--y:${(10+Math.random()*55).toFixed(0)}vh`;
-  d.innerHTML=`<span>${REACT[i]}</span><b>${p.av?deco(p.av):""}${esc(p.name)}</b>`;
+  if(sky.children.length>=10)sky.firstChild.remove();
+  const d=document.createElement("div");d.style.cssText=`--x:${Math.random().toFixed(2)};--y:${(10+Math.random()*55).toFixed(0)}vh`;
+  d.innerHTML=`<span>${REACT[i]}</span>${p.av?`<b>${deco(p.av)}</b>`:""}`;
   d.onanimationend=e=>{if(e.target===d)d.remove()};sky.append(d);
 }
 const deco=s=>esc(s).replace(RX,e=>`<img class="ic" src="art/${ART.get(e)}.webp" alt="${e}">`);
@@ -78,14 +78,15 @@ const newCode=()=>Array.from({length:4},()=>AB[Math.floor(Math.random()*AB.lengt
 const clean=(s,n)=>String(s==null?"":s).replace(/\s+/g," ").trim().slice(0,n);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
-function host({code,onJoin,onInput,onCtl,onChange}){
+function host({code,onJoin,onInput,onCtl,onChange,onBack,reacts}){
   const key="party-"+(code||"room");
   const saved=ss.get(key)||{};
   let vid=Date.now(),num=0;
   const room={code:code||saved.code||newCode(),ready:false,error:"",
     players:(saved.players||[]).map(p=>({...p,av:face(p.av),num:++num,on:false,conn:null,view:null,ctl:[]}))};
+  room.boss=typeof saved.boss==="string"?saved.boss:null; /* id of the phone that picks games */
   room.live=()=>room.players.filter(p=>p.on&&!p.host);
-  room.save=()=>ss.set(key,{code:room.code,players:room.players.filter(p=>!p.host).map(({id,name,av,team,score})=>({id,name,av,team,score}))});
+  room.save=()=>ss.set(key,{code:room.code,boss:room.boss,players:room.players.filter(p=>!p.host).map(({id,name,av,team,score})=>({id,name,av,team,score}))});
   const tx=(p,m)=>{if(p.conn&&p.conn.open)try{p.conn.send(m)}catch(e){}};
   room.view=(p,view)=>{p.vid=++vid;p.view=view;tx(p,{t:"view",vid:p.vid,view})};
   room.ctl=(p,ctl)=>{p.ctl=ctl;tx(p,{t:"ctl",ctl})};
@@ -111,10 +112,15 @@ function host({code,onJoin,onInput,onCtl,onChange}){
     tx(p,{t:"ctl",ctl:p.ctl});
     onJoin&&onJoin(p);changed();return p;
   }
-  const conns=new Map();
+  const conns=new Map(),kicked=new Set();
+  /* take a player out of the game; their phone can tap Join to come back */
+  room.remove=p=>{
+    conns.forEach((c,id)=>{if(c.p===p){kicked.add(id);c.send({t:"kick"});c.open=false;conns.delete(id)}});
+    p.on=false;room.players=room.players.filter(x=>x!==p);changed()};
   function heard(w,m){
     if(!m||typeof m!=="object"||typeof m.c!=="string"||!/^[0-9a-f]{12}$/.test(m.c))return;
     if(m.t==="hey"){w.send("/p/"+m.c,{t:"yo"});return}
+    if(kicked.has(m.c)){w.send("/p/"+m.c,{t:"kick"});return} /* in case the first one was lost */
     let c=conns.get(m.c);
     if(m.t==="join"){
       if(!c){c={open:true,p:null,send:x=>w.send("/p/"+m.c,x),close(){this.send({t:"gone"});this.open=false;conns.delete(m.c)}};conns.set(m.c,c)}
@@ -124,9 +130,14 @@ function host({code,onJoin,onInput,onCtl,onChange}){
     if(m.t==="bye"){conns.delete(m.c);c.open=false;off(p);return}
     p.seen=Date.now();if(!p.on){p.on=true;changed()}
     if(m.t==="ping")tx(p,{t:"pong"});
-    else if(m.t==="react"){if(!p.host)float(p,m.e)}
-    else if(m.t==="in"&&m.vid===p.vid)onInput&&onInput(p,m.d);
-    else if(m.t==="ctl")onCtl&&onCtl(p,String(m.id));
+    else if(m.t==="react"||m.t==="in"||m.t==="ctl"){
+      /* any tap means they're still playing; the "still there?" button is only that, not an answer */
+      const now=m.t==="in"&&m.vid===p.vid,back=p.view&&p.view.back;
+      p.act=Date.now();p.miss=0;if(p.away){p.away=false;onBack&&onBack(p)}
+      if(m.t==="react"){if(!p.host&&(!reacts||reacts()))float(p,m.e)}
+      else if(m.t==="ctl")onCtl&&onCtl(p,String(m.id));
+      else if(now&&!back)onInput&&onInput(p,m.d);
+    }
   }
   RELAYS.forEach((u,i)=>{const w=wire(i,room.code,"/h",{up(){if(!room.ready){room.ready=true;room.error="";changed()}},msg:m=>heard(w,m)})});
   setTimeout(()=>{if(!room.ready){room.error="Can't reach the phone link. Check the internet, still trying…";onChange&&onChange()}},9000);
@@ -152,7 +163,7 @@ function join(code,{name,av,host,id,on}){
       else if(m.t==="who")tx({t:"join",id:id||myId(),name,av,host});
       else if(m.t==="view"){const same=m.vid===vid;vid=m.vid;on("view",m.view,same)}
       else if(m.t==="ctl")on("ctl",m.ctl);
-      else if(m.t==="full"||m.t==="gone"){me.stop();on(m.t)}
+      else if(m.t==="full"||m.t==="gone"||m.t==="kick"){me.stop();on(m.t)}
     }});return w});
   }
   const iv=setInterval(()=>{
