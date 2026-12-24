@@ -10,6 +10,25 @@ const AV=[["🦊","Fox"],["🐻","Bear"],["🐧","Penguin"],["🐸","Frog"],["�
 /* Emoji are the ids; art/ has the picture for each (a0-a15 faces in AV order, g0-g7 games). deco() escapes text, then swaps them in. */
 const ART=new Map([...AV.map(([e],i)=>[e,"a"+i]),["🎬","g0"],["🏆","g0"],["🧠","g1"],["🐣","g2"],["✏️","g3"],["🤥","g4"],["👉","g5"],["🚦","g6"],["🌟","g7"]]);
 const RX=new RegExp([...ART.keys()].join("|"),"g");
+const REACT=["❤️","😂","👏","😮","🔥","🎉"];
+/* a reaction floats up the right side of the TV with the sender's face; one per 300ms each, 24 on screen at most */
+let sky=null;
+function float(p,i){
+  const now=Date.now();if(!REACT[i]||now-(p.re||0)<300)return;p.re=now;
+  if(!sky){
+    document.head.insertAdjacentHTML("beforeend",`<style>#sky{position:fixed;right:0;bottom:0;width:20vw;height:100vh;overflow:hidden;pointer-events:none;z-index:70}
+#sky div{position:absolute;bottom:9vh;right:var(--x);font-size:clamp(40px,8.5vh,96px);line-height:1;animation:rise 3.4s cubic-bezier(.2,.6,.4,1) both}#sky span{display:block;animation:sway 1.7s ease-in-out infinite alternate}
+#sky b{position:absolute;top:92%;font:800 clamp(14px,2.2vh,24px)/1 Archivo,system-ui,sans-serif;background:#12030ae6;color:#fff4e6;border-radius:99px;padding:.25em .6em .25em .25em;white-space:nowrap;display:flex;align-items:center;gap:.3em;left:50%;transform:translateX(-50%)}#sky b .ic{width:1.6em;height:1.6em;border-radius:50%}
+@keyframes rise{0%{opacity:0;transform:translateY(4vh) scale(.5)}10%{opacity:1;transform:translateY(0) scale(1.12)}18%{transform:translateY(-6vh) scale(1)}75%{opacity:1}100%{opacity:0;transform:translateY(-72vh)}}
+@keyframes sway{from{transform:translateX(-.18em) rotate(-6deg)}to{transform:translateX(.18em) rotate(6deg)}}@keyframes blink{0%,100%{opacity:0}15%,75%{opacity:1}}
+@media(prefers-reduced-motion:reduce){#sky div{animation:blink 2.4s both;bottom:var(--y)}#sky span{animation:none}}</style>`);
+    sky=document.createElement("div");sky.id="sky";sky.setAttribute("aria-hidden","true");document.body.append(sky);
+  }
+  if(sky.children.length>=24)sky.firstChild.remove();
+  const d=document.createElement("div");d.style.cssText=`--x:${(2.5+Math.random()*9).toFixed(1)}vw;--y:${(10+Math.random()*55).toFixed(0)}vh`;
+  d.innerHTML=`<span>${REACT[i]}</span><b>${p.av?deco(p.av):""}${esc(p.name)}</b>`;
+  d.onanimationend=e=>{if(e.target===d)d.remove()};sky.append(d);
+}
 const deco=s=>esc(s).replace(RX,e=>`<img class="ic" src="art/${ART.get(e)}.webp" alt="${e}">`);
 const face=(...a)=>a.find(v=>AV.some(x=>x[0]===v))||AV[0][0];
 const hex=(n)=>Array.from(crypto.getRandomValues(new Uint8Array(n)),b=>b.toString(16).padStart(2,"0")).join("");
@@ -103,6 +122,7 @@ function host({code,onJoin,onInput,onCtl,onChange}){
     if(m.t==="bye"){conns.delete(m.c);c.open=false;off(p);return}
     p.seen=Date.now();if(!p.on){p.on=true;changed()}
     if(m.t==="ping")tx(p,{t:"pong"});
+    else if(m.t==="react"){if(!p.host)float(p,m.e)}
     else if(m.t==="in"&&m.vid===p.vid)onInput&&onInput(p,m.d);
     else if(m.t==="ctl")onCtl&&onCtl(p,String(m.id));
   }
@@ -116,13 +136,13 @@ function myId(){let id=null;try{id=localStorage.getItem("party-id")}catch(e){}
   if(!id){id=hex(12);try{localStorage.setItem("party-id",id)}catch(e){}}return id}
 
 function join(code,{name,av,host,id,on}){
-  let wires=[],pick=null,c="",vid=0,dead=false,okAt=0,startAt=0,ever=false,told=false;
+  let wires=[],pick=null,c="",vid=0,dead=false,okAt=0,startAt=0,liveAt=0,ever=false,told=false;
   const tx=m=>{if(pick)return pick.send("/h",{...m,c})};
-  const me={send:d=>{tx({t:"in",vid,d})},ctl:x=>{tx({t:"ctl",id:x})},stop(){dead=true;clearInterval(iv);clear()}};
+  const me={react:e=>{tx({t:"react",e})},send:d=>{tx({t:"in",vid,d})},ctl:x=>{tx({t:"ctl",id:x})},stop(){dead=true;clearInterval(iv);clear()}};
   const clear=()=>{wires.forEach(w=>w.stop());wires=[];pick=null};
   function dial(){
-    if(dead)return;clear();c=hex(6);startAt=Date.now();okAt=0;const mine=c;
-    wires=RELAYS.map(u=>{const w=wire(u,code,"/p/"+c,{up(){if(!pick||pick===w)w.send("/h",{t:"hey",c:mine})},msg(m){
+    if(dead)return;clear();c=hex(6);startAt=Date.now();okAt=0;liveAt=0;const mine=c;
+    wires=RELAYS.map(u=>{const w=wire(u,code,"/p/"+c,{up(){liveAt=liveAt||Date.now();if(!pick||pick===w)w.send("/h",{t:"hey",c:mine})},msg(m){
       if(mine!==c||dead||!m)return;
       if(m.t==="yo"){if(pick&&pick!==w)return;if(!pick){pick=w;wires.filter(x=>x!==w).forEach(x=>x.stop());wires=[w]}if(!okAt)tx({t:"join",id:id||myId(),name,av,host});return}
       if(pick!==w)return;okAt=Date.now();
@@ -137,12 +157,14 @@ function join(code,{name,av,host,id,on}){
     if(document.hidden)return;
     if(okAt){tx({t:"ping"});if(Date.now()-okAt>8000){on("lost");dial()}}
     else{if(!pick)wires.forEach(w=>w.live&&w.send("/h",{t:"hey",c}));
-      if(Date.now()-startAt>9000){if(!told){told=true;on("none",ever)}dial()}}
+      /* a busy relay can take several seconds to let a phone in; only say "no game" once a relay is up and the TV stays silent */
+      if(liveAt&&Date.now()-liveAt>7000){if(!told){told=true;on("none",ever)}dial()}
+      else if(!liveAt&&Date.now()-startAt>20000)dial()}
   },2000);
   /* iPhones drop the link when the screen locks, so check it the moment they come back */
   document.addEventListener("visibilitychange",()=>{if(document.hidden||dead)return;const t=Date.now();tx({t:"ping"});setTimeout(()=>{if(!dead&&okAt<t&&startAt<t){on("lost");dial()}},1500)});
   addEventListener("pagehide",()=>tx({t:"bye"}));
   dial();return me;
 }
-return{host,join,esc,clean,AV,deco,RX};
+return{host,join,esc,clean,AV,deco,RX,REACT};
 })();
