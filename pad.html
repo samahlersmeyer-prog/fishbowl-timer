@@ -50,7 +50,6 @@ canvas{background:#fff;border-radius:14px;width:100%;aspect-ratio:4/3;touch-acti
 <div id="top" hidden><span id="who"></span><span id="net" role="status"></span></div>
 <main id="m"></main>
 <div id="ctl"></div>
-<script src="vendor/peerjs.min.js"></script>
 <script src="party.js"></script>
 <script>
 const $=id=>document.getElementById(id),m=$("m"),esc=Party.esc;
@@ -78,7 +77,7 @@ function start(c,n){
     if(k==="hi"){me=v.num;$("top").hidden=false;$("who").textContent=v.name;$("net").textContent=""}
     if(k==="lost")$("net").textContent="Reconnecting…";
     if(k==="none"){if(v)$("net").textContent="Waiting for the TV…";else{link.stop();link=null;form("No game with code "+c+". Check the TV and try again.")}}
-    if(k==="full"){link=null;form("This game is full.")}
+    if(k==="full"||k==="gone"){link=null;form(k==="full"?"This game is full.":"You joined from another tab or phone. Tap Join to play here.")}
     if(k==="ctl")$("ctl").innerHTML=v.map(x=>`<button data-id="${esc(x.id)}" class="${x.hot?"hot":""}">${esc(x.t)}</button>`).join("");
     if(k==="view"){$("net").textContent="";if(!same)draw(v)}
   }});

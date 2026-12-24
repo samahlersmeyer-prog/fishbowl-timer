@@ -52,7 +52,6 @@ ol{list-style:none;margin:0;padding:0;display:grid;gap:1vh;width:min(900px,90vw)
 <main id="st"></main>
 <div id="bar" aria-label="Players"></div>
 <button id="go">Tap to start the party<small>Put this page on the TV. Everyone plays on their own phone, no app needed.</small></button>
-<script src="vendor/peerjs.min.js"></script>
 <script src="vendor/qrcode.js"></script>
 <script src="party.js"></script>
 <script src="party-content.js"></script>
@@ -241,9 +240,9 @@ function lobby(){
   const l=room.live();
   st.innerHTML=`<div class="lobby"><div><div class="qr">${room.qr()}</div><div class="code">${esc(room.code)}</div></div>
    <div><h2>${l.length?"Pick a game":"Scan to join"}</h2><p>${room.error?esc(room.error):!room.ready?"Starting the phone link…":l.length?esc(l[0]===boss||!boss?l[0].name:boss.name)+" can pick on their phone, or click one here.":"Point your phone's camera at the square, tap the link and type your name."}</p>
-   <div class="menu">${GAMES.map((g,i)=>`<button data-g="${i}">${g.t}<small>${l.length<g.min?"Needs "+g.min+" players":g.s}</small></button>`).join("")}</div></div></div>`;
+   <div class="menu">${GAMES.map((g,i)=>`<button data-g="${i}">${g.t}<small>${l.length<g.min?`Needs ${g.min} player${g.min>1?"s":""}`:g.s}</small></button>`).join("")}</div></div></div>`;
 }
-const menuView=()=>({v:"pick",q:"You pick the game",opts:GAMES.map(g=>({t:g.t,s:room.live().length<g.min?"Needs "+g.min+" players":g.s}))});
+const menuView=()=>({v:"pick",q:"You pick the game",opts:GAMES.map(g=>({t:g.t,s:room.live().length<g.min?`Needs ${g.min} player${g.min>1?"s":""}`:g.s}))});
 /* the longest-connected phone is the boss: it picks games and can skip or quit */
 function roles(){
   const l=room.live(),nb=l.includes(boss)?boss:l[0]||null;
