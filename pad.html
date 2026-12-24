@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Phone Controller</title>
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#2a0a14;--gold:#f6b93b;--ink:#fff4e6;--mute:#d9b8a8;--line:#ffffff2b}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(700px 400px at 50% -10%,#5a1428,var(--bg)) fixed var(--bg);color:var(--ink);font:17px/1.4 Archivo,system-ui,sans-serif;display:flex;flex-direction:column;height:100vh;height:100dvh;overscroll-behavior:none;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+[hidden]{display:none!important}
+#top{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 16px;font-weight:800;min-height:46px}
+#net{color:#ff9d8e}
+main{flex:1;min-height:0;display:flex;flex-direction:column;gap:14px;padding:6px 16px 14px;overflow:auto;width:100%;max-width:620px;margin:0 auto}
+main>.mid{margin:auto;text-align:center;width:100%}
+h1,h2{font:400 clamp(24px,7.4vw,38px)/1.12 "Alfa Slab One",Georgia,serif;margin:0;text-align:center;text-wrap:balance;overflow-wrap:anywhere}
+h1{color:var(--gold)}.em{font-size:72px;line-height:1.1}
+.sub{color:var(--mute);text-align:center;margin:6px 0 0}
+button{font:800 18px Archivo,system-ui,sans-serif;color:var(--ink);background:#ffffff1a;border:1px solid var(--line);border-radius:14px;min-height:54px;padding:10px 16px;touch-action:manipulation;user-select:none;-webkit-user-select:none;transition:transform .12s;cursor:pointer}
+button:active{transform:scale(.96)}
+button.go{background:var(--gold);color:#2a0a14;border:0;width:100%;min-height:60px;font-size:21px}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+label{display:grid;gap:6px;font-weight:800;text-align:left}
+input{font:600 22px Archivo,sans-serif;width:100%;padding:14px;border-radius:12px;border:2px solid var(--line);background:#120307;color:var(--ink)}
+form{display:grid;gap:14px}
+.err{color:#ff9d8e;font-weight:700;min-height:1.4em;margin:0;text-align:center}
+.opts{display:grid;gap:10px;flex:1;grid-auto-rows:minmax(58px,auto);align-content:center}
+.opts button{font-size:20px;text-align:left;display:flex;align-items:center;gap:12px;overflow-wrap:anywhere;width:100%}
+.opts button small{display:block;font-weight:600;font-size:14px;opacity:.85}
+.opts button.sel{outline:5px solid #fff;outline-offset:-1px}.opts.done button:not(.sel){opacity:.35}
+.c0{background:#c62839!important}.c1{background:#1f62c4!important}.c2{background:#b26a00!important}.c3{background:#23803a!important}
+#buzz{flex:1;min-height:240px;border-radius:32px;border:8px solid #fff4e6;font:400 clamp(40px,15vw,84px)/1 "Alfa Slab One",Georgia,serif;background:#c62020;color:#fff}
+#buzz.open{box-shadow:inset 0 -18px 0 #0004}#buzz.mine{background:#1f8a3d}#buzz.lock,#buzz.out{background:#3d2a30;color:#bfa9a0;border-color:#6d575d}
+#buzz small{display:block;font:800 18px Archivo,sans-serif;margin-top:12px;overflow-wrap:anywhere}
+#mash{flex:1;min-height:240px;border-radius:32px;border:0;font:400 clamp(44px,17vw,92px)/1 "Alfa Slab One",Georgia,serif;background:#1f8a3d;touch-action:none}
+#mash.stop{background:#b3161e}
+canvas{background:#fff;border-radius:14px;width:100%;aspect-ratio:4/3;touch-action:none;display:block}
+.pal{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}.pal button{width:46px;min-height:46px;padding:0;border:3px solid #ffffff50}.pal button[aria-pressed=true]{border-color:var(--gold);transform:scale(1.12)}.pal .w{width:auto;padding:0 14px}
+#ctl{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:8px 16px 12px}
+#ctl button{min-height:46px;font-size:15px}#ctl button.hot{background:var(--gold);color:#2a0a14}
+#log{list-style:none;margin:0;padding:0;text-align:center;color:var(--mute)}
+@media(prefers-reduced-motion:reduce){button{transition:none}}
+</style>
+</head>
+<body>
+<div id="top" hidden><span id="who"></span><span id="net" role="status"></span></div>
+<main id="m"></main>
+<div id="ctl"></div>
+<script src="vendor/peerjs.min.js"></script>
+<script src="party.js"></script>
+<script>
+const $=id=>document.getElementById(id),m=$("m"),esc=Party.esc;
+const COL=["#111111","#d32f2f","#1565c0","#2e7d32","#f9a825","#8d5524","#ffffff"],CN=["Black","Red","Blue","Green","Yellow","Brown","Eraser"];
+let link=null,flush=null,me=0;
+const store=(k,v)=>{try{if(v==null)return localStorage.getItem(k)||"";localStorage.setItem(k,v)}catch(e){return ""}};
+function form(err){
+  $("top").hidden=true;$("ctl").innerHTML="";
+  const r=(new URLSearchParams(location.search).get("r")||"").toUpperCase().replace(/[^A-Z]/g,"").slice(0,4);
+  m.innerHTML=`<form class="mid"><h1>Your phone is the controller</h1>
+   <label ${r?"hidden":""}>Code on the TV<input id="code" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" value="${esc(r)}"></label>
+   <label>Your name<input id="name" maxlength="14" autocomplete="given-name" spellcheck="false" enterkeyhint="go" value="${esc(store("party-name"))}"></label>
+   <p class="err" role="alert">${esc(err||"")}</p><button class="go">Join the game</button></form>`;
+  m.firstChild.onsubmit=e=>{e.preventDefault();
+    const c=$("code").value.toUpperCase().replace(/[^A-Z]/g,""),n=$("name").value.trim();
+    const bad=c.length!==4?"The code is the 4 letters on the TV.":!n?"Type your name first.":"";
+    if(bad){m.querySelector(".err").textContent=bad;return}
+    store("party-name",n);start(c,n)};
+}
+async function awake(){try{await navigator.wakeLock.request("screen")}catch(e){}}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&link)awake()});
+function start(c,n){
+  awake();wait({emoji:"📡",msg:"Connecting to the TV…"});
+  link=Party.join(c,{name:n,on(k,v,same){
+    if(k==="hi"){me=v.num;$("top").hidden=false;$("who").textContent=v.name;$("net").textContent=""}
+    if(k==="lost")$("net").textContent="Reconnecting…";
+    if(k==="none"){if(v)$("net").textContent="Waiting for the TV…";else{link.stop();link=null;form("No game with code "+c+". Check the TV and try again.")}}
+    if(k==="full"){link=null;form("This game is full.")}
+    if(k==="ctl")$("ctl").innerHTML=v.map(x=>`<button data-id="${esc(x.id)}" class="${x.hot?"hot":""}">${esc(x.t)}</button>`).join("");
+    if(k==="view"){$("net").textContent="";if(!same)draw(v)}
+  }});
+}
+$("ctl").onclick=e=>{const b=e.target.closest("button");if(b&&link)link.ctl(b.dataset.id)};
+const wait=v=>{m.innerHTML=`<div class="mid"><div class="em">${esc(v.emoji||"📺")}</div><h2>${esc(v.msg)}</h2>${v.sub?`<p class="sub">${esc(v.sub)}</p>`:""}</div>`};
+const head=v=>`${v.q?`<h2>${esc(v.q)}</h2>`:""}${v.sub?`<p class="sub">${esc(v.sub)}</p>`:""}`;
+function draw(v){
+  clearInterval(flush);flush=null;m.scrollTop=0;
+  if(v.v==="wait")wait(v);
+  if(v.v==="pick"){
+    m.innerHTML=head(v)+`<div class="opts">${v.opts.map((o,i)=>`<button data-i="${i}" class="${v.col?"c"+i%4:""}"><span>${esc(o.t)}${o.s?`<small>${esc(o.s)}</small>`:""}</span></button>`).join("")}</div>`;
+    const o=m.querySelector(".opts");o.onclick=e=>{const b=e.target.closest("button");if(!b||o.classList.contains("done"))return;o.classList.add("done");b.classList.add("sel");b.setAttribute("aria-pressed","true");link.send(+b.dataset.i)};
+  }
+  if(v.v==="text"){
+    m.innerHTML=head(v)+`<form><input maxlength="${+v.max||60}" autocomplete="off" aria-label="${esc(v.q)}" enterkeyhint="send"><p class="err" role="alert"></p><button class="go">${esc(v.btn||"Send")}</button></form><ul id="log"></ul>`;
+    const f=m.querySelector("form"),inp=f.querySelector("input");inp.focus();
+    f.onsubmit=e=>{e.preventDefault();const t=inp.value.trim();if(!t){f.querySelector(".err").textContent="Type something first.";return}
+      f.querySelector(".err").textContent="";link.send(t);if(v.multi){inp.value="";inp.focus();$("log").insertAdjacentHTML("afterbegin",`<li>${esc(t)}</li>`)}};
+  }
+  if(v.v==="buzz"){
+    const L={open:["BUZZ",v.team],mine:["YOU'RE IN!","Say your answer"],lock:["LOCKED",v.who+" buzzed first"],out:["WAIT","Your team had its turn"]}[v.st];
+    m.innerHTML=`<button id="buzz" class="${v.st}">${L[0]}<small>${esc(L[1])}</small></button>`;
+    /* pointerdown, not click: a buzzer should fire when the finger lands */
+    if(v.st==="open")$("buzz").addEventListener("pointerdown",()=>link.send("buzz"));
+    if(v.st==="open")$("buzz").onclick=()=>link.send("buzz");
+  }
+  if(v.v==="mash"){
+    m.innerHTML=`<button id="mash" class="${v.go?"":"stop"}">${v.go?"TAP!":"STOP!"}</button>`;let n=0;
+    $("mash").addEventListener("pointerdown",()=>n++);
+    flush=setInterval(()=>{if(n){link.send(n);n=0}},120);
+  }
+  if(v.v==="draw")sketch(v);
+}
+function sketch(v){
+  m.innerHTML=`<h2>Draw: ${esc(v.word)}</h2><canvas width="1000" height="750" aria-label="Drawing area"></canvas><div class="pal">${COL.map((c,i)=>`<button style="background:${c}" data-c="${i}" aria-label="${CN[i]}" aria-pressed="${!i}">${i===6?"🧽":""}</button>`).join("")}<button class="w" data-x>Clear</button></div>`;
+  const cv=m.querySelector("canvas"),x=cv.getContext("2d");let col=0,pts=[],on=false;
+  const at=e=>{const r=cv.getBoundingClientRect();return[Math.round((e.clientX-r.left)/r.width*1000),Math.round((e.clientY-r.top)/r.height*750)]};
+  const send=()=>{if(pts.length){link.send({c:col,p:pts.flat()});pts=on?[pts[pts.length-1]]:[]}};
+  let sent=0;
+  const add=p=>{const a=pts[pts.length-1]||p;pts.push(p);stroke(x,COL[col],col===6?46:12,[...a,...p])};
+  cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);send();on=true;pts=[];sent=0;add(at(e))};
+  cv.onpointermove=e=>{if(on)add(at(e))};
+  cv.onpointerup=cv.onpointercancel=()=>{on=false;send();pts=[]};
+  flush=setInterval(()=>{if(on&&(pts.length>1||!sent)){sent=1;send()}},60);
+  m.querySelector(".pal").onclick=e=>{const b=e.target.closest("button");if(!b)return;
+    if(b.dataset.x!=null){x.clearRect(0,0,1000,750);link.send({clear:1});return}
+    col=+b.dataset.c;m.querySelectorAll("[data-c]").forEach(k=>k.setAttribute("aria-pressed",k===b))};
+}
+function stroke(x,c,w,p){x.strokeStyle=c;x.lineWidth=w;x.lineCap=x.lineJoin="round";x.beginPath();x.moveTo(p[0],p[1]);for(let i=2;i<p.length;i+=2)x.lineTo(p[i],p[i+1]);if(p.length<=2)x.lineTo(p[0]+.1,p[1]);x.stroke()}
+form();
+</script>
+</body>
+</html>
