@@ -26,7 +26,7 @@ p{margin:0;color:var(--mute)}
 .qr{background:#fff;border-radius:18px;padding:8px}.qr svg{display:block;width:100%;height:auto}
 .code{font:400 clamp(40px,8vh,90px)/1 var(--slab);letter-spacing:.14em;color:var(--gold);text-align:center;margin-top:1vh}
 .menu{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:12px;margin-top:2vh}
-.menu button{display:block;text-align:left;padding:14px 18px;font-size:clamp(17px,2.7vh,28px)}.menu small{display:block;font-weight:600;color:var(--mute);font-size:.72em;line-height:1.3}
+.menu button{display:flex;align-items:center;gap:14px;text-align:left;padding:8px 14px 8px 8px;background:#1c060ecc;font-size:clamp(17px,2.7vh,28px)}.menu .ic{width:clamp(60px,11.5vh,130px);height:clamp(60px,11.5vh,130px);flex:none}.menu button:hover{border-color:var(--gold)}.menu small{display:block;font-weight:600;color:var(--mute);font-size:.72em;line-height:1.3}
 #bar{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:8px 2.4vw 16px;min-height:60px}
 .pl{background:#ffffff14;border:2px solid var(--line);border-radius:99px;padding:4px 16px;font-size:clamp(14px,2.2vh,24px)}.pl b{color:var(--gold)}.pl.in{border-color:#5fd07a}.pl.in::after{content:" ✓";color:#7ee896}
 .clk{font:400 clamp(30px,6vh,72px)/1 var(--slab);color:var(--gold);min-width:2ch;text-align:right}.clk.low{color:#ff8371}
@@ -53,6 +53,12 @@ ol{list-style:none;margin:0;padding:0;display:grid;gap:1vh;width:min(900px,90vw)
 .r1 .blk{height:21vh;background:var(--gold);color:#2a0a14}.r2 .blk{height:15vh}.r3 .blk{height:11vh}
 .rest{font-size:.85em}.rest span{display:inline-block;margin:0 10px}
 ol.stand li{font-size:clamp(16px,2.8vh,34px);padding:.6vh 2vw}
+.ic{width:1.35em;height:1.35em;vertical-align:-.32em;border-radius:22%;object-fit:cover}.ic[src*="/a"]{border-radius:50%}
+.card .ic{width:min(28vh,40vw);height:min(28vh,40vw);box-shadow:0 14px 50px #000a}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(#1a050db3,#1a050dcc),url(art/stage.webp) center/cover;transition:opacity .4s}body.xmas::before{background-image:linear-gradient(#1a050d8c,#1a050db3),url(art/stage-xmas.webp)}
+body.live::after{content:"";position:fixed;inset:0;z-index:-1;background:#1a050d4d}
+.podium .ic{width:1.7em;height:1.7em}
+.pl{background:#1c060ecc}.pl .ic{width:1.9em;height:1.9em;margin-left:-10px;vertical-align:-.6em}.tiles small .ic,.lane .ic{width:1.6em;height:1.6em}
 #confetti,#snow{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:8}#snow{z-index:1}.qr{position:relative;z-index:2}
 #confetti i{position:absolute;top:-20px;width:10px;height:16px;border-radius:2px;animation:fall 3.2s cubic-bezier(.3,.3,.6,1) both}
 @keyframes fall{to{transform:translate(var(--dx),108vh) rotate(720deg);opacity:.4}}
@@ -70,8 +76,8 @@ ol.stand li{font-size:clamp(16px,2.8vh,34px);padding:.6vh 2vw}
 <div id="bar" aria-label="Players"></div>
 <button id="go">Tap to start the party<small>Put this page on the TV. Everyone plays on their own phone, no app needed.</small></button>
 <script src="vendor/qrcode.js"></script>
-<script src="party.js?v=2"></script>
-<script src="party-content.js?v=2"></script>
+<script src="party.js?v=3"></script>
+<script src="party-content.js?v=3"></script>
 <script>
 const $=id=>document.getElementById(id),st=$("st"),esc=Party.esc;
 const COL=["#111111","#d32f2f","#1565c0","#2e7d32","#f9a825","#8d5524","#ffffff"];
@@ -133,6 +139,7 @@ function confetti(){
   document.body.append(d);setTimeout(()=>d.remove(),4500);
 }
 const sweep=()=>{const c=$("confetti");if(c)c.remove()};
+{const d=new Date();if(d.getMonth()===11||d.getMonth()===0&&d.getDate()<7)document.body.classList.add("xmas")}
 if(new Date().getMonth()===11)$("snow").innerHTML=Array.from({length:28},()=>`<i style="left:${Math.random()*100}%;--y:${Math.random()*95}%;animation-delay:-${Math.random()*16}s"></i>`).join("");
 $("fs").onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();
 
@@ -148,7 +155,7 @@ function deal(key,list,n){
   return got.map(i=>list[i]);
 }
 const norm=s=>s.toLowerCase().normalize("NFD").replace(/[^a-z0-9 ]/g,"").replace(/^(a|an|the) /,"").replace(/\s+/g," ").trim();
-const who=p=>esc(p.av+" "+p.name),who2=p=>p.av+" "+p.name;
+const who=p=>Party.deco(p.av)+" "+esc(p.name),who2=p=>p.av+" "+p.name;
 const stage=h=>{hush();sweep();st.classList.remove("sus");st.innerHTML=h;[...st.children].forEach(e=>e.classList.add("in"))};
 const give=(p,n)=>{p.score+=n;p.gs=(p.gs||0)+n;room.save();bar()};
 const say=(p,emoji,msg,sub)=>room.view(p,{v:"wait",emoji,msg,sub});
@@ -324,11 +331,11 @@ async function dash(races=3){
       if(green)p.pos=Math.min(GOAL,p.pos+Math.min(d,3));
       else{const now=Date.now();if(now<pen.get(0)||now<(pen.get(p)||0))return;pen.set(p,now+500);p.pos=Math.max(0,p.pos-8)}
       st.querySelectorAll(".lane i")[k].style.transform=`scaleX(${p.pos/GOAL})`;
-      if(p.pos>=GOAL){place.push(p);const n=[500,300,200][place.length-1]||100;give(p,n);sfx("good");st.querySelectorAll(".lane b")[k].textContent=`${["🥇","🥈","🥉"][place.length-1]||"🏁"} ${who2(p)}`;say(p,["🥇","🥈","🥉"][place.length-1]||"🏁","You made it!","+"+n)}
+      if(p.pos>=GOAL){place.push(p);const n=[500,300,200][place.length-1]||100;give(p,n);sfx("good");st.querySelectorAll(".lane b")[k].innerHTML=`${["🥇","🥈","🥉"][place.length-1]||"🏁"} ${who(p)}`;say(p,["🥇","🥈","🥉"][place.length-1]||"🏁","You made it!","+"+n)}
     }});
     W.late=add;W.check=()=>{const l=ps.filter(p=>p.on);if(l.length&&l.every(p=>p.pos>=GOAL)||place.length>=3){W.finish();return}if(Date.now()>flip)light(!green)};
     light(true);await pr;
-    $("lt").className="light g";$("lt").textContent=place.length?who2(place[0])+" wins!":"Time!";speak(place.length?place[0].name+" wins!":"Time!");
+    $("lt").className="light g";$("lt").innerHTML=place.length?who(place[0])+" wins!":"Time!";speak(place.length?place[0].name+" wins!":"Time!");
     ps.forEach(p=>{if(p.on&&p.pos<GOAL)say(p,"🏁","Race over")});sfx("good");await hold(5,{show:false});
   }
 }
@@ -346,7 +353,8 @@ const GAMES=[
 const ranked=()=>room.live().filter(p=>p.gs).sort((a,b)=>b.gs-a.gs);
 /* title card with 3-2-1; one wait, so one Skip ends it */
 async function countdown(title,sub,extra="",secs=4.6,lines=[title,sub]){
-  bed=false;stage(`<h2>${title}</h2><p>${sub}</p>${extra}<div class="count"></div>`);
+  bed=false;const pic=(title.match(Party.RX)||[])[0];
+  stage(`${pic?`<div class="card">${Party.deco(pic)}</div>`:""}<h2>${title.replace(Party.RX,"").replace(/ {2,}/g," ").trim()}</h2><p>${sub}</p>${extra}<div class="count"></div>`);
   sayAll("📺","Watch the TV",sub);sfx("go");speak(...lines);
   const pr=hold(secs,{show:false}),el=st.querySelector(".count");let last=0;
   if(W)W.check=()=>{const n=Math.ceil(W.left()/800);if(n<=3&&n!==last){last=n;el.innerHTML=`<span>${n}</span>`;sfx("tick")}};
@@ -375,7 +383,7 @@ async function ceremony(){
   const r=ranked(),rank=p=>1+r.filter(x=>x.gs>p.gs).length;
   const top=r.filter(p=>rank(p)<=3).slice(0,6),rest=r.slice(top.length,top.length+5);
   const order=top.length>1?[top[1],top[0],...top.slice(2)]:top,winners=r.filter(p=>rank(p)===1);
-  stage(`<h2>${r.length?"And the winner is…":"Good game!"}</h2><div class="podium">${order.map(p=>`<div class="r${rank(p)}"><span class="face">${p.av}</span><b>${esc(p.name)}</b><div class="blk"><span>${["🥇","🥈","🥉"][rank(p)-1]}</span><span data-n="${p.gs}">0</span></div></div>`).join("")}</div>${rest.length?`<p class="rest">${rest.map(p=>`<span>${rank(p)}. ${who(p)} ${p.gs}</span>`).join("")}</p>`:""}`);
+  stage(`<h2>${r.length?"And the winner is…":"Good game!"}</h2><div class="podium">${order.map(p=>`<div class="r${rank(p)}"><span class="face">${Party.deco(p.av)}</span><b>${esc(p.name)}</b><div class="blk"><span>${["🥇","🥈","🥉"][rank(p)-1]}</span><span data-n="${p.gs}">0</span></div></div>`).join("")}</div>${rest.length?`<p class="rest">${rest.map(p=>`<span>${rank(p)}. ${who(p)} ${p.gs}</span>`).join("")}</p>`:""}`);
   if(r.length)speak("And the winner is…");
   const steps=[3,2,1].filter(k=>top.some(p=>rank(p)===k));let done=false;
   const crown=()=>{if(done)return;done=true;
@@ -411,11 +419,11 @@ function bar(){
   if(l.some(p=>p.shown!==p.score))roll();
 }
 function lobby(){
-  bed=true;$("snow").hidden=false;$("clk").textContent="";$("skip").hidden=$("quit").hidden=true;$("home").hidden=false;$("rc").hidden=true;
+  document.body.classList.remove("live");bed=true;$("snow").hidden=false;$("clk").textContent="";$("skip").hidden=$("quit").hidden=true;$("home").hidden=false;$("rc").hidden=true;
   const l=room.live();
   st.innerHTML=`<div class="lobby"><div><div class="qr">${room.qr()}</div><div class="code">${esc(room.code)}</div></div>
    <div><h2>${l.length?"Pick a game":"Scan to join"}</h2><p>${room.error?esc(room.error):!room.ready?"Starting the phone link…":l.length?who(l[0]===boss||!boss?l[0]:boss)+" can pick on their phone, or click one here.":"Point your phone's camera at the square, tap the link and type your name."}</p>
-   <div class="menu">${GAMES.map((g,i)=>`<button data-g="${i}">${g.t}<small>${l.length<g.min?`Needs ${g.min} player${g.min>1?"s":""}`:g.s}</small></button>`).join("")}</div></div></div>`;
+   <div class="menu">${GAMES.map((g,i)=>`<button data-g="${i}">${Party.deco(g.t.split(" ")[0])}<span>${g.t.slice(g.t.indexOf(" ")+1)}<small>${l.length<g.min?`Needs ${g.min} player${g.min>1?"s":""}`:g.s}</small></span></button>`).join("")}</div></div></div>`;
 }
 const menuView=()=>({v:"pick",q:"You pick the game",opts:GAMES.map(g=>({t:g.t,s:room.live().length<g.min?`Needs ${g.min} player${g.min>1?"s":""}`:g.s}))});
 /* the longest-connected phone is the boss: it picks games and can skip or quit */
@@ -431,7 +439,7 @@ function changed(){
 }
 async function play(i){
   const g=GAMES[i];if(!g||game||room.live().length<g.min)return;
-  game={quit:false};room.players.forEach(p=>p.gs=0);bed=false;$("snow").hidden=true;
+  document.body.classList.add("live");game={quit:false};room.players.forEach(p=>p.gs=0);bed=false;$("snow").hidden=true;
   $("skip").hidden=$("quit").hidden=false;$("home").hidden=true;$("rc").hidden=false;$("rc").textContent="Join: "+room.code;roles();
   try{
     if(!g.card)await countdown(g.t,g.s);

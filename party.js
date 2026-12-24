@@ -6,7 +6,11 @@ const Party=(()=>{
 const RELAYS=location.hostname==="localhost"?["ws://localhost:9000"]:["wss://broker.emqx.io:8084/mqtt","wss://broker.hivemq.com:8884/mqtt"];
 const AB="BCDFGHJKLMNPQRSTVWXZ";
 /* Player faces. The phone picks one, the TV only accepts one from this list. */
-const AV=[["🦊","Fox"],["🐶","Dog"],["🐱","Cat"],["🐼","Panda"],["🦁","Lion"],["🐯","Tiger"],["🐸","Frog"],["🐵","Monkey"],["🐧","Penguin"],["🦉","Owl"],["🐢","Turtle"],["🐙","Octopus"],["🦖","Dinosaur"],["🦄","Unicorn"],["🐲","Dragon"],["🤖","Robot"]];
+const AV=[["🦊","Fox"],["🐻","Bear"],["🐧","Penguin"],["🐸","Frog"],["🐯","Tiger"],["🐼","Panda"],["🦉","Owl"],["🐰","Rabbit"],["🦖","Dinosaur"],["🦄","Unicorn"],["🤖","Robot"],["🐙","Octopus"],["🦝","Raccoon"],["🐶","Dog"],["🐱","Cat"],["🐥","Chick"]];
+/* Emoji are the ids; art/ has the picture for each (a0-a15 faces in AV order, g0-g7 games). deco() escapes text, then swaps them in. */
+const ART=new Map([...AV.map(([e],i)=>[e,"a"+i]),["🎬","g0"],["🏆","g0"],["🧠","g1"],["🐣","g2"],["✏️","g3"],["🤥","g4"],["👉","g5"],["🚦","g6"],["🌟","g7"]]);
+const RX=new RegExp([...ART.keys()].join("|"),"g");
+const deco=s=>esc(s).replace(RX,e=>`<img class="ic" src="art/${ART.get(e)}.webp" alt="${e}">`);
 const face=(...a)=>a.find(v=>AV.some(x=>x[0]===v))||AV[0][0];
 const hex=(n)=>Array.from(crypto.getRandomValues(new Uint8Array(n)),b=>b.toString(16).padStart(2,"0")).join("");
 /* The room code makes both the topic and the encryption key, so relays only see scrambled messages.
@@ -140,5 +144,5 @@ function join(code,{name,av,host,id,on}){
   addEventListener("pagehide",()=>tx({t:"bye"}));
   dial();return me;
 }
-return{host,join,esc,clean,AV};
+return{host,join,esc,clean,AV,deco,RX};
 })();
