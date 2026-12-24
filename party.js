@@ -1,18 +1,59 @@
 /* Phones as controllers. The TV page calls Party.host(), phones (pad.html) call Party.join().
-   Phones talk straight to the TV over WebRTC; the free PeerJS service only introduces them, by room code.
+   Messages go through a public relay, so it works on any Wi-Fi or on cell data.
    The TV sends each phone a "view" describing what to show, the phone sends taps and text back. */
 const Party=(()=>{
-const PRE="ahl-party-",AB="BCDFGHJKLMNPQRSTVWXZ";
-const OPT=location.hostname==="localhost"?{host:"localhost",port:9000,path:"/"}:{};
+/* Public MQTT relays (free, no account). The TV listens on all of them; a phone uses whichever answers first. */
+const RELAYS=location.hostname==="localhost"?["ws://localhost:9000"]:["wss://broker.emqx.io:8084/mqtt","wss://broker.hivemq.com:8884/mqtt"];
+const AB="BCDFGHJKLMNPQRSTVWXZ";
+const hex=(n)=>Array.from(crypto.getRandomValues(new Uint8Array(n)),b=>b.toString(16).padStart(2,"0")).join("");
+/* The room code makes both the topic and the encryption key, so relays only see scrambled messages.
+   shortcut: a 4-letter code can be guessed with real effort; fine for game answers, not for anything private. */
+const keys={};
+const roomKey=code=>keys[code]||(keys[code]=(async()=>{
+  const raw=await crypto.subtle.importKey("raw",new TextEncoder().encode(code),"PBKDF2",false,["deriveBits"]);
+  const b=new Uint8Array(await crypto.subtle.deriveBits({name:"PBKDF2",hash:"SHA-256",salt:new TextEncoder().encode("ahl-party-v1"),iterations:200000},raw,384));
+  return{topic:"ahlparty/"+Array.from(b.slice(32),x=>x.toString(16).padStart(2,"0")).join(""),key:await crypto.subtle.importKey("raw",b.slice(0,32),"AES-GCM",false,["encrypt","decrypt"])};
+})());
+/* The few pieces of MQTT 3.1.1 we need (connect, subscribe, publish at QoS 0, ping) on one relay, reconnecting by itself. */
+function wire(url,code,sub,{up,msg}){
+  let ws=null,dead=false,live=false,seen=0,out=Promise.resolve(),inn=Promise.resolve();
+  const str=s=>{const b=new TextEncoder().encode(s);return[b.length>>8,b.length&255,...b]};
+  const packet=(h,...parts)=>{let n=parts.reduce((t,p)=>t+p.length,0);const len=[];let r=n;do{let d=r%128;r=r>>7;len.push(r?d|128:d)}while(r);
+    const u=new Uint8Array(1+len.length+n);u[0]=h;u.set(len,1);let i=1+len.length;for(const p of parts){u.set(p,i);i+=p.length}if(ws&&ws.readyState===1)ws.send(u)};
+  async function open(){
+    const k=await roomKey(code);if(dead)return;
+    const me=ws=new WebSocket(url,"mqtt");ws.binaryType="arraybuffer";seen=Date.now();let buf=new Uint8Array(0);
+    ws.onopen=()=>packet(0x10,str("MQTT"),[4,2,0,30],str("ahl"+hex(9)));
+    ws.onmessage=e=>{if(me!==ws)return;seen=Date.now();
+      const d=new Uint8Array(e.data),j=new Uint8Array(buf.length+d.length);j.set(buf);j.set(d,buf.length);buf=j;
+      for(;;){
+        let i=1,n=0,m=1,x;if(buf.length<2)return;
+        do{if(i>=buf.length)return;x=buf[i++];n+=(x&127)*m;m*=128}while(x&128);
+        if(buf.length<i+n)return;
+        const type=buf[0]>>4,body=buf.slice(i,i+n);buf=buf.slice(i+n);
+        if(type===2){if(body[1])ws.close();else packet(0x82,[0,1],str(k.topic+sub),[0])}
+        if(type===9){live=true;up&&up()}
+        if(type===3){const p=body.slice(2+(body[0]<<8|body[1]));
+          inn=inn.then(async()=>{try{msg(JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:p.slice(0,12)},k.key,p.slice(12)))))}catch(err){if(err.name!=="OperationError"&&!(err instanceof SyntaxError))console.error(err)}})}
+      }};
+    ws.onclose=()=>{if(me!==ws)return;live=false;ws=null;if(!dead)setTimeout(open,2500)};
+  }
+  const iv=setInterval(()=>{if(!ws)return;if(Date.now()-seen>25000){const w=ws;w.onclose=null;w.close();ws=null;live=false;open()}else if(live)packet(0xC0)},10000);
+  open();
+  return{get live(){return live},
+    send(to,m){out=out.then(async()=>{const k=await roomKey(code),v=crypto.getRandomValues(new Uint8Array(12));
+      const c=new Uint8Array(await crypto.subtle.encrypt({name:"AES-GCM",iv:v},k.key,new TextEncoder().encode(JSON.stringify(m))));packet(0x30,str(k.topic+to),v,c)}).catch(()=>{});return out},
+    stop(){dead=true;clearInterval(iv);if(ws)ws.close()}};
+}
 const ss={get(k){try{return JSON.parse(sessionStorage.getItem(k))}catch(e){return null}},set(k,v){try{sessionStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const newCode=()=>Array.from({length:4},()=>AB[Math.floor(Math.random()*AB.length)]).join("");
 const clean=(s,n)=>String(s==null?"":s).replace(/\s+/g," ").trim().slice(0,n);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
 function host({code,onJoin,onInput,onCtl,onChange}){
-  const fixed=!!code,key="party-"+(code||"room");
+  const key="party-"+(code||"room");
   const saved=ss.get(key)||{};
-  let peer,tries=0,vid=Date.now(),num=0;
+  let vid=Date.now(),num=0;
   const room={code:code||saved.code||newCode(),ready:false,error:"",
     players:(saved.players||[]).map(p=>({...p,num:++num,on:false,conn:null,view:null,ctl:[]}))};
   room.live=()=>room.players.filter(p=>p.on&&!p.host);
@@ -42,66 +83,58 @@ function host({code,onJoin,onInput,onCtl,onChange}){
     tx(p,{t:"ctl",ctl:p.ctl});
     onJoin&&onJoin(p);changed();return p;
   }
-  function open(){
-    peer=new Peer(PRE+room.code,OPT);
-    peer.on("open",()=>{room.ready=true;room.error="";tries=0;changed()});
-    peer.on("connection",c=>{
-      let p=null;
-      c.on("data",m=>{
-        if(!m||typeof m!=="object")return;
-        if(m.t==="join"){p=join(c,m);return}
-        if(!p||p.conn!==c)return;
-        p.seen=Date.now();if(!p.on){p.on=true;changed()}
-        if(m.t==="ping")tx(p,{t:"pong"});
-        else if(m.t==="in"&&m.vid===p.vid)onInput&&onInput(p,m.d);
-        else if(m.t==="ctl")onCtl&&onCtl(p,String(m.id));
-      });
-      c.on("close",()=>{if(p&&p.conn===c)off(p)});
-    });
-    peer.on("disconnected",()=>{if(!peer.destroyed)setTimeout(()=>{if(!peer.destroyed&&peer.disconnected)peer.reconnect()},1500)});
-    peer.on("error",e=>{
-      if(e.type==="unavailable-id"){ /* our own room from before a refresh takes a moment to clear */
-        peer.destroy();if(++tries>6&&!fixed){room.code=newCode();tries=0}
-        setTimeout(open,1500);
-      }else if(!room.ready){room.error="Can't reach the phone link. Check the internet, retrying…";onChange&&onChange();peer.destroy();setTimeout(open,4000)}
-    });
+  const conns=new Map();
+  function heard(w,m){
+    if(!m||typeof m!=="object"||typeof m.c!=="string"||!/^[0-9a-f]{12}$/.test(m.c))return;
+    if(m.t==="hey"){w.send("/p/"+m.c,{t:"yo"});return}
+    let c=conns.get(m.c);
+    if(m.t==="join"){
+      if(!c){c={open:true,p:null,send:x=>w.send("/p/"+m.c,x),close(){this.send({t:"gone"});this.open=false;conns.delete(m.c)}};conns.set(m.c,c)}
+      if(!c.p||!c.p.on)c.p=join(c,m);return}
+    if(!c){if(m.t==="ping")w.send("/p/"+m.c,{t:"who"});return} /* we were refreshed: ask the phone to join again */
+    const p=c.p;if(!p||p.conn!==c)return;
+    if(m.t==="bye"){conns.delete(m.c);c.open=false;off(p);return}
+    p.seen=Date.now();if(!p.on){p.on=true;changed()}
+    if(m.t==="ping")tx(p,{t:"pong"});
+    else if(m.t==="in"&&m.vid===p.vid)onInput&&onInput(p,m.d);
+    else if(m.t==="ctl")onCtl&&onCtl(p,String(m.id));
   }
+  RELAYS.forEach(u=>{const w=wire(u,room.code,"/h",{up(){if(!room.ready){room.ready=true;room.error="";changed()}},msg:m=>heard(w,m)})});
+  setTimeout(()=>{if(!room.ready){room.error="Can't reach the phone link. Check the internet, still trying…";onChange&&onChange()}},9000);
   setInterval(()=>room.players.forEach(p=>{if(p.on&&Date.now()-p.seen>14000)off(p)}),3000);
-  addEventListener("pagehide",()=>peer&&peer.destroy());
-  addEventListener("pageshow",e=>{if(e.persisted)open()});
-  open();return room;
+  return room;
 }
 
 function myId(){let id=null;try{id=localStorage.getItem("party-id")}catch(e){}
-  if(!id){id=Array.from(crypto.getRandomValues(new Uint8Array(12)),b=>b.toString(16).padStart(2,"0")).join("");try{localStorage.setItem("party-id",id)}catch(e){}}return id}
+  if(!id){id=hex(12);try{localStorage.setItem("party-id",id)}catch(e){}}return id}
 
 function join(code,{name,host,id,on}){
-  let peer=null,conn=null,vid=0,dead=false,okAt=0,startAt=0,ever=false;
-  const me={send:d=>tx({t:"in",vid,d}),ctl:x=>tx({t:"ctl",id:x}),stop(){dead=true;clearInterval(iv);peer&&peer.destroy()}};
-  const tx=m=>{if(conn&&conn.open)try{conn.send(m)}catch(e){}};
+  let wires=[],pick=null,c="",vid=0,dead=false,okAt=0,startAt=0,ever=false,told=false;
+  const tx=m=>{if(pick)return pick.send("/h",{...m,c})};
+  const me={send:d=>{tx({t:"in",vid,d})},ctl:x=>{tx({t:"ctl",id:x})},stop(){dead=true;clearInterval(iv);clear()}};
+  const clear=()=>{wires.forEach(w=>w.stop());wires=[];pick=null};
   function dial(){
-    if(dead)return;if(peer)peer.destroy();startAt=Date.now();okAt=0;
-    const p=peer=new Peer(OPT);
-    p.on("open",()=>{if(p!==peer)return;
-      const c=conn=p.connect(PRE+code,{reliable:true});
-      c.on("open",()=>{if(c===conn)c.send({t:"join",id:id||myId(),name,host})});
-      c.on("close",()=>{if(c===conn){okAt=0;startAt=Math.min(startAt,Date.now()-8000);on("lost")}});
-      c.on("data",m=>{if(c!==conn||!m)return;okAt=Date.now();
-        if(m.t==="hi"){ever=true;on("hi",m)}
-        else if(m.t==="view"){const same=m.vid===vid;vid=m.vid;on("view",m.view,same)}
-        else if(m.t==="ctl")on("ctl",m.ctl);
-        else if(m.t==="full"){dead=true;on("full")}
-      });
-    });
-    p.on("error",e=>{if(p===peer&&e.type==="peer-unavailable")on("none",ever)});
+    if(dead)return;clear();c=hex(6);startAt=Date.now();okAt=0;const mine=c;
+    wires=RELAYS.map(u=>{const w=wire(u,code,"/p/"+c,{up(){if(!pick||pick===w)w.send("/h",{t:"hey",c:mine})},msg(m){
+      if(mine!==c||dead||!m)return;
+      if(m.t==="yo"){if(pick&&pick!==w)return;if(!pick){pick=w;wires.filter(x=>x!==w).forEach(x=>x.stop());wires=[w]}if(!okAt)tx({t:"join",id:id||myId(),name,host});return}
+      if(pick!==w)return;okAt=Date.now();
+      if(m.t==="hi"){ever=true;told=false;on("hi",m)}
+      else if(m.t==="who")tx({t:"join",id:id||myId(),name,host});
+      else if(m.t==="view"){const same=m.vid===vid;vid=m.vid;on("view",m.view,same)}
+      else if(m.t==="ctl")on("ctl",m.ctl);
+      else if(m.t==="full"||m.t==="gone"){me.stop();on(m.t)}
+    }});return w});
   }
   const iv=setInterval(()=>{
     if(document.hidden)return;
-    if(okAt){tx({t:"ping"});if(Date.now()-okAt>9000){on("lost");dial()}}
-    else if(Date.now()-startAt>9000)dial();
-  },2500);
+    if(okAt){tx({t:"ping"});if(Date.now()-okAt>8000){on("lost");dial()}}
+    else{if(!pick)wires.forEach(w=>w.live&&w.send("/h",{t:"hey",c}));
+      if(Date.now()-startAt>9000){if(!told){told=true;on("none",ever)}dial()}}
+  },2000);
   /* iPhones drop the link when the screen locks, so check it the moment they come back */
-  document.addEventListener("visibilitychange",()=>{if(document.hidden||dead)return;const t=Date.now();tx({t:"ping"});setTimeout(()=>{if(okAt<t&&startAt<t){on("lost");dial()}},1500)});
+  document.addEventListener("visibilitychange",()=>{if(document.hidden||dead)return;const t=Date.now();tx({t:"ping"});setTimeout(()=>{if(!dead&&okAt<t&&startAt<t){on("lost");dial()}},1500)});
+  addEventListener("pagehide",()=>tx({t:"bye"}));
   dial();return me;
 }
 return{host,join,esc,clean};
