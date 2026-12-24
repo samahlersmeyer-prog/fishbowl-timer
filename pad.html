@@ -47,24 +47,27 @@ fieldset{border:0;margin:0;padding:0;min-width:0}legend{font-weight:800;padding:
 #mash.stop{background:#b3161e}
 canvas{background:#fff;border-radius:14px;width:100%;aspect-ratio:4/3;touch-action:none;display:block}
 .pal{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}.pal button{width:46px;min-height:46px;padding:0;border:3px solid #ffffff50}.pal button[aria-pressed=true]{border-color:var(--gold);transform:scale(1.12)}.pal .w{width:auto;padding:0 14px}
+#react{display:flex;gap:6px;justify-content:center;padding:4px 12px 2px}#react button{flex:1;max-width:58px;min-height:48px;padding:0;font-size:26px;border-radius:99px}
+#react button.hit{animation:hit .25s ease-out}@keyframes hit{40%{transform:translateY(-10px) scale(1.25)}}
 #ctl{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:8px 16px 12px}
 #ctl button{min-height:46px;font-size:15px}#ctl button.hot{background:var(--gold);color:#2a0a14}
 #log{list-style:none;margin:0;padding:0;text-align:center;color:var(--mute)}
-@media(prefers-reduced-motion:reduce){button{transition:none}}
+@media(prefers-reduced-motion:reduce){#react button.hit{animation:none;background:var(--gold)}button{transition:none}}
 </style>
 </head>
 <body>
 <div id="top" hidden><span id="who"></span><span id="net" role="status"></span></div>
 <main id="m"></main>
+<div id="react" hidden role="group" aria-label="Send a reaction to the TV"></div>
 <div id="ctl"></div>
-<script src="party.js?v=3"></script>
+<script src="party.js?v=4"></script>
 <script>
 const $=id=>document.getElementById(id),m=$("m"),esc=Party.esc;
 const COL=["#111111","#d32f2f","#1565c0","#2e7d32","#f9a825","#8d5524","#ffffff"],CN=["Black","Red","Blue","Green","Yellow","Brown","Eraser"];
 let link=null,flush=null,me=0;
 const store=(k,v)=>{try{if(v==null)return localStorage.getItem(k)||"";localStorage.setItem(k,v)}catch(e){return ""}};
 function form(err){
-  $("top").hidden=true;$("ctl").innerHTML="";
+  $("top").hidden=$("react").hidden=true;$("ctl").innerHTML="";
   const r=(new URLSearchParams(location.search).get("r")||"").toUpperCase().replace(/[^A-Z]/g,"").slice(0,4);
   m.innerHTML=`<form class="mid"><h1>Your phone is the controller</h1>
    <label ${r?"hidden":""}>Code on the TV<input id="code" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" value="${esc(r)}"></label>
@@ -93,10 +96,13 @@ function start(c,n,av){
     if(k==="view"){$("net").textContent="";if(!same)draw(v)}
   }});
 }
+$("react").innerHTML=Party.REACT.map((e,i)=>`<button data-e="${i}" aria-label="${["Love","Laugh","Clap","Wow","Fire","Party"][i]}">${e}</button>`).join("");
+$("react").onclick=e=>{const b=e.target.closest("button");if(!b||!link)return;link.react(+b.dataset.e);b.classList.remove("hit");void b.offsetWidth;b.classList.add("hit");setTimeout(()=>b.classList.remove("hit"),300)};
 $("ctl").onclick=e=>{const b=e.target.closest("button");if(b&&link)link.ctl(b.dataset.id)};
 const wait=v=>{m.innerHTML=`<div class="mid"><div class="em">${Party.deco(v.emoji||"📺")}</div><h2>${esc(v.msg)}</h2>${v.sub?`<p class="sub">${esc(v.sub)}</p>`:""}</div>`};
 const head=v=>`${v.q?`<h2>${esc(v.q)}</h2>`:""}${v.sub?`<p class="sub">${esc(v.sub)}</p>`:""}`;
 function draw(v){
+  $("react").hidden=v.v==="mash"||v.v==="draw"; /* no stray taps while racing or drawing */
   clearInterval(flush);flush=null;m.scrollTop=0;
   if(v.v==="wait")wait(v);
   if(v.v==="pick"){
