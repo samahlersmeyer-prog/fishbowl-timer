@@ -5,6 +5,9 @@ const Party=(()=>{
 /* Public MQTT relays (free, no account). The TV listens on all of them; a phone uses whichever answers first. */
 const RELAYS=location.hostname==="localhost"?["ws://localhost:9000"]:["wss://broker.emqx.io:8084/mqtt","wss://broker.hivemq.com:8884/mqtt"];
 const AB="BCDFGHJKLMNPQRSTVWXZ";
+/* Player faces. The phone picks one, the TV only accepts one from this list. */
+const AV=[["🦊","Fox"],["🐶","Dog"],["🐱","Cat"],["🐼","Panda"],["🦁","Lion"],["🐯","Tiger"],["🐸","Frog"],["🐵","Monkey"],["🐧","Penguin"],["🦉","Owl"],["🐢","Turtle"],["🐙","Octopus"],["🦖","Dinosaur"],["🦄","Unicorn"],["🐲","Dragon"],["🤖","Robot"]];
+const face=(...a)=>a.find(v=>AV.some(x=>x[0]===v))||AV[0][0];
 const hex=(n)=>Array.from(crypto.getRandomValues(new Uint8Array(n)),b=>b.toString(16).padStart(2,"0")).join("");
 /* The room code makes both the topic and the encryption key, so relays only see scrambled messages.
    shortcut: a 4-letter code can be guessed with real effort; fine for game answers, not for anything private. */
@@ -55,9 +58,9 @@ function host({code,onJoin,onInput,onCtl,onChange}){
   const saved=ss.get(key)||{};
   let vid=Date.now(),num=0;
   const room={code:code||saved.code||newCode(),ready:false,error:"",
-    players:(saved.players||[]).map(p=>({...p,num:++num,on:false,conn:null,view:null,ctl:[]}))};
+    players:(saved.players||[]).map(p=>({...p,av:face(p.av),num:++num,on:false,conn:null,view:null,ctl:[]}))};
   room.live=()=>room.players.filter(p=>p.on&&!p.host);
-  room.save=()=>ss.set(key,{code:room.code,players:room.players.filter(p=>!p.host).map(({id,name,team,score})=>({id,name,team,score}))});
+  room.save=()=>ss.set(key,{code:room.code,players:room.players.filter(p=>!p.host).map(({id,name,av,team,score})=>({id,name,av,team,score}))});
   const tx=(p,m)=>{if(p.conn&&p.conn.open)try{p.conn.send(m)}catch(e){}};
   room.view=(p,view)=>{p.vid=++vid;p.view=view;tx(p,{t:"view",vid:p.vid,view})};
   room.ctl=(p,ctl)=>{p.ctl=ctl;tx(p,{t:"ctl",ctl})};
@@ -77,8 +80,8 @@ function host({code,onJoin,onInput,onCtl,onChange}){
     if(old&&old!==c)old.close();
     let n=clean(m.name,14)||"Player",k=2;const base=n;
     while(room.players.some(x=>x!==p&&x.on&&x.name.toLowerCase()===n.toLowerCase()))n=base+" "+k++;
-    p.name=n;
-    tx(p,{t:"hi",name:n,num:p.num});
+    p.name=n;p.av=face(m.av,p.av);
+    tx(p,{t:"hi",name:n,num:p.num,av:p.av});
     if(p.view)tx(p,{t:"view",vid:p.vid,view:p.view});
     tx(p,{t:"ctl",ctl:p.ctl});
     onJoin&&onJoin(p);changed();return p;
@@ -108,7 +111,7 @@ function host({code,onJoin,onInput,onCtl,onChange}){
 function myId(){let id=null;try{id=localStorage.getItem("party-id")}catch(e){}
   if(!id){id=hex(12);try{localStorage.setItem("party-id",id)}catch(e){}}return id}
 
-function join(code,{name,host,id,on}){
+function join(code,{name,av,host,id,on}){
   let wires=[],pick=null,c="",vid=0,dead=false,okAt=0,startAt=0,ever=false,told=false;
   const tx=m=>{if(pick)return pick.send("/h",{...m,c})};
   const me={send:d=>{tx({t:"in",vid,d})},ctl:x=>{tx({t:"ctl",id:x})},stop(){dead=true;clearInterval(iv);clear()}};
@@ -117,10 +120,10 @@ function join(code,{name,host,id,on}){
     if(dead)return;clear();c=hex(6);startAt=Date.now();okAt=0;const mine=c;
     wires=RELAYS.map(u=>{const w=wire(u,code,"/p/"+c,{up(){if(!pick||pick===w)w.send("/h",{t:"hey",c:mine})},msg(m){
       if(mine!==c||dead||!m)return;
-      if(m.t==="yo"){if(pick&&pick!==w)return;if(!pick){pick=w;wires.filter(x=>x!==w).forEach(x=>x.stop());wires=[w]}if(!okAt)tx({t:"join",id:id||myId(),name,host});return}
+      if(m.t==="yo"){if(pick&&pick!==w)return;if(!pick){pick=w;wires.filter(x=>x!==w).forEach(x=>x.stop());wires=[w]}if(!okAt)tx({t:"join",id:id||myId(),name,av,host});return}
       if(pick!==w)return;okAt=Date.now();
       if(m.t==="hi"){ever=true;told=false;on("hi",m)}
-      else if(m.t==="who")tx({t:"join",id:id||myId(),name,host});
+      else if(m.t==="who")tx({t:"join",id:id||myId(),name,av,host});
       else if(m.t==="view"){const same=m.vid===vid;vid=m.vid;on("view",m.view,same)}
       else if(m.t==="ctl")on("ctl",m.ctl);
       else if(m.t==="full"||m.t==="gone"){me.stop();on(m.t)}
@@ -137,5 +140,5 @@ function join(code,{name,host,id,on}){
   addEventListener("pagehide",()=>tx({t:"bye"}));
   dial();return me;
 }
-return{host,join,esc,clean};
+return{host,join,esc,clean,AV};
 })();
