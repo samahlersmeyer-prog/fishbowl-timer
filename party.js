@@ -2,8 +2,9 @@
    Messages go through a public relay, so it works on any Wi-Fi or on cell data.
    The TV sends each phone a "view" describing what to show, the phone sends taps and text back. */
 const Party=(()=>{
-/* Public MQTT relays (free, no account). The TV listens on all of them; a phone uses whichever answers first. */
-const RELAYS=location.hostname==="localhost"?["ws://localhost:9000"]:["wss://broker.emqx.io:8084/mqtt","wss://broker.hivemq.com:8884/mqtt"];
+/* Public MQTT relays (free, no account). The TV listens on all of them; a phone uses whichever answers first.
+   The first relay is listed twice on purpose: single connections sometimes freeze, so each entry is its own lane. */
+const RELAYS=location.hostname==="localhost"?["ws://localhost:9000","ws://localhost:9000"]:["wss://broker.emqx.io:8084/mqtt","wss://broker.emqx.io:8084/mqtt","wss://broker.hivemq.com:8884/mqtt"];
 const AB="BCDFGHJKLMNPQRSTVWXZ";
 /* Player faces. The phone picks one, the TV only accepts one from this list. */
 const AV=[["🦊","Fox"],["🐻","Bear"],["🐧","Penguin"],["🐸","Frog"],["🐯","Tiger"],["🐼","Panda"],["🦉","Owl"],["🐰","Rabbit"],["🦖","Dinosaur"],["🦄","Unicorn"],["🤖","Robot"],["🐙","Octopus"],["🦝","Raccoon"],["🐶","Dog"],["🐱","Cat"],["🐥","Chick"]];
@@ -41,7 +42,8 @@ const roomKey=code=>keys[code]||(keys[code]=(async()=>{
   return{topic:"ahlparty/"+Array.from(b.slice(32),x=>x.toString(16).padStart(2,"0")).join(""),key:await crypto.subtle.importKey("raw",b.slice(0,32),"AES-GCM",false,["encrypt","decrypt"])};
 })());
 /* The few pieces of MQTT 3.1.1 we need (connect, subscribe, publish at QoS 0, ping) on one relay, reconnecting by itself. */
-function wire(url,code,sub,{up,msg}){
+function wire(lane,code,sub,{up,msg}){
+  const url=RELAYS[lane];
   let ws=null,dead=false,live=false,seen=0,out=Promise.resolve(),inn=Promise.resolve();
   const str=s=>{const b=new TextEncoder().encode(s);return[b.length>>8,b.length&255,...b]};
   const packet=(h,...parts)=>{let n=parts.reduce((t,p)=>t+p.length,0);const len=[];let r=n;do{let d=r%128;r=r>>7;len.push(r?d|128:d)}while(r);
@@ -57,18 +59,18 @@ function wire(url,code,sub,{up,msg}){
         do{if(i>=buf.length)return;x=buf[i++];n+=(x&127)*m;m*=128}while(x&128);
         if(buf.length<i+n)return;
         const type=buf[0]>>4,body=buf.slice(i,i+n);buf=buf.slice(i+n);
-        if(type===2){if(body[1])ws.close();else packet(0x82,[0,1],str(k.topic+sub),[0])}
+        if(type===2){if(body[1])ws.close();else packet(0x82,[0,1],str(k.topic+lane+sub),[0])}
         if(type===9){live=true;up&&up()}
         if(type===3){const p=body.slice(2+(body[0]<<8|body[1]));
           inn=inn.then(async()=>{try{msg(JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:p.slice(0,12)},k.key,p.slice(12)))))}catch(err){if(err.name!=="OperationError"&&!(err instanceof SyntaxError))console.error(err)}})}
       }};
-    ws.onclose=()=>{if(me!==ws)return;live=false;ws=null;if(!dead)setTimeout(open,2500)};
+    ws.onclose=()=>{if(me!==ws)return;live=false;ws=null;if(!dead)setTimeout(open,1000)};
   }
-  const iv=setInterval(()=>{if(!ws)return;if(Date.now()-seen>25000){const w=ws;w.onclose=null;w.close();ws=null;live=false;open()}else if(live)packet(0xC0)},10000);
+  const iv=setInterval(()=>{if(!ws)return;if(Date.now()-seen>(live?9000:18000)){const w=ws;w.onclose=null;w.close();ws=null;live=false;open()}else if(live)packet(0xC0)},3000);
   open();
   return{get live(){return live},
     send(to,m){out=out.then(async()=>{const k=await roomKey(code),v=crypto.getRandomValues(new Uint8Array(12));
-      const c=new Uint8Array(await crypto.subtle.encrypt({name:"AES-GCM",iv:v},k.key,new TextEncoder().encode(JSON.stringify(m))));packet(0x30,str(k.topic+to),v,c)}).catch(()=>{});return out},
+      const c=new Uint8Array(await crypto.subtle.encrypt({name:"AES-GCM",iv:v},k.key,new TextEncoder().encode(JSON.stringify(m))));packet(0x30,str(k.topic+lane+to),v,c)}).catch(()=>{});return out},
     stop(){dead=true;clearInterval(iv);if(ws)ws.close()}};
 }
 const ss={get(k){try{return JSON.parse(sessionStorage.getItem(k))}catch(e){return null}},set(k,v){try{sessionStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
@@ -126,7 +128,7 @@ function host({code,onJoin,onInput,onCtl,onChange}){
     else if(m.t==="in"&&m.vid===p.vid)onInput&&onInput(p,m.d);
     else if(m.t==="ctl")onCtl&&onCtl(p,String(m.id));
   }
-  RELAYS.forEach(u=>{const w=wire(u,room.code,"/h",{up(){if(!room.ready){room.ready=true;room.error="";changed()}},msg:m=>heard(w,m)})});
+  RELAYS.forEach((u,i)=>{const w=wire(i,room.code,"/h",{up(){if(!room.ready){room.ready=true;room.error="";changed()}},msg:m=>heard(w,m)})});
   setTimeout(()=>{if(!room.ready){room.error="Can't reach the phone link. Check the internet, still trying…";onChange&&onChange()}},9000);
   setInterval(()=>room.players.forEach(p=>{if(p.on&&Date.now()-p.seen>14000)off(p)}),3000);
   return room;
@@ -142,7 +144,7 @@ function join(code,{name,av,host,id,on}){
   const clear=()=>{wires.forEach(w=>w.stop());wires=[];pick=null};
   function dial(){
     if(dead)return;clear();c=hex(6);startAt=Date.now();okAt=0;liveAt=0;const mine=c;
-    wires=RELAYS.map(u=>{const w=wire(u,code,"/p/"+c,{up(){liveAt=liveAt||Date.now();if(!pick||pick===w)w.send("/h",{t:"hey",c:mine})},msg(m){
+    wires=RELAYS.map((u,i)=>{const w=wire(i,code,"/p/"+c,{up(){liveAt=liveAt||Date.now();if(!pick||pick===w)w.send("/h",{t:"hey",c:mine})},msg(m){
       if(mine!==c||dead||!m)return;
       if(m.t==="yo"){if(pick&&pick!==w)return;if(!pick){pick=w;wires.filter(x=>x!==w).forEach(x=>x.stop());wires=[w]}if(!okAt)tx({t:"join",id:id||myId(),name,av,host});return}
       if(pick!==w)return;okAt=Date.now();
@@ -155,7 +157,7 @@ function join(code,{name,av,host,id,on}){
   }
   const iv=setInterval(()=>{
     if(document.hidden)return;
-    if(okAt){tx({t:"ping"});if(Date.now()-okAt>8000){on("lost");dial()}}
+    if(okAt){tx({t:"ping"});if(Date.now()-okAt>6000){on("lost");dial()}}
     else{if(!pick)wires.forEach(w=>w.live&&w.send("/h",{t:"hey",c}));
       /* a busy relay can take several seconds to let a phone in; only say "no game" once a relay is up and the TV stays silent */
       if(liveAt&&Date.now()-liveAt>7000){if(!told){told=true;on("none",ever)}dial()}
