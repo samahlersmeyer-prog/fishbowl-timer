@@ -197,8 +197,9 @@ select.sm{min-height:44px}
   </defs>
 </svg>
 <header>
-  <div class="brand"><svg aria-hidden="true"><use href="#tk"/></svg><h1>Thanksgiving <span>Jeopardy!</span></h1>
-    <div class="seg" role="group" aria-label="Choose a board"><button id="bKids" aria-pressed="true">Kids board</button><button id="bAdults" aria-pressed="false">Grown-ups board</button></div></div>
+  <div class="brand"><svg aria-hidden="true"><use href="#tk"/></svg><h1><b id="edName" style="font-weight:inherit">Thanksgiving</b> <span>Jeopardy!</span></h1>
+    <div class="seg" role="group" aria-label="Choose a board"><button id="bKids" aria-pressed="true">Kids board</button><button id="bAdults" aria-pressed="false">Grown-ups board</button></div>
+    <select class="sm" id="edSel" aria-label="Choose the edition"><option value="xmas">Christmas edition</option><option value="thanks">Thanksgiving edition</option></select></div>
   <div class="tools">
     <a class="btn" href="./">⏱ Fishbowl</a>
     <a class="btn" href="sleigh.html">🛷 Sleigh Race</a>
@@ -321,9 +322,92 @@ const ADULTS=[
   ["Police in this city first used the term 'Black Friday' to describe the traffic and shopping chaos","What is Philadelphia?"]]}
 ];
 const ADULTS_FINAL={c:"Holiday Songs",q:"Lydia Maria Child's poem about a sleigh ride to Grandfather's house for Thanksgiving is now sung under this title",a:"What is 'Over the River and Through the Wood'?"};
+/* ---- Christmas edition boards ---- */
+const XKIDS=[
+ {n:"The Christmas Story",q:[
+  ["The little town where Jesus was born","What is Bethlehem?"],
+  ["Because there was no room in the inn, baby Jesus was laid in this animal feeding box","What is a manger?"],
+  ["These workers were watching their flocks by night when an angel appeared","Who are the shepherds?"],
+  ["The angel who told Mary she would have a son","Who is Gabriel?"],
+  ["The wise men brought gold, frankincense and this third gift","What is myrrh?"]]},
+ {n:"Carol Time",q:[
+  ["In 'Jingle Bells', the sleigh is pulled by this many horses","What is one?"],
+  ["Finish the line: 'Silent night, holy night, all is calm, all is ___'","What is bright?"],
+  ["Finish the line: 'Deck the halls with boughs of ___'","What is holly?"],
+  ["In 'Away in a Manger', the little Lord Jesus has none of these for a bed","What is a crib?"],
+  ["In 'The Twelve Days of Christmas', the number of swans a-swimming","What is seven?"]]},
+ {n:"Reindeer Games",q:[
+  ["The reindeer with the shiny red nose","Who is Rudolph?"],
+  ["Counting Rudolph, the number of reindeer on Santa's team","What is nine?"],
+  ["Both boy and girl reindeer grow these on their heads","What are antlers?"],
+  ["Santa's reindeer are said to live near this pole","What is the North Pole?"],
+  ["In North America, wild reindeer go by this other name","What are caribou?"]]},
+ {n:"Winter Wonderland",q:[
+  ["A snowman's nose is often made from this orange vegetable","What is a carrot?"],
+  ["Winter officially begins in this month","What is December?"],
+  ["A dome-shaped house built from blocks of snow","What is an igloo?"],
+  ["Water freezes at this many degrees Fahrenheit","What is 32?"],
+  ["A big snowstorm with strong winds that makes it hard to see","What is a blizzard?"]]},
+ {n:"Movie Night",q:[
+  ["In 'Frozen', the snowman who likes warm hugs","Who is Olaf?"],
+  ["The green grouch who tries to steal Christmas from Whoville","Who is the Grinch?"],
+  ["In 'Home Alone', the boy who gets left behind","Who is Kevin?"],
+  ["In 'The Polar Express', the train carries children to this place","What is the North Pole?"],
+  ["In 'Elf', Buddy travels to this big city to find his dad","What is New York City?"]]},
+ {n:"Treats & Traditions",q:[
+  ["A red-and-white striped peppermint stick shaped like a shepherd's hook","What is a candy cane?"],
+  ["Kids hang these by the chimney","What are stockings?"],
+  ["A spicy cookie often cut into the shape of a little man","What is gingerbread?"],
+  ["The four weeks of waiting before Christmas in the church year","What is Advent?"],
+  ["This red-leafed plant from Mexico is a favorite Christmas decoration","What is the poinsettia?"]]},
+];
+const XKIDS_FINAL={c:"The Twelve Days",q:"In 'The Twelve Days of Christmas', add the drummers drumming to the pipers piping and you get this number",a:"What is 23?"};
+const XADULTS=[
+ {n:"Luke Chapter 2",q:[
+  ["The emperor who decreed that all the world should be registered","Who is Caesar Augustus?"],
+  ["Joseph went up to Bethlehem from this town in Galilee","What is Nazareth?"],
+  ["The governor of Syria when the registration took place","Who is Quirinius?"],
+  ["The devout old man who took the child in his arms in the temple and sang what we call the Nunc Dimittis","Who is Simeon?"],
+  ["The elderly prophetess, daughter of Phanuel, who gave thanks for the child in the temple","Who is Anna?"]]},
+ {n:"Carols & Hymns",q:[
+  ["This Austrian carol was first sung on Christmas Eve 1818, accompanied by a guitar","What is 'Silent Night'?"],
+  ["Isaac Watts wrote the words to this carol, published in 1719","What is 'Joy to the World'?"],
+  ["Martin Luther wrote this hymn for his own children: 'From Heaven Above to ___ I Come'","What is Earth?"],
+  ["Charles Wesley wrote the words to this carol about herald angels; Mendelssohn's tune was added later","What is 'Hark! The Herald Angels Sing'?"],
+  ["The Latin title of 'O Come, All Ye Faithful'","What is 'Adeste Fideles'?"]]},
+ {n:"Christmas Movies",q:[
+  ["Bruce Willis crashes a Christmas party at Nakatomi Plaza in this film","What is 'Die Hard'?"],
+  ["In 'Christmas Vacation', Clark's bonus turns out to be a membership in this club","What is the Jelly of the Month Club?"],
+  ["The guardian angel who earns his wings in 'It's a Wonderful Life'","Who is Clarence?"],
+  ["In 'Miracle on 34th Street', Kris Kringle plays Santa at this department store","What is Macy's?"],
+  ["The 1954 film in which Bing Crosby and Danny Kaye put on a show at a Vermont inn","What is 'White Christmas'?"]]},
+ {n:"Around the World",q:[
+  ["In England, December 26 goes by this name","What is Boxing Day?"],
+  ["In Germany, children get small gifts on December 6, the feast day of this saint","Who is St. Nicholas?"],
+  ["The German name for an outdoor Christmas market, like the famous one in Nuremberg","What is a Christkindlmarkt?"],
+  ["In Mexico, these nine nights of processions recall Mary and Joseph's search for a place to stay","What are Las Posadas?"],
+  ["In Sweden, girls wear a crown of candles on December 13 for this saint's day","Who is St. Lucia?"]]},
+ {n:"Holiday Sports",q:[
+  ["This league has played games on Christmas Day since 1947","What is the NBA?"],
+  ["The New Year's Day bowl game in Pasadena known as 'The Granddaddy of Them All'","What is the Rose Bowl?"],
+  ["Ohio State's biggest rival, known in Columbus as 'That Team Up North'","Who is Michigan?"],
+  ["The NHL's outdoor game played around New Year's Day","What is the Winter Classic?"],
+  ["On Christmas Day 1971, the Miami Dolphins beat this team in the longest game in NFL history","Who are the Kansas City Chiefs?"]]},
+ {n:"By the Numbers",q:[
+  ["The number of days of Christmas in the famous song","What is 12?"],
+  ["The date of Epiphany, when the church remembers the visit of the wise men","What is January 6?"],
+  ["The number of candles on an Advent wreath, counting the Christ candle in the middle","What is five?"],
+  ["The year Charles Dickens published 'A Christmas Carol'","What is 1843?"],
+  ["Add up every gift given in 'The Twelve Days of Christmas' and you get this total","What is 364?"]]},
+];
+const XADULTS_FINAL={c:"Christmas Poems",q:"First printed anonymously in a Troy, New York newspaper in 1823, this poem gave us the names of eight reindeer",a:"What is 'A Visit from St. Nicholas' ('Twas the Night Before Christmas)?"};
 let MODE="kids";try{MODE=localStorage.getItem("tg-jeopardy-mode")||"kids"}catch(e){}
+/* edition: Christmas boards through Epiphany, Thanksgiving the rest of the year, unless the host picked one */
+let ED=null;try{ED=localStorage.getItem("tg-jeopardy-ed")}catch(e){}
+if(ED!=="xmas"&&ED!=="thanks"){const d=new Date();ED=d.getMonth()===11||d.getMonth()===0&&d.getDate()<7?"xmas":"thanks"}
+const xm=t=>ED==="xmas"&&t?t.replace(/Happy Thanksgiving/g,"Merry Christmas").replace(/Thanksgiving/g,"Christmas"):t;
 let CATS,FINAL;
-const setData=()=>{CATS=MODE==="adults"?ADULTS:KIDS;FINAL=MODE==="adults"?ADULTS_FINAL:KIDS_FINAL};setData();
+const setData=()=>{const x=ED==="xmas",a=MODE==="adults";CATS=a?(x?XADULTS:ADULTS):(x?XKIDS:KIDS);FINAL=a?(x?XADULTS_FINAL:ADULTS_FINAL):(x?XKIDS_FINAL:KIDS_FINAL)};setData();
 const VALS=[100,200,300,400,500];
 const KEY="tg-jeopardy-v1";
 const $=id=>document.getElementById(id);
@@ -332,7 +416,7 @@ const fmt=n=>(n<0?"-$":"$")+Math.abs(n).toLocaleString();
 
 function fresh(){return{teams:[{n:"Team 1",s:0},{n:"Team 2",s:0},{n:"Team 3",s:0}],used:[],dd:[Math.floor(Math.random()*6),1+Math.floor(Math.random()*4)]}}
 let S;
-const SKEY=()=>MODE==="adults"?KEY+"-adults":KEY;
+const SKEY=()=>(MODE==="adults"?KEY+"-adults":KEY)+(ED==="xmas"?"-xmas":"");
 function load(){S=null;try{S=JSON.parse(localStorage.getItem(SKEY()))}catch(e){}if(!S||!S.teams)S=fresh()}
 load();
 const save=()=>{if(TVC)return;try{localStorage.setItem(SKEY(),JSON.stringify(S))}catch(e){}};
@@ -555,6 +639,7 @@ function drawl(s){if(hostFor()!=="kids")return s; /* sprinkle a little Southern 
 }
 function hush(){sayTok++;if(SS)SS.cancel();$("host").classList.remove("talk");$("bubble").classList.remove("show")}
 function say(text,bubble,done){
+  text=xm(text);bubble=xm(bubble);
   hush();const tok=sayTok;lastSay=[text,bubble];
   $("bubble").textContent=bubble||"";
   if(TVL){SAYN++;$("bubble").classList.add("show");if(done){const w=voiceOn&&SS?Math.max(1500,text.length*70):0;setTimeout(()=>{if(tok===sayTok)done()},w)}return} /* the TV speaks; the phone waits about as long */
@@ -684,10 +769,17 @@ $("resetBtn").onclick=()=>{
 $("fsBtn").onclick=()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}};
 
 function paintMode(){
+  $("edSel").value=ED;$("edName").textContent=ED==="xmas"?"Christmas":"Thanksgiving";document.title=(ED==="xmas"?"Christmas":"Thanksgiving")+" Jeopardy";
   $("bKids").setAttribute("aria-pressed",MODE==="kids");$("bAdults").setAttribute("aria-pressed",MODE==="adults");
   $("hostUse").setAttribute("href",HH().svg);$("hostSel").value=hostFor();
   sndBtn.textContent=(MODE==="adults"?"Gospel: ":"Beat: ")+(sound?"on":"off");
 }
+function setEd(e){
+  if(e===ED)return;hideTimer();hush();if(ov.classList.contains("open"))closeOv();
+  ED=e;try{localStorage.setItem("tg-jeopardy-ed",e)}catch(x){}
+  setData();load();paintMode();render();
+}
+$("edSel").onchange=()=>setEd($("edSel").value);
 function setMode(m){
   if(m===MODE)return;hideTimer();hush();if(ov.classList.contains("open"))closeOv();
   MODE=m;try{localStorage.setItem("tg-jeopardy-mode",m)}catch(e){}
@@ -723,7 +815,7 @@ let last="",busy=false;
 function view(){
   const pre=$("ovPre"),open=ov.classList.contains("open");
   const preTxt=pre.querySelector("input,select")?($("ovDD").hidden?"Make your wagers…":"Daily Double! Wager time…"):[...pre.children].filter(c=>c.id!=="tup").map(c=>c.textContent).join("   ");
-  return {m:MODE,h:hostFor(),snd:sound,vo:voiceOn,teams:S.teams,used:S.used,g:GOBN,
+  return {m:MODE,ed:ED,h:hostFor(),snd:sound,vo:voiceOn,teams:S.teams,used:S.used,g:GOBN,
     o:open?{meta:$("ovMeta").textContent,dd:!$("ovDD").hidden,clue:$("ovClue").textContent,ans:$("ovAns").textContent,pre:preTxt}:null,
     t:{n:TN,len:T.len,left:+T.left.toFixed(1),run:T.running,vis:!$("timer").hidden,up:$("timer").classList.contains("caught")},
     s:{n:SAYN,t:lastSay?lastSay[0]:"",b:lastSay?lastSay[1]:""}};
@@ -751,9 +843,9 @@ function tvTimer(t){
 function tvApply(v){
   if(!v)return;
   sound=v.snd;voiceOn=v.vo;
-  if(v.m!==MODE){MODE=v.m;setData()}
+  if(v.m!==MODE||(v.ed&&v.ed!==ED)){MODE=v.m;if(v.ed)ED=v.ed;setData();paintMode()}
   if(HOSTSEL[MODE]!==v.h){HOSTSEL[MODE]=v.h;paintMode()}
-  const b=JSON.stringify([v.m,v.teams,v.used]);
+  const b=JSON.stringify([v.m,v.ed,v.teams,v.used]);
   if(b!==lastBoard){lastBoard=b;S={teams:v.teams,used:v.used,dd:[-1,-1]};paintMode();renderBoard();renderTeams()}
   if(v.o){
     if(!ov.classList.contains("open")){ov.classList.add("open");lastPre=null}
