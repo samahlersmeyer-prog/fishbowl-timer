@@ -112,7 +112,7 @@ ok(c.li.length===1&&c.H<=720&&c.bottom<=c.bar,"act card with standings and rule 
 /* lost taps and duplicates */
 const lose=p=>p.evaluate(()=>{window.sent=0;const o=link.send;link.send=d=>{if(sent++)o(d)}});
 await ev(()=>{window.plays=0;const g=GAMES[1],run=g.run;g.run=(...x)=>{plays++;return run(...x)}});
-await lose(P[0]);await P[0].locator(".opts button").nth(1).click();await sl(1500);ok(!await ev(()=>!!game),"first menu tap was dropped");
+await lose(P[0]);await P[0].locator('.opts button[data-i="1"]').click();await sl(1500);ok(!await ev(()=>!!game),"first menu tap was dropped");
 await T.waitForFunction(()=>!!game,null,{timeout:6000});ok(true,"menu pick still lands on resend");
 await sl(500);await skip();await T.waitForSelector(".tiles");await sl(500);
 const q=await answers();await lose(P[1]);await P[1].locator(".opts button").nth(q).click();
@@ -123,7 +123,7 @@ for(const k of[0,3,4,5,6,7,8,9,10,11,12])await all[k].locator(".opts button").nt
 await T.waitForSelector(".tiles .yes",{timeout:8000});await sl(500);const g=await gs();
 ok(g[N[1]]>=500&&g[N[1]]<=1000&&g[N[2]]>=500&&g[N[2]]<=1000,"duplicates score once "+g[N[1]]+" "+g[N[2]]);
 ok(await ev(()=>plays===1),"one game started");await end();
-await P[0].evaluate(()=>{const o=link.send;link.send=d=>{o(d);o(d);o(d);link.send=o}});await P[0].locator(".opts button").nth(1).click();await sl(6500);
+await P[0].evaluate(()=>{const o=link.send;link.send=d=>{o(d);o(d);o(d);link.send=o}});await P[0].locator('.opts button[data-i="1"]').click();await sl(6500);
 ok(await ev(()=>plays===2),"tripled menu tap starts one game "+JSON.stringify(await ev(()=>[plays,!!game,boss&&boss.name]))+await P[0].locator("#m").innerText());await end();
 /* buzzer pages: team pick and typed answer survive a drop, and repeats */
 const F=await pg("feud",{viewport:{width:1280,height:720}});await F.goto("http://localhost:8000/feud.html");
