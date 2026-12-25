@@ -33,7 +33,7 @@ const sl=ms=>new Promise(r=>setTimeout(r,ms));
  await T.evaluate(()=>{room.players=room.players.filter(p=>p.id!=="evil1");changed()});
  const fit=()=>T.evaluate(()=>({h:document.documentElement.scrollHeight,w:document.documentElement.scrollWidth,head:document.querySelector("header").offsetHeight}));
  let f=await fit();await shot(T,"lobby");ok(f.h<=720&&f.w<=1280,"lobby fits 1280x720 "+JSON.stringify(f));
- ok(await T.locator(".menu button").count()===9,"9 menu items");ok(await T.locator("#snow i").count()===28,"December snow");
+ ok(await T.locator(".menu button").count()===17,"17 menu items");ok(await T.locator("#snow i").count()===28,"December snow");
  await shot(P[0],"p-menu");
  const L=await pg("small",phone);await L.goto("http://localhost:8000/party.html");await L.click("#go");await L.waitForFunction(()=>room&&room.ready);await sl(300);await L.screenshot({path:"/tmp/t/lobby-375.png",fullPage:true});
  ok(await L.evaluate(()=>document.documentElement.scrollWidth<=375),"lobby no sideways scroll at 375");await L.context().close();
@@ -45,7 +45,7 @@ const sl=ms=>new Promise(r=>setTimeout(r,ms));
  await pick("Spotlight");await T.waitForSelector(".count span");await shot(T,"countdown");
  f=await fit();ok(f.head<80&&f.w<=1280,"header one row in game "+JSON.stringify(f));
  await P[0].click("#ctl [data-id=quit]");await P[0].click("#ctl [data-id=yes]");await T.waitForFunction(()=>!game);await sl(300);
- ok(await T.locator(".menu button").count()===9&&await click(P[0]).count()===9,"quit during countdown returns to lobby");
+ ok(await T.locator(".menu button").count()===17&&await click(P[0]).count()===17,"quit during countdown returns to lobby");
  /* spotlight */
  await pick("Spotlight");await sl(300);await skip();await T.waitForSelector(".tiles");await sl(500);
  let S=await star();ok(!!S,"someone is in the spotlight");const sname=names[P.indexOf(S)],G=P.filter(p=>p!==S);
@@ -71,8 +71,9 @@ const sl=ms=>new Promise(r=>setTimeout(r,ms));
  /* quit mid mix */
  await pick("Party Mix");await T.waitForSelector("h2:has-text('Act 1')");await skip();await T.waitForSelector(".tiles");
  await P[0].click("#ctl [data-id=quit]");await P[0].click("#ctl [data-id=yes]");await T.waitForFunction(()=>!game);await sl(300);
- ok(await T.locator(".menu button").count()===9&&!await T.evaluate(()=>W),"quit during mix returns to lobby");
+ ok(await T.locator(".menu button").count()===17&&!await T.evaluate(()=>W),"quit during mix returns to lobby");
  /* full mix */
+ await ev(()=>{mixPicks=()=>["dash","spot","draw","fib"]}); /* the middle acts are random; pin them so a drawing turn happens */
  const s0=await ev(()=>Object.fromEntries(room.players.map(p=>[p.name,p.score])));
  await pick("Party Mix");await T.waitForSelector("h2:has-text('Act 1')");await sl(200);await skip();await T.waitForSelector(".tiles");await sl(200);
  ok(await ev(()=>+document.getElementById("clk").textContent>=29),"30s trivia clock with voice on");
@@ -101,7 +102,7 @@ const sl=ms=>new Promise(r=>setTimeout(r,ms));
  for(const[nm,sc]of[["podium-tie",[900,900,500,100]],["podium-two",[900,500,0,0]],["podium-alltie",[700,700,700,700]]]){
   await ev(sc=>{game={quit:false};room.live().forEach((p,k)=>p.gs=sc[k]);ceremony().then(()=>{},()=>{})},sc);await sl(5000);await shot(T,nm);console.log(nm,await T.locator("h2").innerText(),JSON.stringify(await fit()));await skip();await sl(100);await ev(()=>{game=null;changed()})}
  /* toggles remembered */
- await T.click("#vox");await T.click("#mus");await T.reload();await T.click("#go");await T.waitForFunction(()=>room&&room.live().length===4,null,{timeout:20000});
+ await T.click("#set");await T.click("#vox");await T.click("#mus");await T.reload();await T.click("#go");await T.waitForFunction(()=>room&&room.live().length===4,null,{timeout:20000});
  ok(await T.locator("#vox").innerText()==="Voice: off"&&await T.locator("#mus").innerText()==="Music: off","toggles remembered");
  ok(await ev(f=>f.every(a=>room.live().some(p=>p.av===a)),faces),"avatars survive TV refresh");
  await ev(()=>{room.boss=room.players.find(p=>p.on&&p.name==="Sam").id;changed();said.length=0});await sl(1800);

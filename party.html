@@ -27,14 +27,14 @@ p{margin:0;color:var(--mute)}
 .code{font:400 clamp(40px,8vh,90px)/1 var(--slab);letter-spacing:.14em;color:var(--gold);text-align:center;margin-top:1vh}
 .menu{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 10px;margin-top:1.2vh;align-items:start}.menu .top{grid-column:1/-1}
 .menu section{display:grid;gap:6px;align-content:start}.menu h3{margin:0;font:400 clamp(15px,2.5vh,28px)/1.2 var(--slab);color:var(--gold)}
-.menu button{display:flex;align-items:center;gap:8px;text-align:left;padding:3px 8px 3px 4px;background:#1c060ecc;font-size:clamp(14px,2.1vh,23px);line-height:1.15}.menu .ic{width:clamp(44px,7.2vh,80px);height:clamp(44px,7.2vh,80px);flex:none}.menu button:hover{border-color:var(--gold)}.menu small{display:block;font-weight:600;color:var(--mute);font-size:.76em;line-height:1.25}
+.menu button{display:flex;align-items:center;gap:8px;text-align:left;padding:3px 8px 3px 4px;background:#1c060ecc;font-size:clamp(14px,2.1vh,23px);line-height:1.15}.menu .ic{width:clamp(44px,7.2vh,80px);height:clamp(44px,7.2vh,80px);flex:none}.menu button:hover{border-color:var(--gold)}.menu small{display:block;font-weight:600;color:var(--mute);font-size:max(12px,.76em);line-height:1.25}
 #bar{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:8px 2.4vw 16px;min-height:60px}
 .pl{background:#ffffff14;border:2px solid var(--line);border-radius:99px;padding:4px 16px;font-size:clamp(14px,2.2vh,24px)}.pl b{color:var(--gold)}.pl.in{border-color:#5fd07a}.pl.in::after{content:" ✓";color:#7ee896}
 .clk{font:400 clamp(30px,6vh,72px)/1 var(--slab);color:var(--gold);min-width:2ch;text-align:right}.clk.low{color:#ff8371}
 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:1.6vh;width:min(1400px,94vw)}
 .tiles div{border-radius:16px;padding:2.2vh 1.4vw;font:400 clamp(20px,4vh,50px)/1.15 var(--slab);overflow-wrap:anywhere;transition:opacity .3s}
 .tiles small{display:block;font:800 clamp(14px,2.1vh,24px)/1.3 Archivo,sans-serif;margin-top:6px}
-.tiles .no{opacity:.55}.tiles .yes{outline:6px solid #fff;animation:yes .28s cubic-bezier(.34,1.56,.64,1)}.tiles>div{position:relative}.tiles .yes::after{content:"✓";position:absolute;top:.35em;right:.6em;font-family:Archivo,sans-serif;font-weight:800}@keyframes yes{50%{transform:scale(1.05)}}
+.tiles .no{opacity:.55}.tiles.vote .no{opacity:.85}.tiles .yes{outline:6px solid #fff;animation:yes .28s cubic-bezier(.34,1.56,.64,1)}.tiles>div{position:relative}.tiles .yes{padding-right:2em}.tiles .yes::after{content:"✓";position:absolute;top:.35em;right:.6em;font-family:Archivo,sans-serif;font-weight:800}@keyframes yes{50%{transform:scale(1.05)}}
 .tiles:not(.many)>div::before{margin-right:.45em;opacity:.9;font-family:Archivo,sans-serif;font-weight:800}.tiles:not(.many)>.c0::before{content:"▲"}.tiles:not(.many)>.c1::before{content:"◆"}.tiles:not(.many)>.c2::before{content:"●"}.tiles:not(.many)>.c3::before{content:"■"}
 .next{color:var(--mute);margin-top:1.6vh}
 .wall{display:grid;grid-template-columns:repeat(var(--c),1fr);gap:1.6vh 1.1vw;width:min(94vw,calc(var(--c)*var(--w)));margin-top:1vh}
@@ -68,6 +68,7 @@ ol.stand li{font-size:clamp(16px,2.8vh,34px);padding:.6vh 2vw}
 /* act card with standings: smaller picture so five rows and the countdown fit */
 .card:has(~ol.stand) .ic{width:12vh;height:12vh}
 .card:has(~.rules>li:nth-child(4)) .ic{width:19vh;height:19vh}
+.card:has(~.rules~ol.stand) .ic{width:9vh;height:9vh}.rules~ol.stand li{padding:.2vh 2vw}.rules~.stand~.count{font-size:clamp(50px,11vh,120px)}
 body::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(#1a050db3,#1a050dcc),url(art/stage.webp) center/cover;transition:opacity .4s}body.xmas::before{background-image:linear-gradient(#1a050d8c,#1a050db3),url(art/stage-xmas.webp)}
 body[data-bg=cave]::before{background-image:linear-gradient(#1a050d59,#1a050d8c),url(art/bg-cave.webp)}body[data-bg=spy]::before{background-image:linear-gradient(#0d051a59,#0d051a8c),url(art/bg-spy.webp)}body[data-bg=kitchen]::before{background-image:linear-gradient(#1a050d40,#1a050d80),url(art/bg-kitchen.webp)}
 body[data-bg=club]::before{background-image:linear-gradient(#1a050d59,#1a050d8c),url(art/bg-club.webp)}body[data-bg=studio]::before{background-image:linear-gradient(#1a050d59,#1a050d8c),url(art/bg-studio.webp)}body[data-bg=cosmic]::before{background-image:linear-gradient(#0d051a59,#0d051a8c),url(art/bg-cosmic.webp)}body[data-bg=fair]::before{background-image:linear-gradient(#1a050d59,#1a050d8c),url(art/bg-fair.webp)}body[data-bg=campfire]::before{background-image:linear-gradient(#1a050d40,#1a050d80),url(art/bg-campfire.webp)}
@@ -76,6 +77,7 @@ body.live::after{content:"";position:fixed;inset:0;z-index:-1;background:#1a050d
 .pl{background:#1c060ecc}button.pl{display:inline-flex;align-items:center;justify-content:center;gap:.3em;min-height:44px;font:600 clamp(14px,2.2vh,24px)/1.4 Archivo,system-ui,sans-serif}.pl .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* more than 8 players: smaller chips, always two rows */
 #bar.crowd{display:grid;grid-template-columns:repeat(var(--c),minmax(0,max-content));justify-content:center;gap:6px}#bar.crowd .pl{padding:0 8px;font-size:14px}#bar.crowd .pl .ic{width:1.6em;height:1.6em;margin-left:-4px;flex:none}
+#sp{position:fixed;z-index:80;display:grid;gap:8px;width:230px;padding:12px;background:#2a0a14;border:3px solid var(--gold);border-radius:16px;box-shadow:0 12px 40px #000a}#sp button{justify-content:center}
 #pm{position:fixed;z-index:50;display:grid;gap:8px;width:230px;padding:12px;background:#2a0a14;border:3px solid var(--gold);border-radius:16px;box-shadow:0 12px 40px #000a}#pm b{text-align:center;overflow-wrap:anywhere}#pm button{justify-content:center}
 /* room for the reactions strip while a game is on */
 body.live main,body.live #bar{padding-right:max(7vw,56px)}body.live :is(.tiles,.lanes,.podium,ol,canvas,#feed){max-width:100%}
@@ -114,7 +116,7 @@ body.crowd .card .ic{width:11vh;height:11vh}body.crowd .card:has(~.rules~ol.stan
 </style>
 </head>
 <body>
-<header><h1>🎉 Phone Party</h1><div class="tools"><span id="rc" class="gold" hidden></span><button id="skip" hidden>Skip</button><button id="quit" hidden>Quit game</button><button id="rr" hidden>Rules again</button><button id="rx">Reactions: on</button><button id="snd">Sound: on</button><button id="vox">Voice: on</button><button id="mus">Music: on</button><button id="fs">Full screen</button><a class="b" id="home" href="index.html">More games</a><span class="clk" id="clk" role="timer"></span></div></header>
+<header><h1>🎉 Phone Party</h1><div class="tools"><span id="rc" class="gold" hidden></span><button id="skip" hidden>Skip</button><button id="quit" hidden>Quit game</button><button id="rr" hidden>Rules again</button><button id="crown" hidden>🏆 Crown the champion</button><button id="set" aria-haspopup="dialog" aria-expanded="false" aria-controls="sp">Settings</button><div id="sp" role="dialog" aria-label="Settings" hidden><button id="rx">Reactions: on</button><button id="snd">Sound: on</button><button id="vox">Voice: on</button><button id="mus">Music: on</button><button id="fs">Full screen</button></div><a class="b" id="home" href="index.html">More games</a><span class="clk" id="clk" role="timer"></span></div></header>
 <div id="snow" aria-hidden="true" hidden></div>
 <main id="st"></main>
 <div id="bar" aria-label="Players"></div>
@@ -122,8 +124,8 @@ body.crowd .card .ic{width:11vh;height:11vh}body.crowd .card:has(~.rules~ol.stan
 <div id="pm" role="dialog" aria-labelledby="pmn" hidden><b id="pmn"></b><button data-m="host">Make host</button><button data-m="remove">Remove player</button><button data-m="close">Close</button></div>
 <button id="go">Tap to start the party<small>Put this page on the TV. Everyone plays on their own phone, no app needed.</small></button>
 <script src="vendor/qrcode.js"></script>
-<script src="party.js?v=12"></script>
-<script src="party-content.js?v=12"></script>
+<script src="party.js?v=13"></script>
+<script src="party-content.js?v=13"></script>
 <script>
 const $=id=>document.getElementById(id),st=$("st"),esc=Party.esc;
 const COL=["#111111","#d32f2f","#1565c0","#2e7d32","#f9a825","#8d5524","#ffffff"];
@@ -641,7 +643,7 @@ async function punchline(){
 }
 async function faceOff({q,pair,a},mult){
   const o=shuffle(pair.map((p,k)=>({p,t:a[k]})).filter(x=>x.t&&inRoom(x.p)));if(!o.length)return;
-  const head=`<h2 class="long">${esc(q)}</h2>`,cards=()=>`<div class="tiles">${o.map((x,k)=>`<div class="c${k}">${esc(x.t)}</div>`).join("")}</div>`;
+  const head=`<h2 class="long">${esc(q)}</h2>`,cards=()=>`<div class="tiles vote">${o.map((x,k)=>`<div class="c${k}">${esc(x.t)}</div>`).join("")}</div>`;
   const same=o.length>1&&o[0].t.toLowerCase()===o[1].t.toLowerCase();
   if(o.length<2||same){
     const n=(same?300:500)*mult;
@@ -674,7 +676,7 @@ async function lastLaugh(){
   stage(`<p>The final. Everyone answers the same one.</p><h2>${esc(q)}</h2>`);speak("Final round.",q);
   const got=await askMany(ps,()=>[{v:"text",q,sub:"Everyone answers this one",max:60,btn:"Send"}],60,line(60));
   const e=ps.filter(p=>got.get(p)[0]&&inRoom(p)).map(p=>({p,t:got.get(p)[0]}));
-  const wall=h=>stage(`${h}<div class="tiles${e.length>6?" many":""}${e.length>15?" lots":""}">${e.map((x,k)=>`<div class="cx">${k+1}. ${esc(x.t)}</div>`).join("")}</div>`);
+  const wall=h=>stage(`${h}<div class="tiles vote${e.length>6?" many":""}${e.length>15?" lots":""}">${e.map((x,k)=>`<div class="cx">${k+1}. ${esc(x.t)}</div>`).join("")}</div>`);
   if(e.length<2){wall(`<h2>${e.length?"Only one answer came in":"No answers that time"}</h2>`);await hold(5,{show:false});return}
   const head=`<h2 class="long">${esc(q)}</h2>`;
   wall(`<p>Vote for your favorite</p>${head}`);speak("Vote for your favorite.");
@@ -733,7 +735,7 @@ async function passOn(){
     await pr;
     L.forEach((x,k)=>{if(x.hit){[x.by,L[k-1].by].filter(inRoom).forEach(p=>give(p,300))}});
   }
-  const list=`<div class="tiles${N>6?" many":""}${N>15?" lots":""}">${books.map((b,k)=>`<div class="cx">${k+1}. ${esc(b.start)}</div>`).join("")}</div>`;
+  const list=`<div class="tiles vote${N>6?" many":""}${N>15?" lots":""}">${books.map((b,k)=>`<div class="cx">${k+1}. ${esc(b.start)}</div>`).join("")}</div>`;
   stage(`<h2>Which book was the funniest?</h2>${list}`);speak("Which book was the funniest?");
   const v=await ask(room.live(),()=>({v:"pick",q:"Funniest book?",two:N>5?1:0,opts:books.map(b=>({t:b.start}))}),25,pickOne(N));
   const n=books.map((b,k)=>[...v].filter(([p,g])=>g.a===k&&inRoom(p)).length),max=Math.max(...n);
@@ -746,8 +748,8 @@ async function passOn(){
   await hold(7,{show:false});
 }
 /* Mind Meld: one player gives a clue for a secret spot on a scale, everyone else guesses the spot. */
-async function meld(){
-  const givers=shuffle(room.live().filter(p=>!p.away)).slice(0,6),scales=deal("meld",SCALES,givers.length);
+async function meld(max=6){
+  const givers=shuffle(room.live().filter(p=>!p.away)).slice(0,max),scales=deal("meld",SCALES,givers.length);
   for(let i=0;i<givers.length;i++){
     const d=givers[i],[a,b]=scales[i];
     if(!d.on||d.away||!inRoom(d))continue;
@@ -785,8 +787,8 @@ async function meld(){
   }
 }
 /* Closest Guess: a number question, closest wins. */
-async function closest(){
-  const qs=deal("closest",GUESS,8);
+async function closest(count=8){
+  const qs=deal("closest",GUESS,count);
   for(let i=0;i<qs.length;i++){
     const[q,ans,unit]=qs[i],fmt=n=>unit==="year"?String(n):n.toLocaleString("en-US"),top=`<p>Question ${i+1} of ${qs.length}</p>`;
     stage(`${top}<h2>${esc(q)}</h2><p class="next">Type your best guess on your phone.</p>`);speak(q);
@@ -829,43 +831,43 @@ async function truths(){
 }
 const GROUPS=["Party","Laugh","Out loud","Draw","Quick"];
 const GAMES=[
-  {t:"🎬 Party Mix",k:"Party",s:"A whole show, about 20 minutes",min:3,run:mix,card:1,
+  {t:"🎬 Party Mix",k:"Party",x:"A whole show, 20 minutes",s:"A whole show, about 20 minutes",min:3,run:mix,card:1,
    r:["Six short games back to back, about 20 minutes.", "Your points add up across all of them.", "The last question is worth double."]},
-  {t:"🧠 Trivia",k:"Quick",s:"Ten questions, faster is worth more",min:1,run:()=>trivia(deal("trivia",TRIVIA,10)),
+  {t:"🧠 Trivia",k:"Quick",x:"Fastest right answer",s:"Ten questions, faster is worth more",min:1,run:()=>trivia(deal("trivia",TRIVIA,10)),
    r:["Tap the color that matches the right answer.", "You get one tap, so no changing your mind.", "Right answers score 500 to 1,000. Faster is worth more."]},
-  {t:"🐣 Kids Trivia",k:"Quick",s:"Easier questions for the younger ones",min:1,run:()=>trivia(deal("kids",TRIVIA_KIDS,10)),
+  {t:"🐣 Kids Trivia",k:"Quick",x:"Easy ones, no rush",s:"Easier questions for the younger ones",min:1,run:()=>trivia(deal("kids",TRIVIA_KIDS,10)),
    r:["Listen to the question, then tap the matching color.", "You get one tap.", "Every right answer is 500 points. No need to rush."]},
-  {t:"✏️ Draw It",k:"Draw",s:"Draw on your phone, everyone guesses the TV",min:2,run:()=>drawIt(6),
+  {t:"✏️ Draw It",k:"Draw",x:"Guess the drawing",s:"Draw on your phone, everyone guesses the TV",min:2,run:()=>drawIt(6),
    r:["One player draws a secret word on their phone.", "Everyone else types guesses. Close spelling counts.", "Faster guesses score more. The artist scores when you get it."]},
-  {t:"🤥 Fibber",k:"Laugh",s:"Make up a fake fact and fool the room",min:2,run:()=>fibber(),
+  {t:"🤥 Fibber",k:"Laugh",x:"Fool the room",s:"Make up a fake fact and fool the room",min:2,run:()=>fibber(),
    r:["You'll see a strange true fact with a blank.", "Type a fake answer that sounds real.", "Then pick the truth: 1,000 for finding it, 500 each time someone picks your fib."]},
-  {t:"👉 Most Likely To",k:"Laugh",s:"Vote on each other, match the crowd",min:3,run:likely,
+  {t:"👉 Most Likely To",k:"Laugh",x:"Vote on each other",s:"Vote on each other, match the crowd",min:3,run:likely,
    r:["Vote for who fits best. You can vote for yourself.", "Score 200 when you pick the same person as most of the room."]},
-  {t:"🌟 Spotlight",k:"Laugh",s:"How well do you know each other?",min:3,run:()=>spotlight(),
+  {t:"🌟 Spotlight",k:"Laugh",x:"Who knows who best?",s:"How well do you know each other?",min:3,run:()=>spotlight(),
    r:["One player secretly answers a question about themselves.", "Everyone else guesses what they picked.", "500 for a right guess. The spotlight player scores for everyone who knows them."]},
-  {t:"🚦 Red Light Dash",k:"Quick",s:"Tap race, no reading needed",min:1,run:()=>dash(),
+  {t:"🚦 Red Light Dash",k:"Quick",x:"Tap race, no reading",s:"Tap race, no reading needed",min:1,run:()=>dash(),
    r:["Tap as fast as you can while the light is green.", "Stop on red, or you slide back.", "Three races. First three to the finish score 500, 300 and 200."]},
-  {t:"🎨 Gallery Night",k:"Draw",s:"Everybody draws at once, vote for the best",min:3,run:()=>gallery(),
+  {t:"🎨 Gallery Night",k:"Draw",x:"Everybody draws at once",s:"Everybody draws at once, vote for the best",min:3,run:()=>gallery(),
    r:["Everyone draws the same thing on their phone, all at once.", "Then every picture goes up on the TV and you tap your favorite.", "Each vote for your picture is 300 points. Funny beats fancy."]},
-  {t:"🥔 Hot Potato",k:"Out loud",s:"Say one out loud and pass it, quick",min:3,run:()=>potato(),bg:"kitchen",
+  {t:"🥔 Hot Potato",k:"Out loud",x:"Don't get stuck with it",s:"Say one out loud and pass it, quick",min:3,run:()=>potato(),bg:"kitchen",
    r:["The TV shows a category. If your phone has the potato, say something that fits, out loud.", "Then tap PASS and it jumps to someone random. No repeats!", "When it blows up, everyone who isn't holding it gets 200."]},
-  {t:"🐉 Dragon's Cave",k:"Quick",s:"Grab the treasure or push your luck",min:2,run:()=>cave(),bg:"cave",
+  {t:"🐉 Dragon's Cave",k:"Quick",x:"Push your luck",s:"Grab the treasure or push your luck",min:2,run:()=>cave(),bg:"cave",
    r:["Everyone in the cave carries the same pile of treasure.", "Secretly pick: run out and keep it, or go deeper for more.", "If the dragon wakes up, everyone still inside drops it all.", "Be the only one to run that turn and get 200 extra."]},
-  {t:"🕵️ Undercover",k:"Out loud",s:"One of you doesn't know the secret word",min:3,run:()=>undercover(),bg:"spy",
+  {t:"🕵️ Undercover",k:"Out loud",x:"Find the spy",s:"One of you doesn't know the secret word",min:3,run:()=>undercover(),bg:"spy",
    r:["Every phone shows the secret word, except the spy's.", "Take turns saying one word about it out loud. Not too easy, or the spy will guess it.", "Vote for the spy: 300 if you're right, 600 for a spy who gets away.", "A caught spy can still steal it by picking the word."]},
-  {t:"🎤 Punchline",k:"Laugh",s:"Write the funniest answer",min:3,run:()=>punchline(),bg:"club",
+  {t:"🎤 Punchline",k:"Laugh",x:"Funniest answer wins",s:"Write the funniest answer",min:3,run:()=>punchline(),bg:"club",
    r:["Finish the setups on your phone. Funny wins.","Vote between two answers. More votes, more points.","The second round is double. Then everyone takes one last shot."]},
-  {t:"📞 Pass It On",k:"Draw",s:"Phrases turn into drawings and back",min:3,run:()=>passOn(),bg:"studio",
+  {t:"📞 Pass It On",k:"Draw",x:"Draw, guess, repeat",s:"Phrases turn into drawings and back",min:3,run:()=>passOn(),bg:"studio",
    r:["Pick a phrase. The next player draws it.","The player after that guesses the drawing, and it keeps going.","A guess that matches is 300 for the guesser and the artist.","At the end, vote for the funniest book."]},
-  {t:"🎯 Mind Meld",k:"Out loud",s:"One clue, find the spot",min:3,run:()=>meld(),bg:"cosmic",
+  {t:"🎯 Mind Meld",k:"Out loud",x:"One clue, one guess",s:"One clue, find the spot",min:3,run:()=>meld(),bg:"cosmic",
    r:["One player sees a secret mark on a scale.","They say one clue out loud that fits that spot.","Slide to where you think it is. Closer scores more."]},
-  {t:"📏 Closest Guess",k:"Quick",s:"Number questions, closest wins",min:2,run:()=>closest(),bg:"fair",
+  {t:"📏 Closest Guess",k:"Quick",x:"Nearest number wins",s:"Number questions, closest wins",min:2,run:()=>closest(),bg:"fair",
    r:["Type a number for each question.","The three closest guesses score 500, 300 and 100.","Get it exactly right for 1,000."]},
-  {t:"🤞 Two Truths",k:"Laugh",s:"Two true things and one lie",min:3,run:()=>truths(),bg:"campfire",
+  {t:"🤞 Two Truths",k:"Laugh",x:"Spot the lie",s:"Two true things and one lie",min:3,run:()=>truths(),bg:"campfire",
    r:["Type two true things about you and one lie.","Everyone else picks which one is the lie.","500 for catching it, 200 for each person you fool."]}];
 
 /* ---- show pieces ---- */
-const ranked=()=>room.players.filter(p=>!p.host&&p.gs>0).sort((a,b)=>b.gs-a.gs);
+const ranked=(k="gs")=>room.players.filter(p=>!p.host&&p[k]>0).sort((a,b)=>b[k]-a[k]);
 /* title card with 3-2-1; one wait, so one Skip ends it.
    With rules it stays up for at least secs, and for as long as the host voice is still reading (20s at most). */
 async function countdown(title,sub,{extra="",secs=4.6,lines=[title,sub],rules}={}){
@@ -881,18 +883,35 @@ async function countdown(title,sub,{extra="",secs=4.6,lines=[title,sub],rules}={
     if(n<=3&&n!==last){last=n;el.innerHTML=`<span>${n}</span>`;sfx("tick")}};
   await pr;
 }
+/* Party Mix middle acts: the game's title in GAMES (for its player minimum and background), the short version, the one-line rule */
+const MIX={
+  dash:["🚦 Red Light Dash",()=>dash(1),"Tap fast on green. Stop on red."],
+  potato:["🥔 Hot Potato",()=>potato(2),"Say one out loud, tap PASS, and don't be holding it at the boom."],
+  cave:["🐉 Dragon's Cave",()=>cave(1),"Run with the treasure, or go deeper and risk the dragon."],
+  meld:["🎯 Mind Meld",()=>meld(3),"Hear one clue, then slide to where it lands."],
+  closest:["📏 Closest Guess",()=>closest(3),"Type a number. Closest guess wins."],
+  spot:["🌟 Spotlight",()=>spotlight({laps:1,max:5,mix:true}),"One player secretly answers. Everyone else guesses their pick."],
+  draw:["✏️ Draw It",()=>drawIt(3,true),"One player draws. Everyone else types guesses."],
+  fib:["🤥 Fibber",()=>fibber(3),"Type a fake answer, then pick the true one."],
+  spy:["🕵️ Undercover",()=>undercover(1),"Say one word about the secret, then vote for the spy."]};
+const mixGame=k=>GAMES.find(g=>g.t===MIX[k][0]);
+/* two quicker games and two slower ones, taking turns, so Fibber, Undercover, Spotlight and Draw It never run back to back */
+function mixPicks(){
+  const can=k=>room.live().length>=mixGame(k).min;
+  const a=deal("mix-quick",["dash","potato","cave","meld","closest"].filter(can),2),b=deal("mix-slow",["spot","draw","fib","spy"].filter(can),2);
+  const[x,y]=Math.random()<.5?[a,b]:[b,a];
+  return[x[0],y[0],x[1],y[1]].filter(Boolean);
+}
 async function mix(first){
   const kids=deal("kids",TRIVIA_KIDS,3),big=deal("trivia",TRIVIA,3);
-  /* the last item is the one-line rule, used the first time through */
+  /* title, players needed, run, the one-line rule (used the first time through), background */
   const acts=[["🧠 Trivia for all ages",1,()=>trivia(kids.flatMap((q,i)=>[q,big[i]])),"Tap the color that matches the right answer."],
-    ["🚦 Red Light Dash",1,()=>dash(1),"Tap fast on green. Stop on red."],
-    ["🌟 Spotlight",2,()=>spotlight({laps:1,max:5,mix:true}),"One player secretly answers. Everyone else guesses their pick."],
-    ["✏️ Draw It",2,()=>drawIt(3,true),"One player draws. Everyone else types guesses."],
-    ["🤥 Fibber",2,()=>fibber(3),"Type a fake answer, then pick the true one."],
+    ...mixPicks().map(k=>{const g=mixGame(k),[t,run,rule]=MIX[k];return[t,g.min,run,rule,g.bg]}),
     ["🏆 The double-points finale",1,()=>trivia(deal("trivia",TRIVIA,1),2),"One last question, worth double."]];
   let n=0;
-  for(const[t,min,run,rule]of acts){
+  for(const[t,min,run,rule,bg]of acts){
     if(room.live().length<min)continue;
+    document.body.dataset.bg=bg||"";
     const r=ranked(),top=r.filter(p=>p.gs===r[0].gs);
     const lead=!r.length?"Everyone starts at zero. Good luck!":top.length>1?(top.length>3?top.length+" players":top.map(p=>p.name).join(" and "))+" are tied for the lead!":top[0].name+" is in the lead!";
     const title=`Act ${++n}: ${t}`;
@@ -902,23 +921,24 @@ async function mix(first){
   }
 }
 /* third, then second, then first */
-async function ceremony(){
-  const r=ranked(),rank=p=>1+r.filter(x=>x.gs>p.gs).length;
+async function ceremony(champ){
+  const k=champ?"score":"gs",title=champ?"Tonight's champion is…":"And the winner is…",r=ranked(k),rank=p=>1+r.filter(x=>x[k]>p[k]).length;
   const top=r.filter(p=>rank(p)<=3).slice(0,6),rest=r.slice(top.length,top.length+5);
   const order=top.length>1?[top[1],top[0],...top.slice(2)]:top,winners=r.filter(p=>rank(p)===1);
-  stage(`<h2>${r.length?"And the winner is…":"Good game!"}</h2><div class="podium">${order.map(p=>`<div class="r${rank(p)}"><span class="face">${Party.deco(p.av)}</span><b>${esc(p.name)}</b><div class="blk"><span>${["🥇","🥈","🥉"][rank(p)-1]}</span><span data-n="${p.gs}">0</span></div></div>`).join("")}</div>${rest.length?`<p class="rest">${rest.map(p=>`<span>${rank(p)}. ${who(p)} ${p.gs}</span>`).join("")}</p>`:""}`);
-  if(r.length)speak("And the winner is…");
-  const steps=[3,2,1].filter(k=>top.some(p=>rank(p)===k));let done=false;
+  stage(`<h2>${r.length?title:"Good game!"}</h2><div class="podium">${order.map(p=>`<div class="r${rank(p)}"><span class="face">${Party.deco(p.av)}</span><b>${esc(p.name)}</b><div class="blk"><span>${["🥇","🥈","🥉"][rank(p)-1]}</span><span data-n="${p[k]}">0</span></div></div>`).join("")}</div>${rest.length?`<p class="rest">${rest.map(p=>`<span>${rank(p)}. ${who(p)} ${p[k]}</span>`).join("")}</p>`:""}`);
+  if(r.length)speak(title);
+  if(champ)sayAll("🏆",title,"Watch the TV");
+  const steps=[3,2,1].filter(n=>top.some(p=>rank(p)===n));let done=false;
   const crown=()=>{if(done)return;done=true;
     if(winners.length){const n=winners.map(who).join(" & ");st.querySelector("h2").classList.toggle("long",winners.length>4);st.querySelector("h2").innerHTML=`<em>${n}</em> ${winners.length>1?"tie!":"wins!"}`;confetti();speak(winners.map(p=>p.name).join(" and ")+(winners.length>1?" tie!":" wins!"))}
-    game.over=true;roles();st.insertAdjacentHTML("beforeend",`<p class="next">${boss?esc(boss.name)+": tap <b>Same again</b> or <b>Pick another game</b> on your phone":"Press Skip for the next game"}</p>`);{const n=st.querySelector(".next");if(n&&document.documentElement.scrollHeight>innerHeight+2)n.remove()} /* a crowded podium keeps its room; the host's phone has the buttons anyway */
-    sfx("win");concerned(new Set(r)).forEach(p=>{const k=r.includes(p)?rank(p):0;say(p,k===1?"🏆":"🎮",k===1?"You won!":k?"You finished #"+k:"Good game",(p.gs||0)+" points this game")})};
+    game.over=true;roles();st.insertAdjacentHTML("beforeend",`<p class="next">${boss?esc(boss.name)+": tap "+(champ?"<b>Back to the menu</b>":"<b>Same again</b> or <b>Pick another game</b>")+" on your phone":champ?"Press Skip to go back to the menu":"Press Skip for the next game"}</p>`);{const n=st.querySelector(".next");if(n&&document.documentElement.scrollHeight>innerHeight+2)n.remove()} /* a crowded podium keeps its room; the host's phone has the buttons anyway */
+    sfx("win");concerned(new Set(r)).forEach(p=>{const n=r.includes(p)?rank(p):0;say(p,n===1?"🏆":"🎮",n===1?"You won!":n?"You finished #"+n:"Good game",(p[k]||0)+(champ?" points tonight":" points this game"))})};
   const T=45,pr=hold(T,{show:false});let next=.3; /* long enough to enjoy; the host moves on sooner */
   if(W)W.check=()=>{
     if(T-W.left()/1000<next)return;next+=1.3;
-    const k=steps.shift();if(!k){if(!winners.length)crown();return}
-    st.querySelectorAll(".podium .r"+k).forEach(e=>{e.classList.add("show");countUp(e.querySelector("[data-n]"))});
-    if(k===1)crown();else sfx("in")};
+    const n=steps.shift();if(!n){if(!winners.length)crown();return}
+    st.querySelectorAll(".podium .r"+n).forEach(e=>{e.classList.add("show");countUp(e.querySelector("[data-n]"))});
+    if(n===1)crown();else sfx("in")};
   await pr;
   crown(); /* in case the clock beat the reveal */
 }
@@ -955,16 +975,16 @@ function backCard(){
 }
 setInterval(backCard,2000);
 function lobby(){
-  document.body.classList.remove("live");delete document.body.dataset.bg;bed=true;$("snow").hidden=false;$("clk").textContent="";$("skip").hidden=$("quit").hidden=true;$("rr").hidden=!seen.size;$("home").hidden=false;$("rc").hidden=true;
+  document.body.classList.remove("live");delete document.body.dataset.bg;bed=true;$("snow").hidden=false;$("clk").textContent="";$("skip").hidden=$("quit").hidden=true;$("rr").hidden=!seen.size;$("crown").hidden=!ranked("score").length;$("home").hidden=false;$("rc").hidden=true;
   const l=room.live();
-  const tile=i=>{const g=GAMES[i],need=l.length<g.min?`Needs ${g.min} player${g.min>1?"s":""}`:"",sm=need||(g.card?g.s:"");
-    return`<button data-g="${i}"${g.card?' class="top"':""}>${Party.deco(g.t.split(" ")[0])}<span>${g.t.slice(g.t.indexOf(" ")+1)}${sm?`<small>${sm}</small>`:""}</span></button>`};
+  const tile=i=>{const g=GAMES[i],need=l.length<g.min?`Needs ${g.min} player${g.min>1?"s":""}`:"",sm=need||g.x;
+    return`<button data-g="${i}"${g.card?' class="top"':""}>${Party.deco(g.t.split(" ")[0])}<span>${g.t.slice(g.t.indexOf(" ")+1)}<small>${sm}</small></span></button>`};
   const col=k=>GAMES.map((g,i)=>g.k===k?tile(i):"").join("");
   st.innerHTML=`<div class="lobby"><div><div class="qr">${room.qr()}</div><div class="code">${esc(room.code)}</div></div>
    <div><h2>${l.length?"Pick a game":"Scan to join"}</h2><p>${room.error?esc(room.error):!room.ready?"Starting the phone link…":l.length?who(boss||l[0])+" is the host and picks on their phone, or click a game here. Click a name below to change the host.":"Point your phone's camera at the square, tap the link and type your name."}</p>
    <div class="menu">${col("Party")}${GROUPS.slice(1).map(k=>`<section><h3>${k}</h3>${col(k)}</section>`).join("")}</div></div></div>`;
 }
-const menuView=()=>({v:"pick",loose:1,q:"You pick the game",groups:GROUPS,opts:GAMES.map(g=>({t:g.t,g:g.k,s:room.live().length<g.min?`Needs ${g.min} player${g.min>1?"s":""}`:g.s}))});
+const menuView=()=>({v:"pick",loose:1,q:"You pick the game",groups:GROUPS,opts:GAMES.map(g=>({t:g.t,g:g.k,x:g.x,s:room.live().length<g.min?`Needs ${g.min} player${g.min>1?"s":""}`:g.s}))});
 /* the boss (first phone in, or whoever the TV picks) chooses games and can skip or quit.
    It stays theirs if their phone drops: the next phone only stands in until they're back. */
 function roles(){
@@ -972,7 +992,7 @@ function roles(){
   if(l.length&&!room.players.some(p=>p.id===room.boss)){room.boss=l[0].id;room.save()}
   const nb=l.find(p=>p.id===room.boss)||l[0]||null;
   if(nb!==boss){if(boss)room.ctl(boss,[]);boss=nb}
-  if(boss)room.ctl(boss,game&&game.over?[{id:"again",t:"▶ Same again",hot:1},{id:"skip",t:"Pick another game"}]:game?[{id:"skip",t:"⏭ Skip"},{id:"quit",t:"Quit game"}]:[...(l.length>1?[{id:"pass",t:"Change host"}]:[]),...(l.some(p=>p.score)?[{id:"reset",t:"Reset scores"}]:[]),...(seen.size?[{id:"rules",t:"Rules again"}]:[])]);
+  if(boss)room.ctl(boss,game&&game.champ?[{id:"skip",t:"Back to the menu",hot:1}]:game&&game.over?[{id:"again",t:"▶ Same again",hot:1},{id:"skip",t:"Pick another game"}]:game?[{id:"skip",t:"⏭ Skip"},{id:"quit",t:"Quit game"}]:[...(l.length>1?[{id:"pass",t:"Change host"}]:[]),...(ranked("score").length?[{id:"crown",t:"🏆 Champion"}]:[]),...(l.some(p=>p.score)?[{id:"reset",t:"Reset scores"}]:[]),...(seen.size?[{id:"rules",t:"Rules again"}]:[])]);
 }
 /* Sending the lobby screen again when nothing on it changed would redraw the phone mid-tap and lose the tap */
 const same=(p,v)=>{if(p.away){if(!(p.view&&p.view.back))stillThere(p)}else if(JSON.stringify(p.view)!==JSON.stringify(v))room.view(p,v)};
@@ -981,21 +1001,30 @@ function changed(){
   if(!room)return;roles();bar();$("rc").textContent="Join: "+room.code;
   if(!game){lobby();idle()}
 }
+/* everything that takes over the screen from the lobby: a game, or crowning the champion. True if the host asked for it again. */
+async function takeOver(state,bg,run){
+  document.body.classList.add("live");document.body.dataset.bg=bg;game=state;bed=false;$("snow").hidden=true;
+  $("skip").hidden=$("quit").hidden=false;$("rr").hidden=$("crown").hidden=$("home").hidden=true;$("rc").hidden=false;$("rc").textContent="Join: "+room.code;roles();
+  try{await run()}catch(e){if(!(e instanceof Quit))console.error(e)}
+  const again=game&&game.again&&!game.quit;
+  game=null;W=null;recent=new Set();hush();sweep();st.classList.remove("sus");changed();
+  return again;
+}
 async function play(i){
   const g=GAMES[i];if(!g||game||room.live().length<g.min)return;
   const first=!seen.has(g.t);seen.add(g.t);keep();
-  document.body.classList.add("live");document.body.dataset.bg=g.bg||"";game={quit:false};room.players.forEach(p=>p.gs=0);bed=false;$("snow").hidden=true;
-  $("skip").hidden=$("quit").hidden=false;$("rr").hidden=$("home").hidden=true;$("rc").hidden=false;$("rc").textContent="Join: "+room.code;roles();
-  try{
+  room.players.forEach(p=>p.gs=0);
+  const again=await takeOver({quit:false},g.bg||"",async()=>{
     if(first)await countdown(g.t,"",{rules:g.r,secs:12,lines:[g.t,...g.r]});
     else if(!g.card)await countdown(g.t,g.s);
     await g.run(first);
     await ceremony();
-  }catch(e){if(!(e instanceof Quit))console.error(e)}
-  const again=game&&game.again&&!game.quit;
-  game=null;W=null;recent=new Set();hush();sweep();st.classList.remove("sus");changed();
+  });
   if(again)play(i);
 }
+/* the night's totals on the podium. Scores are kept. */
+const champion=()=>{if(!game&&ranked("score").length)takeOver({quit:false,champ:true},"",()=>ceremony(true))};
+$("crown").onclick=champion;
 /* ---- the little menu on a player's name ---- */
 const shut=()=>{menu=null;$("pm").hidden=true};
 const closeMenu=()=>{if(!menu)return;const c=$("bar").querySelector(`[data-pl="${menu.num}"]`);shut();if(c)c.focus()};
@@ -1007,8 +1036,13 @@ $("pm").onclick=e=>{const b=e.target.closest("[data-m]");if(!b)return;const p=me
   if(!p||!inRoom(p))return;
   if(k==="host"){room.boss=p.id;room.save();changed()}
   if(k==="remove")room.remove(p)};
-document.addEventListener("click",e=>{if(menu&&!e.target.closest("#pm,[data-pl]"))shut()});
-addEventListener("keydown",e=>{if(e.key==="Escape")closeMenu()});
+/* sound and screen switches live in one small popover, handled like the player menu */
+const shutSet=()=>{$("sp").hidden=true;$("set").setAttribute("aria-expanded","false")};
+$("set").onclick=()=>{const m=$("sp");if(!m.hidden){shutSet();return}
+  const r=$("set").getBoundingClientRect();m.hidden=false;$("set").setAttribute("aria-expanded","true");
+  m.style.left=Math.max(8,Math.min(r.right-m.offsetWidth,innerWidth-m.offsetWidth-8))+"px";m.style.top=r.bottom+8+"px";m.querySelector("button").focus()};
+document.addEventListener("click",e=>{if(menu&&!e.target.closest("#pm,[data-pl]"))shut();if(!e.target.closest("#sp,#set"))shutSet()});
+addEventListener("keydown",e=>{if(e.key!=="Escape")return;closeMenu();if(!$("sp").hidden){shutSet();$("set").focus()}});
 const skip=()=>{hush();W&&W.finish()},quit=()=>{if(game){hush();game.quit=true;W&&W.quit()}};
 $("rc").onclick=()=>{qrUntil=Date.now()<qrUntil?0:Date.now()+30000;$("back").dataset.k="";backCard()};$("rc").title="Show the QR code";
 $("skip").onclick=skip;
@@ -1032,7 +1066,7 @@ $("go").onclick=()=>{
     onInput(p,d){if(game){if(W&&W.input)W.input(p,d)}else if(p===boss){
       if(p.pass){const o=p.pass[d];p.pass=0;if(o&&o.on){room.boss=o.id;room.save()}changed();return} /* the host is handing the job to someone */
       if(GAMES[d]&&room.live().length>=GAMES[d].min)play(d);else room.view(p,menuView())}},
-    onCtl(p,id){if(p!==boss)return;if(id==="skip"&&Date.now()-skipped>1500){skipped=Date.now();skip()}if(id==="quit")quit();if(id==="again"&&game&&game.over&&W){game.again=true;W.finish()}if(id==="rules")rulesAgain();
+    onCtl(p,id){if(p!==boss)return;if(id==="skip"&&Date.now()-skipped>1500){skipped=Date.now();skip()}if(id==="quit")quit();if(id==="again"&&game&&game.over&&W){game.again=true;W.finish()}if(id==="rules")rulesAgain();if(id==="crown")champion();
       if(id==="pass"&&!game){p.pass=room.live().filter(x=>x!==p);room.view(p,{v:"pick",q:"Who should be the host?",sub:"They pick the games and can skip or quit.",opts:[...p.pass.map(o=>({t:who2(o)})),{t:"Never mind"}]})}if(id==="reset"&&!game){room.players.forEach(x=>x.score=0);changed()}}});
   lobby();
 };
