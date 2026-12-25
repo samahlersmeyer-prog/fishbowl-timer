@@ -8,8 +8,8 @@ const RELAYS=location.hostname==="localhost"?["ws://localhost:9000","ws://localh
 const AB="BCDFGHJKLMNPQRSTVWXZ";
 /* Player faces. The phone picks one, the TV only accepts one from this list. */
 const AV=[["🦊","Fox"],["🐻","Bear"],["🐧","Penguin"],["🐸","Frog"],["🐯","Tiger"],["🐼","Panda"],["🦉","Owl"],["🐰","Rabbit"],["🦖","Dinosaur"],["🦄","Unicorn"],["🤖","Robot"],["🐙","Octopus"],["🦝","Raccoon"],["🐶","Dog"],["🐱","Cat"],["🐥","Chick"]];
-/* Emoji are the ids; art/ has the picture for each (a0-a15 faces in AV order, g0-g19 games). deco() escapes text, then swaps them in. */
-const ART=new Map([...AV.map(([e],i)=>[e,"a"+i]),["🎬","g0"],["🏆","g0"],["🧠","g1"],["🐣","g2"],["✏️","g3"],["🤥","g4"],["👉","g5"],["🚦","g6"],["🌟","g7"],["🎨","g8"],["🥔","g9"],["🕵️","g10"],["🐉","g11"],["💥","g12"],["💰","g13"],["🐲","g14"],["🎤","g15"],["📞","g16"],["🎯","g17"],["📏","g18"],["🤞","g19"]]);
+/* Emoji are the ids; art/ has the picture for each (a0-a15 faces in AV order, g0-g20 games). deco() escapes text, then swaps them in. */
+const ART=new Map([...AV.map(([e],i)=>[e,"a"+i]),["🎬","g0"],["🏆","g0"],["🧠","g1"],["🐣","g2"],["✏️","g3"],["🤥","g4"],["👉","g5"],["🚦","g6"],["🌟","g7"],["🎨","g8"],["🥔","g9"],["🕵️","g10"],["🐉","g11"],["💥","g12"],["💰","g13"],["🐲","g14"],["🎤","g15"],["📞","g16"],["🎯","g17"],["📏","g18"],["🤞","g19"],["🎵","g20"]]);
 const RX=new RegExp([...ART.keys()].join("|"),"g");
 const REACT=["❤️","😂","👏","😮","🔥","🎉"];
 /* a reaction floats up a narrow strip at the far right with the sender's face; one per 800ms each, 10 on screen at most */
@@ -119,7 +119,7 @@ function host({code,onJoin,onInput,onCtl,onChange,onBack,reacts}){
     }
     const old=p.conn;p.conn=c;p.on=true;p.offAt=0;p.seen=Date.now();p.host=!!m.host||(!!p.host&&m.host!==false);
     if(old&&old!==c)old.close();
-    let n=clean(m.name,14)||"Player",k=2;const base=n;
+    let n=clean(m.name,22)||"Player" /* 22 so two sharing a phone fit */,k=2;const base=n;
     while(room.players.some(x=>x!==p&&x.on&&x.name.toLowerCase()===n.toLowerCase()))n=base+" "+k++;
     p.name=n;p.av=face(m.av,p.av);
     tx(p,{t:"hi",name:n,num:p.num,av:p.av});
