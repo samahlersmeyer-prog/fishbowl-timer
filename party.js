@@ -45,9 +45,21 @@ const roomKey=code=>keys[code]||(keys[code]=(async()=>{
 function wire(lane,code,sub,{up,msg}){
   const url=RELAYS[lane];
   let ws=null,dead=false,live=false,seen=0,out=Promise.resolve(),inn=Promise.resolve();
+  /* The public relay lets each connection publish about 10 messages a second and silently drops the rest
+     (measured: a burst of 12 delivers 10). So publishes are counted, and anything past 9 in a second waits its turn instead of being lost. */
+  let q=[],tick=0,pk=null;const sent=[];
+  const pump=()=>{tick=0;
+    while(q.length){
+      if(!(ws&&ws.readyState===1)){q=[];return}
+      const now=Date.now();
+      if(sent.length>=9&&now-sent[0]<1050){tick=setTimeout(pump,sent[0]+1050-now);return} /* at most 9 in any second: bursts go at once, floods wait */
+      ws.send(q.shift().u);sent.push(now);if(sent.length>9)sent.shift();
+    }};
   const str=s=>{const b=new TextEncoder().encode(s);return[b.length>>8,b.length&255,...b]};
   const packet=(h,...parts)=>{let n=parts.reduce((t,p)=>t+p.length,0);const len=[];let r=n;do{let d=r%128;r=r>>7;len.push(r?d|128:d)}while(r);
-    const u=new Uint8Array(1+len.length+n);u[0]=h;u.set(len,1);let i=1+len.length;for(const p of parts){u.set(p,i);i+=p.length}if(ws&&ws.readyState===1)ws.send(u)};
+    const u=new Uint8Array(1+len.length+n);u[0]=h;u.set(len,1);let i=1+len.length;for(const p of parts){u.set(p,i);i+=p.length}
+    if(h===0x30){const key=pk;pk=null;if(key)q=q.filter(x=>x.key!==key); /* a newer screen for the same phone replaces one still waiting */
+      if(q.length>=160)q.shift();q.push({u,key});if(!tick)pump()}else if(ws&&ws.readyState===1)ws.send(u)};
   async function open(){
     const k=await roomKey(code);if(dead)return;
     const me=ws=new WebSocket(url,"mqtt");ws.binaryType="arraybuffer";seen=Date.now();let buf=new Uint8Array(0);
@@ -68,9 +80,9 @@ function wire(lane,code,sub,{up,msg}){
   }
   const iv=setInterval(()=>{if(!ws)return;if(Date.now()-seen>(live?9000:18000)){const w=ws;w.onclose=null;w.close();ws=null;live=false;open()}else if(live)packet(0xC0)},3000);
   open();
-  return{get live(){return live},
-    send(to,m){out=out.then(async()=>{const k=await roomKey(code),v=crypto.getRandomValues(new Uint8Array(12));
-      const c=new Uint8Array(await crypto.subtle.encrypt({name:"AES-GCM",iv:v},k.key,new TextEncoder().encode(JSON.stringify(m))));packet(0x30,str(k.topic+lane+to),v,c)}).catch(()=>{});return out},
+  return{get live(){return live},get fresh(){return live&&Date.now()-seen<4500},lane,url,
+    send(to,m,ln=lane){out=out.then(async()=>{const k=await roomKey(code),v=crypto.getRandomValues(new Uint8Array(12));
+      const c=new Uint8Array(await crypto.subtle.encrypt({name:"AES-GCM",iv:v},k.key,new TextEncoder().encode(JSON.stringify(m))));pk=m&&(m.t==="view"||m.t==="ctl"||m.t==="pong")?to+m.t:null;packet(0x30,str(k.topic+ln+to),v,c)}).catch(()=>{});return out},
     stop(){dead=true;clearInterval(iv);if(ws)ws.close()}};
 }
 const ss={get(k){try{return JSON.parse(sessionStorage.getItem(k))}catch(e){return null}},set(k,v){try{sessionStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
@@ -87,13 +99,14 @@ function host({code,onJoin,onInput,onCtl,onChange,onBack,reacts}){
   room.boss=typeof saved.boss==="string"?saved.boss:null; /* id of the phone that picks games */
   room.live=()=>room.players.filter(p=>p.on&&!p.host);
   room.save=()=>ss.set(key,{code:room.code,boss:room.boss,players:room.players.filter(p=>!p.host).map(({id,name,av,team,score})=>({id,name,av,team,score}))});
-  const tx=(p,m)=>{if(p.conn&&p.conn.open)try{p.conn.send(m)}catch(e){}};
-  room.view=(p,view)=>{p.vid=++vid;p.view=view;tx(p,{t:"view",vid:p.vid,view})};
+  const tx=(p,m)=>{if(p.conn&&p.conn.open)try{p.txAt=Date.now();p.conn.send(m)}catch(e){}};
+  /* a "loose" screen (the game menu) is redrawn as players come and go; a tap on any version of it since it first showed still counts */
+  room.view=(p,view)=>{p.vid=++vid;p.lo=view&&view.loose?(p.view&&p.view.loose&&p.lo||p.vid):0;p.view=view;p.viewAt=Date.now();tx(p,{t:"view",vid:p.vid,view})};
   room.ctl=(p,ctl)=>{p.ctl=ctl;tx(p,{t:"ctl",ctl})};
   room.url=()=>new URL("pad.html?r="+room.code,location.href).href;
   room.qr=()=>{const q=qrcode(0,"M");q.addData(room.url());q.make();return q.createSvgTag({cellSize:4,margin:8,scalable:true})};
   const changed=()=>{room.save();onChange&&onChange()};
-  const off=p=>{if(!p.on)return;p.on=false;changed()};
+  const off=p=>{if(!p.on)return;p.on=false;p.offAt=Date.now();changed()};
 
   function join(c,m){
     const id=clean(m.id,40);if(!id)return null;
@@ -102,7 +115,7 @@ function host({code,onJoin,onInput,onCtl,onChange,onBack,reacts}){
       if(room.players.filter(x=>x.on).length>=24){c.send({t:"full"});return null}
       p={id,num:++num,score:0,team:null,ctl:[],view:null};room.players.push(p);
     }
-    const old=p.conn;p.conn=c;p.on=true;p.seen=Date.now();p.host=!!m.host||(!!p.host&&m.host!==false);
+    const old=p.conn;p.conn=c;p.on=true;p.offAt=0;p.seen=Date.now();p.host=!!m.host||(!!p.host&&m.host!==false);
     if(old&&old!==c)old.close();
     let n=clean(m.name,14)||"Player",k=2;const base=n;
     while(room.players.some(x=>x!==p&&x.on&&x.name.toLowerCase()===n.toLowerCase()))n=base+" "+k++;
@@ -123,23 +136,31 @@ function host({code,onJoin,onInput,onCtl,onChange,onBack,reacts}){
     if(kicked.has(m.c)){w.send("/p/"+m.c,{t:"kick"});return} /* in case the first one was lost */
     let c=conns.get(m.c);
     if(m.t==="join"){
-      if(!c){c={open:true,p:null,send:x=>w.send("/p/"+m.c,x),close(){this.send({t:"gone"});this.open=false;conns.delete(m.c)}};conns.set(m.c,c)}
+      /* each phone gets one of the TV's lines to the same relay, so a room of phones shares the sending budgets. The first replies go back on the line that heard the phone: a stalled line looks fine for a few seconds */
+      if(!c){const same=wires.filter(x=>x.url===w.url),o=same[rr++%same.length]||w,t0=Date.now();c={open:true,p:null,send:x=>(o.fresh&&Date.now()-t0>5000?o:w).send("/p/"+m.c,x,w.lane),close(){this.send({t:"gone"});this.open=false;conns.delete(m.c)}};conns.set(m.c,c)}
       if(!c.p||!c.p.on)c.p=join(c,m);return}
     if(!c){if(m.t==="ping")w.send("/p/"+m.c,{t:"who"});return} /* we were refreshed: ask the phone to join again */
     const p=c.p;if(!p||p.conn!==c)return;
     if(m.t==="bye"){conns.delete(m.c);c.open=false;off(p);return}
     p.seen=Date.now();if(!p.on){p.on=true;changed()}
-    if(m.t==="ping")tx(p,{t:"pong"});
+    if(m.t==="ping"){
+      /* a phone that missed its latest screen says so in its ping, and gets it again */
+      if(typeof m.v==="number"&&p.view&&m.v!==p.vid&&Date.now()-(p.viewAt||0)>1500){p.viewAt=Date.now();tx(p,{t:"view",vid:p.vid,view:p.view});tx(p,{t:"ctl",ctl:p.ctl})}
+      else if(Date.now()-(p.txAt||0)>2500)tx(p,{t:"pong"}); /* anything sent lately already told the phone we're here */
+    }
     else if(m.t==="react"||m.t==="in"||m.t==="ctl"){
       /* any tap means they're still playing; the "still there?" button is only that, not an answer */
-      const now=m.t==="in"&&m.vid===p.vid,back=p.view&&p.view.back;
+      const now=m.t==="in"&&(m.vid===p.vid||p.lo&&m.vid>=p.lo&&m.vid<p.vid),back=p.view&&p.view.back;
       p.act=Date.now();p.miss=0;if(p.away){p.away=false;onBack&&onBack(p)}
       if(m.t==="react"){if(!p.host&&(!reacts||reacts()))float(p,m.e)}
       else if(m.t==="ctl")onCtl&&onCtl(p,String(m.id));
       else if(now&&!back)onInput&&onInput(p,m.d);
     }
   }
-  RELAYS.forEach((u,i)=>{const w=wire(i,room.code,"/h",{up(){if(!room.ready){room.ready=true;room.error="";changed()}},msg:m=>heard(w,m)})});
+  const wires=[];let rr=0;
+  RELAYS.forEach((u,i)=>{const w=wire(i,room.code,"/h",{up(){if(!room.ready){room.ready=true;room.error="";changed()}},msg:m=>heard(w,m)});wires.push(w)});
+  /* two more lines to the first relay that only send, so a big room's screens all go out at once */
+  for(let i=0;i<2;i++)wires.push(wire(0,room.code,"/x"+i,{msg(){}}));
   setTimeout(()=>{if(!room.ready){room.error="Can't reach the phone link. Check the internet, still trying…";onChange&&onChange()}},9000);
   setInterval(()=>room.players.forEach(p=>{if(p.on&&Date.now()-p.seen>14000)off(p)}),3000);
   return room;
@@ -151,7 +172,8 @@ function myId(){let id=null;try{id=localStorage.getItem("party-id")}catch(e){}
 function join(code,{name,av,host,id,on}){
   let wires=[],pick=null,c="",vid=0,dead=false,okAt=0,startAt=0,liveAt=0,ever=false,told=false;
   const tx=m=>{if(pick)return pick.send("/h",{...m,c})};
-  const me={react:e=>{tx({t:"react",e})},send:d=>{tx({t:"in",vid,d})},ctl:x=>{tx({t:"ctl",id:x})},stop(){dead=true;clearInterval(iv);clear()}};
+  let reAt=0;
+  const me={react:e=>{const n=Date.now();if(n-reAt<800)return;reAt=n;tx({t:"react",e})}, /* the TV shows one per 800ms anyway; don't let taps pile up in the line */send:d=>{tx({t:"in",vid,d})},ctl:x=>{tx({t:"ctl",id:x})},stop(){dead=true;clearInterval(iv);clear()}};
   const clear=()=>{wires.forEach(w=>w.stop());wires=[];pick=null};
   function dial(){
     if(dead)return;clear();c=hex(6);startAt=Date.now();okAt=0;liveAt=0;const mine=c;
@@ -161,14 +183,14 @@ function join(code,{name,av,host,id,on}){
       if(pick!==w)return;okAt=Date.now();
       if(m.t==="hi"){ever=true;told=false;on("hi",m)}
       else if(m.t==="who")tx({t:"join",id:id||myId(),name,av,host});
-      else if(m.t==="view"){const same=m.vid===vid;vid=m.vid;on("view",m.view,same)}
+      else if(m.t==="view"){if(m.vid<vid)return;const same=m.vid===vid;vid=m.vid;on("view",m.view,same)}
       else if(m.t==="ctl")on("ctl",m.ctl);
       else if(m.t==="full"||m.t==="gone"||m.t==="kick"){me.stop();on(m.t)}
     }});return w});
   }
   const iv=setInterval(()=>{
     if(document.hidden)return;
-    if(okAt){tx({t:"ping"});if(Date.now()-okAt>6000){on("lost");dial()}}
+    if(okAt){tx({t:"ping",v:vid});if(Date.now()-okAt>7000){on("lost");dial()}}
     else{if(!pick)wires.forEach(w=>w.live&&w.send("/h",{t:"hey",c}));
       /* a busy relay can take several seconds to let a phone in; only say "no game" once a relay is up and the TV stays silent */
       if(liveAt&&Date.now()-liveAt>7000){if(!told){told=true;on("none",ever)}dial()}
