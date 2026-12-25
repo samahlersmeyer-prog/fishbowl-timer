@@ -111,6 +111,12 @@ select.sm{min-height:44px}
 .tvmode .tools>*:not(#fsBtn),.tvmode .seg,.tvmode .note,.tvmode .adj,.tvmode .addteam,.tvmode #ovClose,.tvmode #sayAgain,.tvmode #ovAct,.tvmode #tPause{display:none}
 .tvmode .board,.tvmode .teams{pointer-events:none}
 .tvtap{position:fixed;inset:0;z-index:20;background:#2a0a14ee;display:grid;place-items:center;font:400 clamp(28px,5vw,56px)/1.2 "Alfa Slab One",Georgia,serif;color:var(--gold);text-align:center;padding:20px}
+/* Christmas edition: evergreen ground, red tiles, gold values, a string of lights and soft snow */
+body.xmas{--bg:#0b2a1c;--tile:#8a1322;--tile2:#1f6b3f;--used:#0f3323;--pump:#35c46a;background:radial-gradient(1200px 600px at 50% -10%,#1c5a3a,var(--bg))}
+body.xmas .tile{background:linear-gradient(#b3202f,var(--tile))}body.xmas .ov{background:radial-gradient(circle at 50% 40%,#1f6b3f,#0b2a1c 75%)}body.xmas select.sm{background:#0f3323}body.xmas .tile:disabled{background:var(--used)}
+body.xmas::before{content:"";position:fixed;top:0;left:0;right:0;height:12px;z-index:6;pointer-events:none;background:radial-gradient(circle at 12px 6px,#ff4d4d 4px,transparent 5px),radial-gradient(circle at 36px 6px,#ffd23f 4px,transparent 5px),radial-gradient(circle at 60px 6px,#35c46a 4px,transparent 5px),radial-gradient(circle at 84px 6px,#4da3ff 4px,transparent 5px);background-size:96px 12px}
+#snowJ{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}#snowJ i{position:absolute;top:-12px;width:var(--s);height:var(--s);border-radius:50%;background:#fff;opacity:.5;animation:fallJ linear infinite}
+@keyframes fallJ{to{transform:translate(24px,104vh)}}
 @media(prefers-reduced-motion:reduce){.tile{transition:none}.brand svg,.walker,.bigturk,.timesup,.timer.caught .walker,.timer.caught .chaser,.host.talk svg{animation:none}.strut{display:none}}
 </style>
 </head>
@@ -165,6 +171,60 @@ select.sm{min-height:44px}
         </g>
       </g>
     </symbol>
+    <symbol id="rd" viewBox="0 0 100 100">
+      <g transform="translate(50 58)">
+        <path d="M-6 -23c-3-8-10-10-14-18M-12 -32l-9 1M-16 -38l1-9M6 -23c3-8 10-10 14-18M12 -32l9 1M16 -38l-1-9" stroke="#8e5a2b" stroke-width="3.6" stroke-linecap="round" fill="none"/>
+        <circle cx="-21" cy="-41" r="2.6" fill="#ff4d4d"/><circle cx="-22" cy="-31" r="2.6" fill="#ffd23f"/><circle cx="-15" cy="-47" r="2.6" fill="#35c46a"/>
+        <circle cx="21" cy="-41" r="2.6" fill="#35c46a"/><circle cx="22" cy="-31" r="2.6" fill="#4da3ff"/><circle cx="15" cy="-47" r="2.6" fill="#ff4d4d"/>
+        <path d="M-8 26v10M8 26v10" stroke="#5a3018" stroke-width="5" stroke-linecap="round" fill="none"/>
+        <path d="M-11 37h6M5 37h6" stroke="#1b0b06" stroke-width="4" stroke-linecap="round" fill="none"/>
+        <ellipse cy="10" rx="21" ry="20" fill="url(#tkBody)"/>
+        <ellipse cy="15" rx="12" ry="11" fill="#e8c9a0"/>
+        <ellipse cx="-12" cy="-19" rx="5.5" ry="3.2" fill="#a5643a" transform="rotate(-25 -12 -19)"/><ellipse cx="12" cy="-19" rx="5.5" ry="3.2" fill="#a5643a" transform="rotate(25 12 -19)"/>
+        <circle cy="-14" r="11" fill="#b9814f"/>
+        <ellipse cy="-9.5" rx="7" ry="5.2" fill="#e8c9a0"/>
+        <circle cx="-4" cy="-17" r="2.4" fill="#1b0b06"/><circle cx="4" cy="-17" r="2.4" fill="#1b0b06"/>
+        <circle cx="-3.3" cy="-17.8" r=".8" fill="#fff"/><circle cx="4.7" cy="-17.8" r=".8" fill="#fff"/>
+        <ellipse cy="-11.6" rx="3" ry="2.2" fill="#2a1408"/>
+        <path d="M-3 -7.4q3 2.4 6 0" stroke="#2a1408" stroke-width="1.1" fill="none" stroke-linecap="round"/>
+        <path d="M-13 -3q13 7 26 0" stroke="#c62839" stroke-width="4.2" fill="none" stroke-linecap="round"/>
+        <circle cy="3" r="3.4" fill="#f6b93b"/><path d="M-1.8 3.6h3.6" stroke="#8a5a00" stroke-width=".9"/>
+      </g>
+    </symbol>
+    <symbol id="sb" viewBox="0 0 100 100">
+      <g>
+        <animateTransform attributeName="transform" type="rotate" values="0 50 62;360 50 62" dur=".7s" repeatCount="indefinite"/>
+        <circle cx="50" cy="62" r="27" fill="#f4f8fb" stroke="#c4d2dc" stroke-width="2"/>
+        <circle cx="40" cy="52" r="4" fill="#dbe6ee"/><circle cx="60" cy="70" r="5" fill="#dbe6ee"/><circle cx="56" cy="48" r="2.5" fill="#dbe6ee"/><circle cx="38" cy="72" r="3" fill="#dbe6ee"/>
+      </g>
+    </symbol>
+    <symbol id="rdp" viewBox="0 0 100 100">
+      <use href="#rd" x="0" y="6" width="100" height="100"/>
+      <path d="M39 40q1-19 16-20q11 0 15 13q-8-6-11 7z" fill="#c62839"/>
+      <rect x="37" y="37" width="26" height="6.5" rx="3.2" fill="#fff"/><circle cx="70.5" cy="33" r="4.2" fill="#fff"/>
+      <path d="M35 60q15 9 30 0l1 6q-16 9-32 0z" fill="#23803a"/><path d="M57 64l5 15-6 1.5-3-14z" fill="#23803a"/>
+      <path d="M41 63.5l1 5M48 65.5l.4 5.4M55 65l.6 5.2M57.5 72l5-1.4" stroke="#fff" stroke-width="1.6"/>
+    </symbol>
+    <symbol id="rdr" viewBox="0 0 100 100">
+      <use href="#rd" x="0" y="6" width="100" height="100"/>
+      <path d="M31 64q19-6 38 0l4 31H27z" fill="#1d1b33"/>
+      <path d="M43 63l-3 32h7l1-32zM57 63l3 32h-7l-1-32z" fill="#8f1626" stroke="#f6b93b" stroke-width="1"/>
+      <path d="M42.5 80h5M45 77.5v5M52.5 80h5M55 77.5v5" stroke="#f6b93b" stroke-width="1.4"/>
+      <rect x="46.5" y="61" width="7" height="4" rx="1" fill="#fff"/>
+      <circle cx="46" cy="47" r="4" fill="none" stroke="#f6b93b" stroke-width="1.2"/><circle cx="54" cy="47" r="4" fill="none" stroke="#f6b93b" stroke-width="1.2"/>
+      <g transform="rotate(-12 66 74)"><rect x="60" y="68" width="14" height="17" rx="1.5" fill="#5a2d14"/><rect x="61" y="69" width="2" height="15" fill="#f6b93b"/><path d="M68 72v8M65 75h6" stroke="#f6b93b" stroke-width="1.3"/></g>
+    </symbol>
+    <symbol id="rdc" viewBox="0 0 100 100">
+      <use href="#rd" x="0" y="6" width="100" height="100"/>
+      <path d="M31 64q19-6 38 0l4 31H27z" fill="#c62839"/>
+      <path d="M50 63l-6 12 6 20 6-20z" fill="#fff"/><path d="M50 66l-2 4 2 14 2-14z" fill="#23803a"/>
+      <path d="M44 63l-5 14 8-3zM56 63l5 14-8-3z" fill="#8f1626"/>
+      <path d="M37 45q0-16 13-16t13 16" fill="none" stroke="#222" stroke-width="2.6"/>
+      <rect x="34" y="42" width="6" height="9" rx="2.5" fill="#222"/><rect x="60" y="42" width="6" height="9" rx="2.5" fill="#222"/>
+      <path d="M37 50q2 9 9 8" fill="none" stroke="#222" stroke-width="1.8"/><circle cx="46.5" cy="58" r="2" fill="#444"/>
+      <path d="M70 92V70q0-7 6-7t6 6" stroke="#fff" stroke-width="4.4" fill="none" stroke-linecap="round"/>
+      <path d="M70 92V70q0-7 6-7t6 6" stroke="#c62839" stroke-width="4.4" fill="none" stroke-dasharray="3.2 4.4"/>
+    </symbol>
     <symbol id="tkp" viewBox="0 0 100 100">
       <use href="#tk" x="0" y="6" width="100" height="100"/>
       <path d="M33 61q17 12 34 0l-4 9q-13 6-26 0z" fill="#fafafa" stroke="#ddd" stroke-width=".8"/>
@@ -197,7 +257,7 @@ select.sm{min-height:44px}
   </defs>
 </svg>
 <header>
-  <div class="brand"><svg aria-hidden="true"><use href="#tk"/></svg><h1><b id="edName" style="font-weight:inherit">Thanksgiving</b> <span>Jeopardy!</span></h1>
+  <div class="brand"><svg aria-hidden="true"><use class="mk" href="#tk"/></svg><h1><b id="edName" style="font-weight:inherit">Thanksgiving</b> <span>Jeopardy!</span></h1>
     <div class="seg" role="group" aria-label="Choose a board"><button id="bKids" aria-pressed="true">Kids board</button><button id="bAdults" aria-pressed="false">Grown-ups board</button></div>
     <select class="sm" id="edSel" aria-label="Choose the edition"><option value="xmas">Christmas edition</option><option value="thanks">Thanksgiving edition</option></select></div>
   <div class="tools">
@@ -220,7 +280,7 @@ select.sm{min-height:44px}
   <div class="tvbar" id="tvBar" hidden></div>
   <div class="board" id="board"></div>
   <div class="teams" id="teams"></div>
-  <svg class="strut" aria-hidden="true"><use href="#tk"/></svg>
+  <svg class="strut" aria-hidden="true"><use class="mk" href="#tk"/></svg>
   <p class="note">Click a dollar amount to open a clue. The 15-second music timer starts with each clue, and a gobble means time's up. Players answer in the form of a question. One hidden Daily Double is on the board. Tap a team name to rename it.</p>
 </main>
 
@@ -230,9 +290,9 @@ select.sm{min-height:44px}
   <div class="host" id="host" aria-hidden="true"><div class="bubble" id="bubble"></div><svg><use id="hostUse" href="#tkp"/></svg></div>
   <div class="meta" id="ovMeta"></div>
   <div class="peek2" id="peek"></div>
-  <div class="dd" id="ovDD" hidden><svg class="bigturk" aria-hidden="true"><use href="#tk"/></svg><br>Daily Double!</div>
+  <div class="dd" id="ovDD" hidden><svg class="bigturk" aria-hidden="true"><use class="mk" href="#tk"/></svg><br>Daily Double!</div>
   <div class="timer" id="timer" hidden>
-    <div class="track"><div class="fill" id="tFill"></div><svg class="walker" id="tWalk" aria-hidden="true"><use href="#tk"/></svg><svg class="chaser" id="tChase" aria-hidden="true"><use href="#pil"/></svg></div>
+    <div class="track"><div class="fill" id="tFill"></div><svg class="walker" id="tWalk" aria-hidden="true"><use class="mk" href="#tk"/></svg><svg class="chaser" id="tChase" aria-hidden="true"><use class="ck" href="#pil"/></svg></div>
     <span class="tnum" id="tNum" aria-live="off">15</span>
     <button class="tbtn" id="tPause">Pause</button>
   </div>
@@ -405,7 +465,10 @@ let MODE="kids";try{MODE=localStorage.getItem("tg-jeopardy-mode")||"kids"}catch(
 /* edition: Christmas boards through Epiphany, Thanksgiving the rest of the year, unless the host picked one */
 let ED=null;try{ED=localStorage.getItem("tg-jeopardy-ed")}catch(e){}
 if(ED!=="xmas"&&ED!=="thanks"){const d=new Date();ED=d.getMonth()===11||d.getMonth()===0&&d.getDate()<7?"xmas":"thanks"}
-const xm=t=>ED==="xmas"&&t?t.replace(/Happy Thanksgiving/g,"Merry Christmas").replace(/Thanksgiving/g,"Christmas"):t;
+/* Christmas edition: the hosts are reindeer, so their turkey lines, pictures and gobble are swapped here */
+const XM=[[/and call me a turkey/g,"and call me a reindeer"],[/Well I'll be a deep fried turkey!/g,"Well jingle my bells!"],[/Somebody gets a turkey leg!/g,"Somebody gets the last Christmas cookie!"],[/Somebody say gravy!/g,"Somebody say eggnog!"],[/sweet potato pie/g,"Christmas cookies"],[/Happy Thanksgiving/g,"Merry Christmas"],[/Thanksgiving/g,"Christmas"]];
+const xm=t=>ED==="xmas"&&t?XM.reduce((x,[a,b])=>x.replace(a,b),t):t;
+const MK=()=>ED==="xmas"?"#rd":"#tk",HS=v=>ED==="xmas"?v.replace("#tk","#rd"):v;
 let CATS,FINAL;
 const setData=()=>{const x=ED==="xmas",a=MODE==="adults";CATS=a?(x?XADULTS:ADULTS):(x?XKIDS:KIDS);FINAL=a?(x?XADULTS_FINAL:ADULTS_FINAL):(x?XKIDS_FINAL:KIDS_FINAL)};setData();
 const VALS=[100,200,300,400,500];
@@ -425,7 +488,7 @@ function renderBoard(){
   let h=CATS.map(c=>`<div class="cat">${esc(c.n)}</div>`).join("");
   for(let r=0;r<5;r++)for(let c=0;c<6;c++){
     const id=c+"-"+r,used=S.used.includes(id);
-    h+=`<button class="tile" data-c="${c}" data-r="${r}" ${used?"disabled":""} aria-label="${esc(CATS[c].n)} for ${VALS[r]}${used?", used":""}">${used?'<svg class="mini" aria-hidden="true"><use href="#tk"/></svg>':`$${VALS[r]}<svg class="peek" aria-hidden="true"><use href="#tk"/></svg>`}</button>`;
+    h+=`<button class="tile" data-c="${c}" data-r="${r}" ${used?"disabled":""} aria-label="${esc(CATS[c].n)} for ${VALS[r]}${used?", used":""}">${used?'<svg class="mini" aria-hidden="true"><use href="'+MK()+'"/></svg>':`$${VALS[r]}<svg class="peek" aria-hidden="true"><use href="${MK()}"/></svg>`}</button>`;
   }
   $("board").innerHTML=h;
 }
@@ -528,9 +591,14 @@ function tone(type,t,pts,vol){ /* pts: [[time offset, Hz],...] */
   const end=pts[pts.length-1][0];g.gain.setValueAtTime(vol,t);g.gain.setValueAtTime(vol,t+end*.8);g.gain.exponentialRampToValueAtTime(.001,t+end);
   o.connect(g).connect(AC.destination);o.start(t);o.stop(t+end+.02);
 }
+function jingle(t){ /* sleigh bells: quick bright shakes, then a little rising chime */
+  for(let k=0;k<10;k++){const s=t+k*.11;[2650,3980,5300].forEach((f,i)=>tone("triangle",s,[[0,f],[.08,f*.985]],.16/(i+1)))}
+  [784,988,1175,1568].forEach((f,i)=>tone("sine",t+1.15+i*.12,[[0,f],[.5,f]],.22));
+}
 function gobble(){ /* the most ridiculous gobble we could make */
   if(TVL||!sound||!ac())return;
   let t=AC.currentTime+.02;
+  if(ED==="xmas"){jingle(t);return}
   for(let k=0;k<7;k++){gob(t,420+k*90,300+k*60,.14,34,.45);t+=.12}
   tone("sine",t,[[0,350],[.45,2000]],.35);t+=.45;
   tone("sine",t,[[0,2000],[.5,260]],.35);t+=.5;
@@ -561,7 +629,7 @@ function startTimer(sec){
 }
 function tick(){
   T.left=Math.max(0,(T.end-performance.now())/1000);paintT();
-  if(T.left<=0){stopTimer();$("timer").classList.add("caught");gobble();$("ovPre").insertAdjacentHTML("beforeend",'<div class="timesup" id="tup">GOBBLE GOBBLE GOBBLE!!! Time\'s up!</div>')}
+  if(T.left<=0){stopTimer();$("timer").classList.add("caught");gobble();$("ovPre").insertAdjacentHTML("beforeend",'<div class="timesup" id="tup">'+(ED==="xmas"?"JINGLE JINGLE JINGLE!!!":"GOBBLE GOBBLE GOBBLE!!!")+' Time\'s up!</div>')}
 }
 function stopTimer(){clearInterval(T.id);T.id=null;T.running=false;stopMusic();const u=$("tup");if(u)u.remove()}
 function hideTimer(){stopTimer();$("timer").hidden=true}
@@ -752,7 +820,7 @@ $("finalBtn").onclick=()=>{
       judges(i=>W[i],()=>{});
       const lead=()=>{const m=Math.max(...S.teams.map(t=>t.s));return S.teams.filter(t=>t.s===m).map(t=>t.n).join(" & ")};
       $("doneBtn").textContent="Crown the winner";
-      $("doneBtn").onclick=ev=>{ev.stopPropagation();$("ovPre").innerHTML="";$("ovMeta").textContent="Game over";$("ovClue").innerHTML='<svg class="bigturk" aria-hidden="true"><use href="#tk"/></svg><br>';$("ovClue").append(lead()+" wins!");GOBN++;gobble();setTimeout(()=>say(HH().win(lead()),lead()+" wins!"),3400);$("ovAns").textContent=S.teams.map(t=>t.n+": "+fmt(t.s)).join("   ·   ");$("ovAct").innerHTML=`<button class="btn big hot" id="endBtn">Back to board</button>`;$("ovAct").onclick=x=>{if(x.target.id==="endBtn")closeOv()};save()};
+      $("doneBtn").onclick=ev=>{ev.stopPropagation();$("ovPre").innerHTML="";$("ovMeta").textContent="Game over";$("ovClue").innerHTML='<svg class="bigturk" aria-hidden="true"><use href="'+MK()+'"/></svg><br>';$("ovClue").append(lead()+" wins!");GOBN++;gobble();setTimeout(()=>say(HH().win(lead()),lead()+" wins!"),3400);$("ovAns").textContent=S.teams.map(t=>t.n+": "+fmt(t.s)).join("   ·   ");$("ovAct").innerHTML=`<button class="btn big hot" id="endBtn">Back to board</button>`;$("ovAct").onclick=x=>{if(x.target.id==="endBtn")closeOv()};save()};
     });
   };
   openOv();
@@ -768,10 +836,21 @@ $("resetBtn").onclick=()=>{
 };
 $("fsBtn").onclick=()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}};
 
+function snowJ(on){
+  let el=$("snowJ");
+  if(!on){if(el)el.remove();return}
+  if(el||matchMedia("(prefers-reduced-motion:reduce)").matches)return;
+  el=document.createElement("div");el.id="snowJ";el.setAttribute("aria-hidden","true");
+  el.innerHTML=Array.from({length:28},()=>`<i style="left:${(Math.random()*100).toFixed(1)}%;--s:${(3+Math.random()*5).toFixed(1)}px;animation-duration:${(9+Math.random()*10).toFixed(1)}s;animation-delay:-${(Math.random()*18).toFixed(1)}s"></i>`).join("");
+  document.body.append(el);
+}
 function paintMode(){
+  const x=ED==="xmas";document.body.classList.toggle("xmas",x);
+  document.querySelectorAll("use.mk").forEach(u=>u.setAttribute("href",MK()));document.querySelectorAll("use.ck").forEach(u=>u.setAttribute("href",x?"#sb":"#pil"));
+  [...$("hostSel").options].forEach(o=>o.textContent=o.textContent.replace(/Turkey|Reindeer/,x?"Reindeer":"Turkey"));snowJ(x);
   $("edSel").value=ED;$("edName").textContent=ED==="xmas"?"Christmas":"Thanksgiving";document.title=(ED==="xmas"?"Christmas":"Thanksgiving")+" Jeopardy";
   $("bKids").setAttribute("aria-pressed",MODE==="kids");$("bAdults").setAttribute("aria-pressed",MODE==="adults");
-  $("hostUse").setAttribute("href",HH().svg);$("hostSel").value=hostFor();
+  $("hostUse").setAttribute("href",HS(HH().svg));$("hostSel").value=hostFor();
   sndBtn.textContent=(MODE==="adults"?"Gospel: ":"Beat: ")+(sound?"on":"off");
 }
 function setEd(e){
