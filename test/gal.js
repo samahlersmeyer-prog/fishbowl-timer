@@ -9,7 +9,7 @@ const T=await(await b.newContext({viewport:{width:1280,height:720}})).newPage();
 await T.goto("http://localhost:8000/party.html");await T.click("#go");await T.waitForFunction(()=>room&&room.ready);const code=await T.evaluate(()=>room.code),ev=(f,x)=>T.evaluate(f,x);const P=[];
 const ctx=await b.newContext({viewport:{width:375,height:667},hasTouch:true,isMobile:true});
 for(let i=0;i<N;i++){const c=i<3?await b.newContext({viewport:{width:375,height:667},hasTouch:true,isMobile:true}):await b.newContext({viewport:{width:375,height:667}});const p=await c.newPage();p.on("pageerror",e=>errs.push("P"+i+" "+e.message));await p.goto("http://localhost:8000/pad.html?r="+code);await p.fill("#name","P"+i);await p.click("button.go");await p.waitForSelector("#top:not([hidden])",{timeout:20000});P.push(p)}
-await sl(1500);{const c=await P[0].locator(".opts button").count(),f=await P[0].evaluate(()=>[m.scrollHeight,m.clientHeight]);ok(c===12&&f[0]<=f[1]+1,"menu has 12 games and still fits "+c+" "+f)}await P[0].screenshot({path:"/tmp/t/g-menu.png"});
+await sl(1500);{const c=await P[0].locator(".opts button").count(),f=await P[0].evaluate(()=>{m.scrollTop=9999;const r=[...m.querySelectorAll(".opts button")].pop().getBoundingClientRect().bottom<=m.getBoundingClientRect().bottom+1;m.scrollTop=0;return r});ok(c===17&&f,"menu has 17 games, all reachable "+c)}await P[0].screenshot({path:"/tmp/t/g-menu.png"});
 await ev(()=>{const i=GAMES.findIndex(g=>g.t.includes("Gallery"));seen.add(GAMES[i].t);play(i)});
 for(const p of P)await p.waitForSelector("canvas",{timeout:20000});await sl(400);await T.screenshot({path:"/tmp/t/g-draw.png"});await P[0].screenshot({path:"/tmp/t/g-pad.png"});
 ok(await P[0].evaluate(()=>!tm.hidden),"phone shows the countdown while drawing");

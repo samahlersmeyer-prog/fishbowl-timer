@@ -25,8 +25,9 @@ p{margin:0;color:var(--mute)}
 .lobby{display:grid;grid-template-columns:minmax(220px,38vh) minmax(0,1fr);gap:3vw;align-items:center;width:min(1500px,100%);text-align:left}
 .qr{background:#fff;border-radius:18px;padding:8px}.qr svg{display:block;width:100%;height:auto}
 .code{font:400 clamp(40px,8vh,90px)/1 var(--slab);letter-spacing:.14em;color:var(--gold);text-align:center;margin-top:1vh}
-.menu{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:12px;margin-top:2vh}
-.menu button{display:flex;align-items:center;gap:14px;text-align:left;padding:8px 14px 8px 8px;background:#1c060ecc;font-size:clamp(17px,2.7vh,28px)}.menu .ic{width:clamp(60px,11.5vh,130px);height:clamp(60px,11.5vh,130px);flex:none}.menu button:hover{border-color:var(--gold)}.menu small{display:block;font-weight:600;color:var(--mute);font-size:.72em;line-height:1.3}
+.menu{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 10px;margin-top:1.2vh;align-items:start}.menu .top{grid-column:1/-1}
+.menu section{display:grid;gap:6px;align-content:start}.menu h3{margin:0;font:400 clamp(15px,2.5vh,28px)/1.2 var(--slab);color:var(--gold)}
+.menu button{display:flex;align-items:center;gap:8px;text-align:left;padding:3px 8px 3px 4px;background:#1c060ecc;font-size:clamp(14px,2.1vh,23px);line-height:1.15}.menu .ic{width:clamp(44px,7.2vh,80px);height:clamp(44px,7.2vh,80px);flex:none}.menu button:hover{border-color:var(--gold)}.menu small{display:block;font-weight:600;color:var(--mute);font-size:.76em;line-height:1.25}
 #bar{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:8px 2.4vw 16px;min-height:60px}
 .pl{background:#ffffff14;border:2px solid var(--line);border-radius:99px;padding:4px 16px;font-size:clamp(14px,2.2vh,24px)}.pl b{color:var(--gold)}.pl.in{border-color:#5fd07a}.pl.in::after{content:" ✓";color:#7ee896}
 .clk{font:400 clamp(30px,6vh,72px)/1 var(--slab);color:var(--gold);min-width:2ch;text-align:right}.clk.low{color:#ff8371}
@@ -69,6 +70,7 @@ ol.stand li{font-size:clamp(16px,2.8vh,34px);padding:.6vh 2vw}
 .card:has(~.rules>li:nth-child(4)) .ic{width:19vh;height:19vh}
 body::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(#1a050db3,#1a050dcc),url(art/stage.webp) center/cover;transition:opacity .4s}body.xmas::before{background-image:linear-gradient(#1a050d8c,#1a050db3),url(art/stage-xmas.webp)}
 body[data-bg=cave]::before{background-image:linear-gradient(#1a050d59,#1a050d8c),url(art/bg-cave.webp)}body[data-bg=spy]::before{background-image:linear-gradient(#0d051a59,#0d051a8c),url(art/bg-spy.webp)}body[data-bg=kitchen]::before{background-image:linear-gradient(#1a050d40,#1a050d80),url(art/bg-kitchen.webp)}
+body[data-bg=club]::before{background-image:linear-gradient(#1a050d59,#1a050d8c),url(art/bg-club.webp)}body[data-bg=studio]::before{background-image:linear-gradient(#1a050d59,#1a050d8c),url(art/bg-studio.webp)}body[data-bg=cosmic]::before{background-image:linear-gradient(#0d051a59,#0d051a8c),url(art/bg-cosmic.webp)}body[data-bg=fair]::before{background-image:linear-gradient(#1a050d59,#1a050d8c),url(art/bg-fair.webp)}body[data-bg=campfire]::before{background-image:linear-gradient(#1a050d40,#1a050d80),url(art/bg-campfire.webp)}
 body.live::after{content:"";position:fixed;inset:0;z-index:-1;background:#1a050d4d}
 .podium .ic{width:1.7em;height:1.7em}
 .pl{background:#1c060ecc}button.pl{display:inline-flex;align-items:center;justify-content:center;gap:.3em;min-height:44px;font:600 clamp(14px,2.2vh,24px)/1.4 Archivo,system-ui,sans-serif}.pl .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -80,8 +82,7 @@ body.live main,body.live #bar{padding-right:max(7vw,56px)}body.live :is(.tiles,.
 .tiles.many{grid-template-columns:repeat(3,1fr);gap:1vh}.tiles.many div{font-size:clamp(15px,2.5vh,32px);padding:1vh 1vw}.tiles.many small{font-size:clamp(12px,1.7vh,20px);margin-top:2px}
 .tiles small.tight{font-size:clamp(13px,1.8vh,20px)}.tiles small.tight .ic{width:1.3em;height:1.3em}
 h2.long{font-size:clamp(20px,3.6vh,44px);max-width:32em}
-@media(min-width:900px){.menu.g3{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.menu.g3 button{gap:10px;padding:8px 10px 8px 8px;font-size:clamp(15px,2.4vh,25px)}.menu.g3 .ic,body.crowd .menu.g3 .ic{width:clamp(52px,10vh,112px);height:clamp(52px,10vh,112px)}}
-body.crowd .menu{margin-top:1vh;gap:8px}body.crowd .menu .ic{width:clamp(48px,9.5vh,110px);height:clamp(48px,9.5vh,110px)}body.crowd canvas{height:min(50vh,66vw)}body.crowd .r1 .blk{height:18vh}
+body.crowd .menu{margin-top:.6vh}body.crowd .menu section{gap:4px}body.crowd .menu .ic{width:clamp(40px,6.8vh,88px);height:clamp(40px,6.8vh,88px)}body.crowd canvas{height:min(50vh,66vw)}body.crowd .r1 .blk{height:18vh}
 body.crowd .card .ic{width:11vh;height:11vh}body.crowd .card:has(~.rules~ol.stand) .ic{width:9vh;height:9vh}body.crowd .count{font-size:11vh}body.crowd ol.stand{gap:.5vh}body.crowd ol.stand li{padding:.2vh 2vw;font-size:2.5vh}
 /* Hot Potato, Dragon's Cave, Undercover */
 .big .ic{width:min(30vh,40vw);height:min(30vh,40vw);box-shadow:0 14px 50px #000a}body.crowd .big .ic{width:24vh;height:24vh}
@@ -100,8 +101,15 @@ body.crowd .card .ic{width:11vh;height:11vh}body.crowd .card:has(~.rules~ol.stan
 @keyframes fall{to{transform:translate(var(--dx),108vh) rotate(720deg);opacity:.4}}
 #snow i{position:absolute;top:-12px;width:7px;height:7px;border-radius:50%;background:#fff;opacity:.45;animation:snow 16s linear infinite}
 @keyframes snow{to{transform:translate(5vw,105vh)}}@keyframes fade{50%{opacity:.08}}@keyframes show{from{opacity:0}}
+/* Pass It On, Mind Meld, long answer walls */
+.wall .said div{display:grid;place-content:center;aspect-ratio:4/3;padding:1vh .8vw;background:#1c060ef0;border:.7vh solid var(--line);border-radius:8px;font:400 clamp(17px,3.2vh,40px)/1.2 var(--slab);overflow-wrap:anywhere;overflow:hidden}.wall .match div{border-color:#7ee896}
+.scale{width:min(1300px,86vw)}.scale .ends{display:flex;justify-content:space-between;gap:20px;font:400 clamp(20px,4.4vh,52px)/1.2 var(--slab);color:var(--gold)}.scale .ends b{font-weight:400;max-width:48%}.scale .ends b:last-child{text-align:right}
+.track{position:relative;height:6vh;margin:1vh 6% 0;border-radius:99px;background:linear-gradient(90deg,#1f62c4,#b26a00,#c62839);border:3px solid var(--line);overflow:hidden}.track i{position:absolute;top:0;bottom:0;animation:in .32s ease-out}
+.spots{position:relative;margin:1vh 6% 0;height:calc(var(--n) * var(--h))}.spots span{position:absolute;transform:translateX(-50%);display:flex;align-items:center;gap:4px;height:calc(var(--h) - 3px);max-width:11%;padding:0 8px 0 2px;background:#1c060ef0;border:2px solid var(--line);border-radius:99px;font-size:min(calc(var(--h) * .5),24px);line-height:1}.spots b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.spots .ic{width:1.6em;height:1.6em;flex:none}
+.tiles.lots{grid-template-columns:repeat(4,1fr);gap:.7vh}.tiles.lots div{font-size:clamp(12px,1.9vh,24px);padding:.6vh .6vw}
+@media(max-width:900px){.menu{grid-template-columns:1fr 1fr}}
 @media(max-width:760px){header{flex-wrap:wrap}.tools button,.tools a.b{font-size:14px;padding:0 10px}.lobby{grid-template-columns:1fr}.qr{width:min(260px,70vw);margin:auto}}
-@media(prefers-reduced-motion:reduce){.in,.spud,.boom .ic{animation:none}.has span{animation:show .35s}.wall figure{animation:none}.tiles .yes{animation:none}.lane i,button{transition:none}.count span{animation:show .35s}.sus .tiles div{animation:none;opacity:.7}.podium>div{transform:none;transition:opacity .4s}
+@media(prefers-reduced-motion:reduce){.in,.spud,.boom .ic{animation:none}.has span{animation:show .35s}.wall figure,.track i{animation:none}.tiles .yes{animation:none}.lane i,button{transition:none}.count span{animation:show .35s}.sus .tiles div{animation:none;opacity:.7}.podium>div{transform:none;transition:opacity .4s}
 #confetti i{top:var(--y);animation:fade 2s ease 2}#snow i{top:var(--y);animation:fade 6s ease-in-out infinite}}
 </style>
 </head>
@@ -114,8 +122,8 @@ body.crowd .card .ic{width:11vh;height:11vh}body.crowd .card:has(~.rules~ol.stan
 <div id="pm" role="dialog" aria-labelledby="pmn" hidden><b id="pmn"></b><button data-m="host">Make host</button><button data-m="remove">Remove player</button><button data-m="close">Close</button></div>
 <button id="go">Tap to start the party<small>Put this page on the TV. Everyone plays on their own phone, no app needed.</small></button>
 <script src="vendor/qrcode.js"></script>
-<script src="party.js?v=11"></script>
-<script src="party-content.js?v=11"></script>
+<script src="party.js?v=12"></script>
+<script src="party-content.js?v=12"></script>
 <script>
 const $=id=>document.getElementById(id),st=$("st"),esc=Party.esc;
 const COL=["#111111","#d32f2f","#1565c0","#2e7d32","#f9a825","#8d5524","#ffffff"];
@@ -184,7 +192,7 @@ if(new Date().getMonth()===11)$("snow").innerHTML=Array.from({length:28},()=>`<i
 $("fs").onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();
 
 /* ---- shared helpers ---- */
-const shuffle=a=>{a=[...a];for(let i=a.length-1;i;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 /* no repeats until a list runs out, remembered on this device */
 function deal(key,list,n){
   let used=[];try{used=JSON.parse(localStorage.getItem("party-used-"+key))||[]}catch(e){}
@@ -250,6 +258,45 @@ async function ask(ps,view,secs,accept=d=>d,star){
   /* a question skipped in the first 10 seconds doesn't count against anyone */
   if(Date.now()-start>=10000)w.forEach((_,p)=>{if(p.on&&!got.has(p)&&!(p.act>=start)&&(p.miss=(p.miss||0)+1)>=2){p.away=true;stillThere(p)}});
   bar();return got;
+}
+/* Like ask(), but each player steps through their own list of text screens. Resolves with Map p -> answers, maybe short. */
+async function askMany(ps,viewsOf,secs,accept){
+  const got=new Map(ps.map(p=>[p,[]])),list=new Map(ps.map(p=>[p,viewsOf(p)])),done=new Set(),start=Date.now(),end=start+secs*1000;recent=done;
+  const next=p=>room.view(p,{...list.get(p)[got.get(p).length],end,secs});
+  ps.forEach(next);bar();
+  bed=true;
+  const pr=hold(secs,{input(p,d){
+    const l=list.get(p);if(!l||done.has(p))return;const a=accept(d,p);if(a===undefined)return;
+    const mine=got.get(p);mine.push(a);sfx("in");
+    if(mine.length<l.length)next(p);else{done.add(p);say(p,"✅","Got it","Waiting for the others")}
+    bar();
+  }});
+  if(W)W.check=()=>{const need=ps.filter(p=>p.on&&!p.away);
+    if(ps.length&&!ps.some(inRoom)||ps.some(p=>p.on)&&(need.length||done.size)&&need.every(p=>done.has(p)))W.finish()};
+  await pr;bed=false;hush();recent=new Set();
+  if(Date.now()-start>=10000)ps.forEach(p=>{if(p.on&&!done.has(p)&&!(p.act>=start)&&(p.miss=(p.miss||0)+1)>=2){p.away=true;stillThere(p)}});
+  bar();return got;
+}
+/* Everyone draws at once. Phones send their lines in small numbered batches (a slow trickle, so a full room fits through the relay)
+   and the TV paints only when time is up. Resolves with Map p -> {cv: the picture, n: how many lines}. */
+async function drawAll(ps,wordOf,secs,next="Hanging the pictures…"){
+  const art=new Map(ps.map(p=>[p,{segs:[],n:0}])),end=Date.now()+secs*1000;
+  ps.forEach(p=>room.view(p,{v:"draw",word:wordOf(p),solo:1,end,secs}));
+  const lines=L=>Array.isArray(L)&&L.length<=80&&L.every(l=>Array.isArray(l)&&COL[l[0]]&&l.length>=3&&l.length<=2001&&l.every(Number.isFinite))&&L.reduce((t,l)=>t+l.length,0)<=4400;
+  const piece=m=>!m||typeof m!=="object"?null:m.clear?{clear:1}:lines(m.L)?{L:m.L}:Array.isArray(m.p)&&lines([[m.c,...m.p]])?{L:[[m.c,...m.p]]}:null; /* the last form is a phone still on the old page */
+  const input=(p,m)=>{const a=art.get(p);if(!a||!m||typeof m!=="object"||!Number.isInteger(m.s)||m.s<1||m.s>30000||a.segs[m.s])return;
+    const g=piece(m);if(!g)return;a.segs[m.s]=g;
+    if(m.s>1&&!a.segs[m.s-1]){const b=piece(m.b);if(b)a.segs[m.s-1]=b}}; /* each batch carries the one before it, in case that one was lost */
+  await hold(secs,{input});
+  ps.forEach(p=>p.on&&say(p,"🎨","Pens down!","Look at the TV"));
+  stage(`<h2>Pens down!</h2><p>${next}</p>`);sfx("drum");
+  await hold(3,{show:false,input}); /* the last lines are still arriving */
+  const paint=a=>{const c=document.createElement("canvas");c.width=500;c.height=375;const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,500,375);x.scale(.5,.5);
+    let from=0;for(let k=a.segs.length-1;k>0;k--)if(a.segs[k]&&a.segs[k].clear){from=k;break}
+    for(let k=from+1;k<a.segs.length;k++){const g=a.segs[k];if(!g||!g.L)continue;
+      for(const l of g.L){a.n++;x.strokeStyle=COL[l[0]];x.lineWidth=l[0]===6?46:14;x.lineCap=x.lineJoin="round";x.beginPath();x.moveTo(l[1],l[2]);for(let j=3;j<l.length-1;j+=2)x.lineTo(l[j],l[j+1]);if(l.length<5)x.lineTo(l[1]+.1,l[2]);x.stroke()}}
+    return c};
+  return new Map(ps.map(p=>{const a=art.get(p),cv=paint(a);return[p,{cv,n:a.n}]}));
 }
 /* drumroll before answers show */
 async function suspense(){sayAll("🥁","Drumroll…");st.classList.add("sus");sfx("drum");await hold(.9,{show:false});st.classList.remove("sus")}
@@ -364,33 +411,17 @@ async function likely(){
     await hold(6,{show:false});
   }
 }
-/* Gallery Night: everyone draws the same thing at once, then the room votes for a favorite.
-   Phones send their lines in small numbered batches (a slow trickle, so a full room fits through the relay) and the TV paints only at the reveal. */
+/* Gallery Night: everyone draws the same thing at once, then the room votes for a favorite. */
 async function gallery(rounds=3){
   const qs=deal("gallery",PROMPTS,rounds);
   for(let i=0;i<qs.length;i++){
-    const q=qs[i],ps=room.live().filter(p=>!p.away),art=new Map(ps.map(p=>[p,{segs:[],n:0}]));
+    const q=qs[i],ps=room.live().filter(p=>!p.away);
     if(ps.length<2)return;
     stage(`<p>Picture ${i+1} of ${qs.length}. Everybody draws!</p><h2>Draw <em>${esc(q)}</em></h2><p class="next">Draw on your phone. Funny beats fancy.</p>`);
     speak("Everybody draw "+q+".");
-    const T=60,end=Date.now()+T*1000;
-    ps.forEach(p=>room.view(p,{v:"draw",word:q,solo:1,end,secs:T}));
-    room.live().filter(p=>!art.has(p)).forEach(p=>say(p,"🎨","Everyone is drawing","You're in on the next one"));
-    const lines=L=>Array.isArray(L)&&L.length<=80&&L.every(l=>Array.isArray(l)&&COL[l[0]]&&l.length>=3&&l.length<=2001&&l.every(Number.isFinite))&&L.reduce((t,l)=>t+l.length,0)<=4400;
-    const piece=m=>!m||typeof m!=="object"?null:m.clear?{clear:1}:lines(m.L)?{L:m.L}:Array.isArray(m.p)&&lines([[m.c,...m.p]])?{L:[[m.c,...m.p]]}:null; /* the last form is a phone still on the old page */
-    const input=(p,m)=>{const a=art.get(p);if(!a||!m||typeof m!=="object"||!Number.isInteger(m.s)||m.s<1||m.s>30000||a.segs[m.s])return;
-      const g=piece(m);if(!g)return;a.segs[m.s]=g;
-      if(m.s>1&&!a.segs[m.s-1]){const b=piece(m.b);if(b)a.segs[m.s-1]=b}}; /* each batch carries the one before it, in case that one was lost */
-    await hold(T,{input});
-    ps.forEach(p=>p.on&&say(p,"🎨","Pens down!","Look at the TV"));
-    stage(`<h2>Pens down!</h2><p>Hanging the pictures…</p>`);sfx("drum");
-    await hold(3,{show:false,input}); /* the last lines are still arriving */
-    const paint=a=>{const c=document.createElement("canvas");c.width=500;c.height=375;const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,500,375);x.scale(.5,.5);
-      let from=0;for(let k=a.segs.length-1;k>0;k--)if(a.segs[k]&&a.segs[k].clear){from=k;break}
-      for(let k=from+1;k<a.segs.length;k++){const g=a.segs[k];if(!g||!g.L)continue;
-        for(const l of g.L){a.n++;x.strokeStyle=COL[l[0]];x.lineWidth=l[0]===6?46:14;x.lineCap=x.lineJoin="round";x.beginPath();x.moveTo(l[1],l[2]);for(let j=3;j<l.length-1;j+=2)x.lineTo(l[j],l[j+1]);if(l.length<5)x.lineTo(l[1]+.1,l[2]);x.stroke()}}
-      return c};
-    const show=shuffle(ps.filter(inRoom)).map(p=>({p,cv:paint(art.get(p))})).filter(s=>art.get(s.p).n);
+    room.live().filter(p=>!ps.includes(p)).forEach(p=>say(p,"🎨","Everyone is drawing","You're in on the next one"));
+    const art=await drawAll(ps,()=>q,60);
+    const show=shuffle(ps.filter(inRoom)).map(p=>({p,cv:art.get(p).cv})).filter(s=>art.get(s.p).n);
     if(show.length<2){stage(`<h2>Not enough pictures that time</h2><p>Let's try another one.</p>`);await hold(4,{show:false});continue}
     const cols=show.length>3?Math.ceil(show.length/2):show.length;
     const wall=h=>{stage(`${h}<div class="wall" style="--c:${cols};--w:${show.length>3?"30vh":"46vh"}">${show.map((s,k)=>`<figure style="animation-delay:${k*120}ms"><b>${k+1}</b><figcaption></figcaption></figure>`).join("")}</div>`);
@@ -587,31 +618,251 @@ async function undercover(rounds=room.live().length>5?3:4){
     await hold(8,{show:false});
   }
 }
+/* Punchline: two players answer the same setup, everyone else picks the funnier one. */
+async function punchline(){
+  const rounds=room.live().filter(p=>!p.away).length>8?1:2;
+  for(let r=1;r<=rounds;r++){
+    const ps=shuffle(room.live().filter(p=>!p.away));if(ps.length<3)break;
+    const pairs=[];
+    if(ps.length>8){
+      for(let i=0;i+1<ps.length;i+=2)pairs.push([ps[i],ps[i+1]]);
+      if(ps.length%2)pairs.push([ps[ps.length-1],ps[Math.floor(Math.random()*(ps.length-1))]]);
+    }else ps.forEach((p,i)=>pairs.push([p,ps[(i+1)%ps.length]]));
+    const qs=deal("punch",PUNCH,pairs.length),jokes=pairs.map((pair,i)=>({q:qs[i],pair,a:[]}));
+    const mine=new Map(ps.map(p=>[p,jokes.filter(j=>j.pair.includes(p))]));
+    stage(`<p>Round ${r}${r>1?". Double points!":""}</p><h2>Write something <em>funny</em></h2><p class="next">Your setups are on your phone.</p>`);
+    speak(r>1?"Round two, double points.":"Check your phone and write something funny.");
+    room.live().filter(p=>!mine.has(p)).forEach(p=>say(p,"🎤","Everyone is writing","You're in on the next one"));
+    const got=await askMany(ps,p=>mine.get(p).map((j,i,l)=>({v:"text",q:j.q,sub:l.length>1?`${i+1} of ${l.length}`:"Make them laugh",max:60,btn:"Send"})),[...mine.values()].some(l=>l.length>1)?100:60,line(60));
+    mine.forEach((l,p)=>l.forEach((j,i)=>j.a[j.pair.indexOf(p)]=got.get(p)[i]));
+    for(const j of shuffle(jokes))await faceOff(j,r);
+  }
+  await lastLaugh();
+}
+async function faceOff({q,pair,a},mult){
+  const o=shuffle(pair.map((p,k)=>({p,t:a[k]})).filter(x=>x.t&&inRoom(x.p)));if(!o.length)return;
+  const head=`<h2 class="long">${esc(q)}</h2>`,cards=()=>`<div class="tiles">${o.map((x,k)=>`<div class="c${k}">${esc(x.t)}</div>`).join("")}</div>`;
+  const same=o.length>1&&o[0].t.toLowerCase()===o[1].t.toLowerCase();
+  if(o.length<2||same){
+    const n=(same?300:500)*mult;
+    stage(`<p>${same?"Great minds…":"Only one answer came in"}</p>${head}${cards()}`);
+    st.querySelectorAll(".tiles div").forEach((e,k)=>e.insertAdjacentHTML("beforeend",`<small>${who(o[k].p)} +${n}</small>`));
+    speak(q,same?"Great minds.":o[0].t);
+    o.forEach(x=>{give(x.p,n);say(x.p,"🎤",same?"Great minds…":"You had it to yourself","+"+n)});
+    await hold(4,{show:false});return;
+  }
+  stage(`<p>Which one is funnier?</p>${head}${cards()}`);
+  speak(q,...spoken(o.map(x=>x.t)));
+  pair.filter(inRoom).forEach(p=>say(p,"🎤","Your joke is up!","You don't vote on this one"));
+  const voters=room.live().filter(p=>!pair.includes(p));
+  const v=voters.length?await ask(voters,()=>({v:"pick",q,col:1,opts:o.map(x=>({t:x.t}))}),20,pickOne(2)):new Map();
+  await suspense();
+  const by=o.map((x,k)=>[...v].filter(([p,g])=>g.a===k&&inRoom(p)).map(([p])=>p)),n=by.map(l=>l.length),total=n[0]+n[1];
+  const pts=n.map(c=>(total?Math.round(1000*mult*c/total/10)*10:0)+(c===total&&total>=2?250*mult:0));
+  st.querySelectorAll(".tiles div").forEach((e,k)=>{const x=o[k];
+    if(total)e.classList.add(n[k]>=n[1-k]?"yes":"no");
+    e.insertAdjacentHTML("beforeend",`<small>${who(x.p)} · ${n[k]} vote${n[k]===1?"":"s"}${pts[k]?" · +"+pts[k]:""}${n[k]===total&&total>=2?" · Clean sweep!":""}</small>`)});
+  sfx("good");
+  o.forEach((x,k)=>{if(!inRoom(x.p))return;if(pts[k])give(x.p,pts[k]);say(x.p,pts[k]?"😂":"😶",n[k]+" vote"+(n[k]===1?"":"s"),pts[k]?"+"+pts[k]:"Tough crowd")});
+  voters.filter(inRoom).forEach(p=>say(p,"👀","Look at the TV"));
+  await hold(6,{show:false});
+}
+/* the final: everyone answers the same one and picks a favorite */
+async function lastLaugh(){
+  const ps=shuffle(room.live().filter(p=>!p.away));if(ps.length<2)return;
+  const q=deal("punchf",PUNCH_FINAL,1)[0];
+  stage(`<p>The final. Everyone answers the same one.</p><h2>${esc(q)}</h2>`);speak("Final round.",q);
+  const got=await askMany(ps,()=>[{v:"text",q,sub:"Everyone answers this one",max:60,btn:"Send"}],60,line(60));
+  const e=ps.filter(p=>got.get(p)[0]&&inRoom(p)).map(p=>({p,t:got.get(p)[0]}));
+  const wall=h=>stage(`${h}<div class="tiles${e.length>6?" many":""}${e.length>15?" lots":""}">${e.map((x,k)=>`<div class="cx">${k+1}. ${esc(x.t)}</div>`).join("")}</div>`);
+  if(e.length<2){wall(`<h2>${e.length?"Only one answer came in":"No answers that time"}</h2>`);await hold(5,{show:false});return}
+  const head=`<h2 class="long">${esc(q)}</h2>`;
+  wall(`<p>Vote for your favorite</p>${head}`);speak("Vote for your favorite.");
+  const mine=p=>e.map((x,k)=>k).filter(k=>e[k].p!==p);
+  const v=await ask(room.live(),p=>{const l=mine(p);return{v:"pick",q:"Your favorite?",sub:"You can't pick your own",two:l.length>5?1:0,opts:l.map(k=>({t:l.length>5?"Answer "+(k+1):(k+1)+". "+e[k].t}))}},30,(d,p)=>Number.isInteger(d)?mine(p)[d]:undefined);
+  await suspense();
+  const n=e.map((x,k)=>[...v].filter(([p,g])=>g.a===k&&inRoom(p)).length),max=Math.max(...n);
+  wall(`<p>The votes are in</p>${head}`);
+  st.querySelectorAll(".tiles div").forEach((el,k)=>{el.classList.add(max&&n[k]===max?"yes":"no");el.insertAdjacentHTML("beforeend",`<small>${who(e[k].p)}${n[k]?" · +"+n[k]*300:""}</small>`)});
+  sfx("win");
+  e.forEach((x,k)=>{if(!inRoom(x.p))return;if(n[k])give(x.p,n[k]*300);say(x.p,n[k]?"😂":"🎤",n[k]+" vote"+(n[k]===1?"":"s"),n[k]?"+"+n[k]*300:"Nice try")});
+  concerned(v).filter(p=>!e.some(x=>x.p===p)).forEach(p=>say(p,"👀","Look at the TV"));
+  await hold(10,{show:false});
+}
+/* Pass It On: phrases turn into drawings and back into guesses, then every book is shown from the start. */
+const mainWords=s=>[...new Set(norm(s).split(" ").filter(w=>w&&!/^(a|an|the|in|on|with)$/.test(w)))].sort().join(" ");
+const matches=(g,t)=>spelled(g,t)||!!mainWords(t)&&mainWords(g)===mainWords(t);
+async function passOn(){
+  const ps=shuffle(room.live().filter(p=>!p.away)),N=ps.length;if(N<3)return;
+  const pool=deal("pass",PROMPTS.concat(PASS_ON),3*N),picks=p=>pool.slice(3*ps.indexOf(p),3*ps.indexOf(p)+3);
+  stage(`<p>Every player starts a book</p><h2>Pick a phrase on your phone</h2>`);speak("Pick a phrase on your phone.");
+  room.live().filter(p=>!ps.includes(p)).forEach(p=>say(p,"📞","The books are starting","You're in on the next game"));
+  const first=await ask(ps,p=>({v:"pick",q:"Pick one to pass on",opts:picks(p).map(t=>({t}))}),20,pickOne(3));
+  const books=ps.map(p=>({by:p,start:picks(p)[first.has(p)?first.get(p).a:0],items:[]}));
+  const steps=N<5?2:4;
+  for(let s=1;s<=steps;s++){
+    const book=p=>books[(ps.indexOf(p)-s+N*4)%N],here=ps.filter(inRoom);
+    if(s%2){
+      const phrase=p=>{const b=book(p),l=b.items[b.items.length-1];return l?l.text:b.start};
+      stage(`<p>Step ${s} of ${steps}</p><h2>Everybody <em>draw!</em></h2><p class="next">What to draw is on your phone.</p>`);speak("Everybody draw.");
+      const art=await drawAll(here,phrase,60,"Passing it on…");
+      ps.forEach(p=>{const a=art.get(p);let cv=a&&a.cv;if(!cv){cv=document.createElement("canvas");cv.width=500;cv.height=375}
+        book(p).items.push({draw:1,by:p,from:phrase(p),cv,ink:!!(a&&a.n)&&inRoom(p)})});
+    }else{
+      const last=p=>{const b=book(p);return b.items[b.items.length-1]};
+      stage(`<p>Step ${s} of ${steps}</p><h2>What <em>is</em> it?</h2><p class="next">Type your best guess on your phone.</p>`);speak("What is it? Type your guess.");
+      const got=await ask(here,p=>{const d=last(p);let img;
+        if(d.ink){const c=document.createElement("canvas");c.width=400;c.height=300;c.getContext("2d").drawImage(d.cv,0,0,400,300);img=c.toDataURL("image/webp",.6)}
+        return{v:"text",q:"What is it?",sub:d.ink?"":"They ran out of time. Take a wild guess!",img,max:60,btn:"Guess"}},45,line(60));
+      ps.forEach(p=>{const d=last(p),g=got.has(p)&&inRoom(p)?got.get(p).a:"";book(p).items.push({by:p,text:g||d.from,none:!g,hit:!!g&&d.ink&&matches(g,d.from)})});
+    }
+  }
+  const per=N>6?2.4:3.2;
+  for(let i=0;i<books.length;i++){
+    const b=books[i],L=b.items;
+    stage(`<p>Book ${i+1} of ${N}, started by ${who(b.by)}</p><h2 class="long">${esc(b.start)}</h2><div class="wall" style="--c:${L.length};--w:${L.length>2?"36vh":"48vh"}"></div>`);
+    sayAll("📖","Book "+(i+1)+" of "+N,"Look at the TV");speak(b.start);
+    let shown=0;const T=per*L.length+3,wall=st.querySelector(".wall");
+    const add=()=>{const x=L[shown++],f=document.createElement("figure");
+      f.className=x.draw?"":x.hit?"said match":"said";
+      f.innerHTML=`${x.draw?"":`<div>${esc(x.text)}</div>`}<figcaption>${who(x.by)}${x.draw&&!x.ink?" <i>ran out of time</i>":x.none?" <i>no guess</i>":x.hit?" <i>✓ Match! +300 each</i>":""}</figcaption>`;
+      if(x.draw)f.prepend(x.cv);else speak(x.text);
+      wall.append(f);sfx("in")};
+    const pr=hold(T,{show:false});
+    if(W)W.check=()=>{if(shown<L.length&&T-W.left()/1000>=per*(shown+.3))add()};
+    await pr;
+    L.forEach((x,k)=>{if(x.hit){[x.by,L[k-1].by].filter(inRoom).forEach(p=>give(p,300))}});
+  }
+  const list=`<div class="tiles${N>6?" many":""}${N>15?" lots":""}">${books.map((b,k)=>`<div class="cx">${k+1}. ${esc(b.start)}</div>`).join("")}</div>`;
+  stage(`<h2>Which book was the funniest?</h2>${list}`);speak("Which book was the funniest?");
+  const v=await ask(room.live(),()=>({v:"pick",q:"Funniest book?",two:N>5?1:0,opts:books.map(b=>({t:b.start}))}),25,pickOne(N));
+  const n=books.map((b,k)=>[...v].filter(([p,g])=>g.a===k&&inRoom(p)).length),max=Math.max(...n);
+  const team=b=>[...new Set([b.by,...b.items.filter(x=>x.draw?x.ink:!x.none).map(x=>x.by)])].filter(inRoom);
+  const gain=new Map();books.forEach((b,k)=>n[k]&&team(b).forEach(p=>gain.set(p,(gain.get(p)||0)+100*n[k])));
+  stage(`<h2>${max?"The votes are in":"No votes that time"}</h2>${list}`);
+  st.querySelectorAll(".tiles div").forEach((e,k)=>{e.classList.add(max&&n[k]===max?"yes":"no");if(n[k])e.insertAdjacentHTML("beforeend",`<small>${n[k]} vote${n[k]===1?"":"s"}</small>`)});
+  sfx("good");
+  concerned(gain).forEach(p=>{const g=gain.get(p)||0;if(g)give(p,g);say(p,"📖",g?"Your books got votes!":"Nice work",g?"+"+g:"Look at the TV")});
+  await hold(7,{show:false});
+}
+/* Mind Meld: one player gives a clue for a secret spot on a scale, everyone else guesses the spot. */
+async function meld(){
+  const givers=shuffle(room.live().filter(p=>!p.away)).slice(0,6),scales=deal("meld",SCALES,givers.length);
+  for(let i=0;i<givers.length;i++){
+    const d=givers[i],[a,b]=scales[i];
+    if(!d.on||d.away||!inRoom(d))continue;
+    const target=6+Math.floor(Math.random()*89),here=()=>d.on&&inRoom(d),others=room.live().filter(p=>p!==d);
+    if(!others.length)return;
+    const scale=`<div class="scale"><div class="ends"><b>${esc(a)}</b><b>${esc(b)}</b></div><div class="track"></div><div class="spots"></div></div>`;
+    const top=`<p>Round ${i+1} of ${givers.length}. <em class="gold">${who(d)}</em> gives the clue</p>`;
+    const gone=async()=>{stage(`<h2>The clue giver dropped out</h2><p>No points. On to the next one.</p>`);sayAll("⏭️","Skipping this one");await hold(4,{show:false})};
+    stage(`${top}<h2>Listen for the clue</h2>${scale}`);speak(d.name+", give us a clue.");
+    others.forEach(p=>say(p,"🤔",d.name+" is thinking of a clue","Listen up"));
+    const start=Date.now();
+    room.view(d,{v:"dial",a,b,mark:target,btn:"I said it",q:"Give one clue",sub:"Say something out loud that belongs right at the mark",end:start+60000,secs:60});
+    const pr=hold(60,{input(p,x){if(p===d&&x==="ok")W.finish()}});
+    if(W)W.check=()=>{if(!here())W.finish()};
+    await pr;
+    if(!here()){await gone();continue}
+    say(d,"🤐","Poker face!","No more clues");
+    stage(`${top}<h2>Where does it land?</h2>${scale}`);speak("Where does it land?");
+    const got=await ask(others.filter(inRoom),()=>({v:"dial",a,b,btn:"Lock it in",q:"Where does the clue land?"}),45,x=>Number.isInteger(x)&&x>=0&&x<=100?x:undefined,d);
+    if(!here()){await gone();continue}
+    await suspense();
+    const list=[...got].filter(([p])=>inRoom(p)).map(([p,g])=>({p,v:g.a,n:Math.abs(g.a-target)<=4?500:Math.abs(g.a-target)<=10?300:Math.abs(g.a-target)<=18?100:0})).sort((x,y)=>x.v-y.v);
+    const own=list.length?Math.round(list.reduce((t,x)=>t+x.n,0)/list.length/10)*10:0;
+    st.querySelector("h2").innerHTML=list.length?`${esc(d.name)} gets <em>+${own}</em>`:"No guesses that time";
+    st.querySelector(".track").innerHTML=[[18,"#ffffff40"],[10,"#ffffff80"],[4,"#fff"]].map(([w,c])=>`<i style="left:${target-w}%;width:${2*w}%;background:${c}"></i>`).join("");
+    /* faces that would cover each other drop to the next row */
+    const rows=[];list.forEach(x=>{let r=rows.findIndex(last=>x.v-last>=11);if(r<0)r=rows.length;rows[r]=x.v;x.r=r});
+    const spots=st.querySelector(".spots"),R=Math.max(1,rows.length);spots.style.cssText=`--n:${R};--h:min(6.4vh,${42/R}vh)`;
+    spots.innerHTML=list.map(x=>`<span class="in" style="left:${x.v}%;top:calc(${x.r} * var(--h))">${Party.deco(x.p.av)}<b>${esc(x.p.name)}</b></span>`).join("");
+    sfx("good");
+    list.forEach(x=>{if(x.n)give(x.p,x.n);say(x.p,x.n===500?"🎯":x.n?"👍":"🙈",x.n===500?"Dead on!":x.n?"Close!":"Way off",x.n?"+"+x.n:"Look at the TV")});
+    others.filter(p=>inRoom(p)&&!got.has(p)).forEach(p=>say(p,"⏰","Too slow"));
+    if(own)give(d,own);say(d,"🎯",own?"They got you!":"Lost in translation","+"+own);
+    await hold(8,{show:false});
+  }
+}
+/* Closest Guess: a number question, closest wins. */
+async function closest(){
+  const qs=deal("closest",GUESS,8);
+  for(let i=0;i<qs.length;i++){
+    const[q,ans,unit]=qs[i],fmt=n=>unit==="year"?String(n):n.toLocaleString("en-US"),top=`<p>Question ${i+1} of ${qs.length}</p>`;
+    stage(`${top}<h2>${esc(q)}</h2><p class="next">Type your best guess on your phone.</p>`);speak(q);
+    const got=await ask(room.live(),()=>({v:"text",q,num:1,max:13,btn:"Lock it in"}),30,d=>{const s=typeof d==="string"?d.trim():"",n=s.replace(/,/g,"");return/^\d[\d,]*$/.test(s)&&n.length<=10?+n:undefined});
+    await suspense();speak("The answer is "+fmt(ans)+".");
+    const list=[...got].filter(([p])=>inRoom(p)).map(([p,g])=>({p,v:g.a,off:Math.abs(g.a-ans)})).sort((x,y)=>x.off-y.off);
+    list.forEach(x=>{const r=list.filter(y=>y.off<x.off).length;x.n=!x.off?1000:[500,300,100][r]||0});
+    stage(`${top}<p>${esc(q)}</p><h2><em>${fmt(ans)}</em>${unit==="year"?"":" "+esc(unit)}</h2>${list.length?`<ol class="stand">${list.slice(0,6).map(x=>`<li><span>${who(x.p)}</span><span>${fmt(x.v)} · ${x.off?"off by "+x.off.toLocaleString("en-US"):"exact!"}</span></li>`).join("")}</ol>`:"<p>No guesses that time</p>"}`);
+    sfx("good");
+    concerned(got).forEach(p=>{const x=list.find(y=>y.p===p);
+      if(x&&x.n){give(p,x.n);say(p,x.off?"🎉":"🎯",x.off?"Close one!":"Exactly right!","+"+x.n)}
+      else say(p,x?"🙈":"⏰",x?"Not this time":"Too slow","It was "+fmt(ans))});
+    await hold(7,{show:false});
+  }
+}
+/* Two Truths: everyone writes two true things and a lie, then the room hunts for each lie. */
+async function truths(){
+  const ps=room.live().filter(p=>!p.away);
+  stage(`<p>Two true things and one lie</p><h2>Write yours on your phone</h2><p class="next">Make the lie sound real.</p>`);speak("Write two true things and one lie.");
+  room.live().filter(p=>!ps.includes(p)).forEach(p=>say(p,"🤞","Everyone is writing","You can still vote"));
+  const got=await askMany(ps,()=>["Type something true about you","Another true thing","Now a lie that sounds true"].map((q,i)=>({v:"text",q,sub:`${i+1} of 3`,max:70,btn:"Send"})),150,line(70));
+  const done=shuffle(ps.filter(p=>got.get(p).length===3&&inRoom(p))).slice(0,10);
+  if(done.length<2){stage(`<h2>Not enough answers</h2><p>At least two people need to finish all three.</p>`);speak("Not enough answers this time.");await hold(5,{show:false});return}
+  for(let i=0;i<done.length;i++){
+    const a=done[i];if(!inRoom(a))continue;
+    const o=shuffle([0,1,2]),lie=o.indexOf(2),text=o.map(k=>got.get(a)[k]),head=`<h2 class="long">Which one is <em>${who(a)}</em>'s lie?</h2>`;
+    stage(`<p>${i+1} of ${done.length}</p>${head}${tiles(text)}`);speak("Which one is "+a.name+"'s lie?",...spoken(text));
+    say(a,"🤫","Poker face!","They're hunting your lie");
+    const voters=room.live().filter(p=>p!==a);
+    const v=voters.length?await ask(voters,()=>({v:"pick",q:"Which one is the lie?",col:1,opts:text.map(t=>({t}))}),25,pickOne(3),a):new Map();
+    if(!inRoom(a))continue;
+    await suspense();speak("The lie was: "+text[lie]+".");
+    const votes=[...v].filter(([p])=>inRoom(p)),fooled=votes.filter(([,g])=>g.a!==lie).length;
+    st.querySelectorAll(".tiles div").forEach((e,k)=>{e.classList.add(k===lie?"yes":"no");const l=votes.filter(([,g])=>g.a===k).map(([p])=>who(p));if(k===lie)l.unshift("THE LIE");if(l.length)e.insertAdjacentHTML("beforeend",names(l))});
+    sfx("good");
+    concerned(v).filter(p=>p!==a).forEach(p=>{const g=v.get(p);if(g&&g.a===lie){give(p,500);say(p,"🎉","You caught it!","+500")}else say(p,g?"🙈":"⏰",g?"Fooled!":"Too slow","Look at the TV")});
+    if(fooled)give(a,200*fooled);say(a,"🤞",fooled?"You fooled "+fooled+"!":"They saw right through you","+"+200*fooled);
+    await hold(7,{show:false});
+  }
+}
+const GROUPS=["Party","Laugh","Out loud","Draw","Quick"];
 const GAMES=[
-  {t:"🎬 Party Mix",s:"A whole show, about 20 minutes",min:3,run:mix,card:1,
+  {t:"🎬 Party Mix",k:"Party",s:"A whole show, about 20 minutes",min:3,run:mix,card:1,
    r:["Six short games back to back, about 20 minutes.", "Your points add up across all of them.", "The last question is worth double."]},
-  {t:"🧠 Trivia",s:"Ten questions, faster is worth more",min:1,run:()=>trivia(deal("trivia",TRIVIA,10)),
+  {t:"🧠 Trivia",k:"Quick",s:"Ten questions, faster is worth more",min:1,run:()=>trivia(deal("trivia",TRIVIA,10)),
    r:["Tap the color that matches the right answer.", "You get one tap, so no changing your mind.", "Right answers score 500 to 1,000. Faster is worth more."]},
-  {t:"🐣 Kids Trivia",s:"Easier questions for the younger ones",min:1,run:()=>trivia(deal("kids",TRIVIA_KIDS,10)),
+  {t:"🐣 Kids Trivia",k:"Quick",s:"Easier questions for the younger ones",min:1,run:()=>trivia(deal("kids",TRIVIA_KIDS,10)),
    r:["Listen to the question, then tap the matching color.", "You get one tap.", "Every right answer is 500 points. No need to rush."]},
-  {t:"✏️ Draw It",s:"Draw on your phone, everyone guesses the TV",min:2,run:()=>drawIt(6),
+  {t:"✏️ Draw It",k:"Draw",s:"Draw on your phone, everyone guesses the TV",min:2,run:()=>drawIt(6),
    r:["One player draws a secret word on their phone.", "Everyone else types guesses. Close spelling counts.", "Faster guesses score more. The artist scores when you get it."]},
-  {t:"🤥 Fibber",s:"Make up a fake fact and fool the room",min:2,run:()=>fibber(),
+  {t:"🤥 Fibber",k:"Laugh",s:"Make up a fake fact and fool the room",min:2,run:()=>fibber(),
    r:["You'll see a strange true fact with a blank.", "Type a fake answer that sounds real.", "Then pick the truth: 1,000 for finding it, 500 each time someone picks your fib."]},
-  {t:"👉 Most Likely To",s:"Vote on each other, match the crowd",min:3,run:likely,
+  {t:"👉 Most Likely To",k:"Laugh",s:"Vote on each other, match the crowd",min:3,run:likely,
    r:["Vote for who fits best. You can vote for yourself.", "Score 200 when you pick the same person as most of the room."]},
-  {t:"🌟 Spotlight",s:"How well do you know each other?",min:3,run:()=>spotlight(),
+  {t:"🌟 Spotlight",k:"Laugh",s:"How well do you know each other?",min:3,run:()=>spotlight(),
    r:["One player secretly answers a question about themselves.", "Everyone else guesses what they picked.", "500 for a right guess. The spotlight player scores for everyone who knows them."]},
-  {t:"🚦 Red Light Dash",s:"Tap race, no reading needed",min:1,run:()=>dash(),
+  {t:"🚦 Red Light Dash",k:"Quick",s:"Tap race, no reading needed",min:1,run:()=>dash(),
    r:["Tap as fast as you can while the light is green.", "Stop on red, or you slide back.", "Three races. First three to the finish score 500, 300 and 200."]},
-  {t:"🎨 Gallery Night",s:"Everybody draws at once, vote for the best",min:3,run:()=>gallery(),
+  {t:"🎨 Gallery Night",k:"Draw",s:"Everybody draws at once, vote for the best",min:3,run:()=>gallery(),
    r:["Everyone draws the same thing on their phone, all at once.", "Then every picture goes up on the TV and you tap your favorite.", "Each vote for your picture is 300 points. Funny beats fancy."]},
-  {t:"🥔 Hot Potato",s:"Say one out loud and pass it, quick",min:3,run:()=>potato(),bg:"kitchen",
+  {t:"🥔 Hot Potato",k:"Out loud",s:"Say one out loud and pass it, quick",min:3,run:()=>potato(),bg:"kitchen",
    r:["The TV shows a category. If your phone has the potato, say something that fits, out loud.", "Then tap PASS and it jumps to someone random. No repeats!", "When it blows up, everyone who isn't holding it gets 200."]},
-  {t:"🐉 Dragon's Cave",s:"Grab the treasure or push your luck",min:2,run:()=>cave(),bg:"cave",
+  {t:"🐉 Dragon's Cave",k:"Quick",s:"Grab the treasure or push your luck",min:2,run:()=>cave(),bg:"cave",
    r:["Everyone in the cave carries the same pile of treasure.", "Secretly pick: run out and keep it, or go deeper for more.", "If the dragon wakes up, everyone still inside drops it all.", "Be the only one to run that turn and get 200 extra."]},
-  {t:"🕵️ Undercover",s:"One of you doesn't know the secret word",min:3,run:()=>undercover(),bg:"spy",
-   r:["Every phone shows the secret word, except the spy's.", "Take turns saying one word about it out loud. Not too easy, or the spy will guess it.", "Vote for the spy: 300 if you're right, 600 for a spy who gets away.", "A caught spy can still steal it by picking the word."]}];
+  {t:"🕵️ Undercover",k:"Out loud",s:"One of you doesn't know the secret word",min:3,run:()=>undercover(),bg:"spy",
+   r:["Every phone shows the secret word, except the spy's.", "Take turns saying one word about it out loud. Not too easy, or the spy will guess it.", "Vote for the spy: 300 if you're right, 600 for a spy who gets away.", "A caught spy can still steal it by picking the word."]},
+  {t:"🎤 Punchline",k:"Laugh",s:"Write the funniest answer",min:3,run:()=>punchline(),bg:"club",
+   r:["Finish the setups on your phone. Funny wins.","Vote between two answers. More votes, more points.","The second round is double. Then everyone takes one last shot."]},
+  {t:"📞 Pass It On",k:"Draw",s:"Phrases turn into drawings and back",min:3,run:()=>passOn(),bg:"studio",
+   r:["Pick a phrase. The next player draws it.","The player after that guesses the drawing, and it keeps going.","A guess that matches is 300 for the guesser and the artist.","At the end, vote for the funniest book."]},
+  {t:"🎯 Mind Meld",k:"Out loud",s:"One clue, find the spot",min:3,run:()=>meld(),bg:"cosmic",
+   r:["One player sees a secret mark on a scale.","They say one clue out loud that fits that spot.","Slide to where you think it is. Closer scores more."]},
+  {t:"📏 Closest Guess",k:"Quick",s:"Number questions, closest wins",min:2,run:()=>closest(),bg:"fair",
+   r:["Type a number for each question.","The three closest guesses score 500, 300 and 100.","Get it exactly right for 1,000."]},
+  {t:"🤞 Two Truths",k:"Laugh",s:"Two true things and one lie",min:3,run:()=>truths(),bg:"campfire",
+   r:["Type two true things about you and one lie.","Everyone else picks which one is the lie.","500 for catching it, 200 for each person you fool."]}];
 
 /* ---- show pieces ---- */
 const ranked=()=>room.players.filter(p=>!p.host&&p.gs>0).sort((a,b)=>b.gs-a.gs);
@@ -706,11 +957,14 @@ setInterval(backCard,2000);
 function lobby(){
   document.body.classList.remove("live");delete document.body.dataset.bg;bed=true;$("snow").hidden=false;$("clk").textContent="";$("skip").hidden=$("quit").hidden=true;$("rr").hidden=!seen.size;$("home").hidden=false;$("rc").hidden=true;
   const l=room.live();
+  const tile=i=>{const g=GAMES[i],need=l.length<g.min?`Needs ${g.min} player${g.min>1?"s":""}`:"",sm=need||(g.card?g.s:"");
+    return`<button data-g="${i}"${g.card?' class="top"':""}>${Party.deco(g.t.split(" ")[0])}<span>${g.t.slice(g.t.indexOf(" ")+1)}${sm?`<small>${sm}</small>`:""}</span></button>`};
+  const col=k=>GAMES.map((g,i)=>g.k===k?tile(i):"").join("");
   st.innerHTML=`<div class="lobby"><div><div class="qr">${room.qr()}</div><div class="code">${esc(room.code)}</div></div>
    <div><h2>${l.length?"Pick a game":"Scan to join"}</h2><p>${room.error?esc(room.error):!room.ready?"Starting the phone link…":l.length?who(boss||l[0])+" is the host and picks on their phone, or click a game here. Click a name below to change the host.":"Point your phone's camera at the square, tap the link and type your name."}</p>
-   <div class="menu g3">${GAMES.map((g,i)=>`<button data-g="${i}">${Party.deco(g.t.split(" ")[0])}<span>${g.t.slice(g.t.indexOf(" ")+1)}<small>${l.length<g.min?`Needs ${g.min} player${g.min>1?"s":""}`:g.s}</small></span></button>`).join("")}</div></div></div>`;
+   <div class="menu">${col("Party")}${GROUPS.slice(1).map(k=>`<section><h3>${k}</h3>${col(k)}</section>`).join("")}</div></div></div>`;
 }
-const menuView=()=>({v:"pick",loose:1,q:"You pick the game",opts:GAMES.map(g=>({t:g.t,s:room.live().length<g.min?`Needs ${g.min} player${g.min>1?"s":""}`:g.s}))});
+const menuView=()=>({v:"pick",loose:1,q:"You pick the game",groups:GROUPS,opts:GAMES.map(g=>({t:g.t,g:g.k,s:room.live().length<g.min?`Needs ${g.min} player${g.min>1?"s":""}`:g.s}))});
 /* the boss (first phone in, or whoever the TV picks) chooses games and can skip or quit.
    It stays theirs if their phone drops: the next phone only stands in until they're back. */
 function roles(){

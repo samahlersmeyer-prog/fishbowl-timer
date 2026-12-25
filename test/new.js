@@ -28,7 +28,7 @@ ok(await ev(()=>room.players.length)===3,"no duplicate player");
 await P[2].goto("http://localhost:8000/pad.html");await P[2].waitForSelector("#top:not([hidden])",{timeout:20000});ok(true,"pad.html with no code rejoins the last game");
 ok(await P[2].locator("#notme").count()<=1,"someone-else button present or cleared");
 /* a tap on an older copy of the menu still starts the game */
-await ev(()=>{const p=boss;for(let i=0;i<3;i++)room.view(p,{...menuView(),x:i})});const t=Date.now();await P[1].locator(".opts button").nth(1).click({timeout:3000}).catch(()=>{});await T.waitForFunction(()=>!!game,null,{timeout:8000});ok(true,"menu tap counted after "+(Date.now()-t)+"ms");
+await ev(()=>{const p=boss;for(let i=0;i<3;i++)room.view(p,{...menuView(),x:i})});const t=Date.now();await P[1].locator('.opts button[data-i="1"]').click({timeout:3000}).catch(()=>{});await T.waitForFunction(()=>!!game,null,{timeout:8000});ok(true,"menu tap counted after "+(Date.now()-t)+"ms");
 /* tapping Join: CODE shows the QR on demand */
 await T.click("#rc");await sl(400);ok(await T.locator("#back").isVisible()&&await T.locator("#back svg").count()===1,"clicking the code shows the QR");await T.click("#rc");await sl(400);ok(await T.locator("#back").isHidden(),"clicking again hides it");
 /* content counts */

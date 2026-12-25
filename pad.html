@@ -45,6 +45,16 @@ fieldset{border:0;margin:0;padding:0;min-width:0}legend{font-weight:800;padding:
 .opts.most{gap:6px;grid-auto-rows:minmax(48px,auto)}.opts.most button{min-height:48px;padding:3px 8px;font-size:15px;line-height:1.2}.opts.most .ic{width:30px;height:30px}
 .opts :is(.c0,.c1,.c2,.c3)::before{font-size:17px;opacity:.9;flex:none}.opts .c0::before{content:"▲"}.opts .c1::before{content:"◆"}.opts .c2::before{content:"●"}.opts .c3::before{content:"■"}
 .opts button.sel{outline:5px solid #fff;outline-offset:-1px}.opts.done button:not(.sel){opacity:.35}
+.opts.groups{flex:none;grid-template-columns:1fr 1fr;grid-auto-rows:auto;align-content:start;gap:8px}.opts.groups h3{grid-column:1/-1;margin:6px 0 0;font:400 18px/1.2 "Alfa Slab One",Georgia,serif;color:var(--gold)}
+.opts.groups button{font-size:15px;line-height:1.2;min-height:52px;padding:6px 8px;gap:6px}.opts.groups .ic{width:34px;height:34px;margin:0}.opts.groups .wide{grid-column:1/-1}.opts.groups button small{font-size:12px}
+.fade{position:sticky;bottom:-14px;flex:none;height:44px;margin:-44px 0 -14px;background:linear-gradient(#2a0a1400,var(--bg));pointer-events:none}
+.pic{display:block;margin:0 auto;max-width:100%;max-height:34vh;border-radius:12px;background:#fff}
+.ends{display:flex;justify-content:space-between;gap:12px;font:400 22px/1.2 "Alfa Slab One",Georgia,serif;color:var(--gold)}.ends b{font-weight:400;max-width:48%}.ends b:last-child{text-align:right}
+.line{position:relative;height:18px;margin:28px 22px;border-radius:9px;background:linear-gradient(90deg,#1f62c4,#b26a00,#c62839)}.line i{position:absolute;top:50%;width:30px;height:52px;margin:-26px 0 0 -15px;border-radius:10px;background:#fff;border:5px solid var(--gold)}
+input[type=range]{-webkit-appearance:none;appearance:none;height:64px;padding:0;margin:8px 0;border:0;background:transparent;touch-action:none}
+input[type=range]::-webkit-slider-runnable-track{height:18px;border-radius:9px;background:linear-gradient(90deg,#1f62c4,#b26a00,#c62839)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:52px;height:52px;margin-top:-17px;border-radius:50%;background:#fff;border:6px solid var(--gold)}
+input[type=range]::-moz-range-track{height:18px;border-radius:9px;background:linear-gradient(90deg,#1f62c4,#b26a00,#c62839)}input[type=range]::-moz-range-thumb{width:40px;height:40px;border-radius:50%;background:#fff;border:6px solid var(--gold)}
 .c0{background:#c62839!important}.c1{background:#1f62c4!important}.c2{background:#b26a00!important}.c3{background:#23803a!important}
 #buzz{flex:1;min-height:240px;border-radius:32px;border:8px solid #fff4e6;font:400 clamp(40px,15vw,84px)/1 "Alfa Slab One",Georgia,serif;background:#c62020;color:#fff}
 #buzz.open{box-shadow:inset 0 -18px 0 #0004}#buzz.mine{background:#1f8a3d}#buzz.lock,#buzz.out{background:#3d2a30;color:#bfa9a0;border-color:#6d575d}
@@ -69,7 +79,7 @@ canvas{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;back
 <main id="m"></main>
 <div id="react" hidden role="group" aria-label="Send a reaction to the TV"></div>
 <div id="ctl"></div>
-<script src="party.js?v=11"></script>
+<script src="party.js?v=12"></script>
 <script>
 const $=id=>document.getElementById(id),m=$("m"),esc=Party.esc;
 document.addEventListener("touchstart",()=>{},{passive:true}); /* makes :active press states fire in iPhone Safari */
@@ -141,15 +151,30 @@ function draw(v){
   clearInterval(flush);flush=null;clearInterval(again);m.scrollTop=0;clock(v);
   if(v.v==="wait")wait(v);
   if(v.v==="pick"){
-    const many=v.opts.length>5&&v.opts.every(o=>String(o.t).length<=24);/* long lists go two across so nothing hides below the fold */
-    m.innerHTML=head(v)+`<div class="opts${many?" many":""}${many&&v.opts.length>8?" tight":""}${many&&v.opts.length>10?" most":""}">${v.opts.map((o,i)=>`<button data-i="${i}" class="${v.col?"c"+i%4:""}"><span>${Party.deco(o.t)}${o.s?`<small>${esc(o.s)}</small>`:""}</span></button>`).join("")}</div>`;
+    const groups=v.opts.some(o=>o.g);
+    const btn=(o,i,cls,sub)=>`<button data-i="${i}" class="${cls}"><span>${Party.deco(o.t)}${sub?`<small>${esc(o.s)}</small>`:""}</span></button>`;
+    if(groups){ /* the game menu: headings, two across; the subtitle only shows when a game needs more players */
+      m.innerHTML=head(v)+`<div class="opts groups">${(v.groups||[]).map(g=>{const l=v.opts.map((o,i)=>[o,i]).filter(x=>x[0].g===g);
+        return`<h3>${esc(g)}</h3>`+l.map(([o,i])=>{const t=String(o.t),cut=t.indexOf(" "),need=/^Needs /.test(o.s||"");return`<button data-i="${i}" class="${l.length===1?"wide":""}">${Party.deco(t.slice(0,cut))}<span>${esc(t.slice(cut+1))}${need?`<small>${esc(o.s)}</small>`:""}</span></button>`}).join("")}).join("")}</div><div class="fade" aria-hidden="true"></div>`;
+    }else{
+      const many=v.two||v.opts.length>5&&v.opts.every(o=>String(o.t).length<=24);/* long lists go two across so nothing hides below the fold */
+      m.innerHTML=head(v)+`<div class="opts${many?" many":""}${many&&v.opts.length>8?" tight":""}${many&&v.opts.length>10?" most":""}">${v.opts.map((o,i)=>btn(o,i,v.col?"c"+i%4:"",o.s)).join("")}</div>`;
+    }
     const o=m.querySelector(".opts");o.onclick=e=>{const b=e.target.closest("button");if(!b||o.classList.contains("done"))return;o.classList.add("done");b.classList.add("sel");b.setAttribute("aria-pressed","true");answer(+b.dataset.i)};
   }
   if(v.v==="text"){
-    m.innerHTML=head(v)+`<form><input maxlength="${+v.max||60}" autocomplete="off" aria-label="${esc(v.q)}" enterkeyhint="send"><p class="err" role="alert"></p><button class="go">${esc(v.btn||"Send")}</button></form><ul id="log"></ul>`;
+    const img=typeof v.img==="string"&&v.img.startsWith("data:image/")?`<img class="pic" src="${esc(v.img)}" alt="The drawing">`:"";
+    m.innerHTML=head(v)+img+`<form><input maxlength="${+v.max||60}" ${v.num?'inputmode="numeric" ':""}autocomplete="off" aria-label="${esc(v.q)}" enterkeyhint="send"><p class="err" role="alert"></p><button class="go">${esc(v.btn||"Send")}</button></form><ul id="log"></ul>`;
     const f=m.querySelector("form"),inp=f.querySelector("input");inp.focus();
     f.onsubmit=e=>{e.preventDefault();const t=inp.value.trim();if(!t){f.querySelector(".err").textContent="Type something first.";return}
+      if(v.num&&!(/^\d[\d,]*$/.test(t)&&t.replace(/,/g,"").length<=10)){f.querySelector(".err").textContent="Numbers only";return}
       f.querySelector(".err").textContent="";if(v.multi){link.send(t);inp.value="";inp.focus();$("log").insertAdjacentHTML("afterbegin",`<li>${esc(t)}</li>`)}else{answer(t);inp.readOnly=true;const b=f.querySelector(".go");b.textContent="Sent ✓";b.disabled=true}};
+  }
+  if(v.v==="dial"){
+    const ro=v.mark!=null;
+    m.innerHTML=head(v)+`<div class="mid"><div class="ends"><b>${esc(v.a)}</b><b>${esc(v.b)}</b></div>${ro?`<div class="line"><i style="left:${+v.mark}%"></i></div>`:`<input type="range" min="0" max="100" value="50" aria-label="From ${esc(v.a)} to ${esc(v.b)}">`}<p><button class="go">${esc(v.btn)}</button></p></div>`;
+    const b=m.querySelector(".go"),r=m.querySelector("input");
+    b.onclick=()=>{b.disabled=true;b.textContent=ro?"Sent ✓":"Locked in ✓";if(r)r.disabled=true;answer(ro?"ok":+r.value)};
   }
   if(v.v==="buzz"){
     const L={open:["BUZZ",v.team],mine:["YOU'RE IN!","Say your answer"],lock:["LOCKED",v.who+" buzzed first"],out:["WAIT","Your team had its turn"]}[v.st];
@@ -170,7 +195,7 @@ function draw(v){
     b.onclick=()=>{b.disabled=true;b.classList.add("sent");answer("pass")};
   }
   if(v.v==="draw")sketch(v);
-  if(!["wait","pick","text","buzz","mash","draw","hot"].includes(v.v)){ /* the TV has a newer game than this page knows */
+  if(!["wait","pick","text","buzz","mash","draw","hot","dial"].includes(v.v)){ /* the TV has a newer game than this page knows */
     m.innerHTML=`<div class="mid"><div class="em">🔄</div><h2>One quick refresh</h2><p class="sub">The game was updated. Tap below to catch up.</p><p><button class="go" id="fresh">Refresh</button></p></div>`;$("fresh").onclick=()=>location.reload()}
 }
 function sketch(v){
