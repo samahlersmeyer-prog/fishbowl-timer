@@ -173,9 +173,11 @@ function deal(key,list,n){
 }
 const norm=s=>s.toLowerCase().normalize("NFD").replace(/[^a-z0-9 ]/g,"").replace(/^(a|an|the) /,"").replace(/\s+/g," ").trim();
 /* close spelling counts: none for words up to 4 letters, one slip up to 7, two from 8. Plurals always count. */
+const LIST=new Set(WORDS.map(w=>norm(w).replace(/ /g,"")));
 function spelled(guess,word){
   const g=norm(guess).replace(/ /g,""),t=norm(word).replace(/ /g,"");
   if(g===t+"s"||g+"s"===t)return true;
+  if(g!==t&&LIST.has(g))return false; /* "horse" is not a close spelling of "house": it is another word on the list */
   let row=[...Array(t.length+1).keys()]; /* edit distance, one row at a time */
   for(let i=1;i<=g.length;i++){const next=[i];for(let j=1;j<=t.length;j++)next[j]=Math.min(next[j-1]+1,row[j]+1,row[j-1]+(g[i-1]!==t[j-1]));row=next}
   return row[t.length]<=(t.length<5?0:t.length<8?1:2);
