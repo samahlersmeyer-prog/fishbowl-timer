@@ -35,7 +35,13 @@ p{margin:0;color:var(--mute)}
 .tiles small{display:block;font:800 clamp(14px,2.1vh,24px)/1.3 Archivo,sans-serif;margin-top:6px}
 .tiles .no{opacity:.55}.tiles .yes{outline:6px solid #fff;animation:yes .28s cubic-bezier(.34,1.56,.64,1)}.tiles>div{position:relative}.tiles .yes::after{content:"✓";position:absolute;top:.35em;right:.6em;font-family:Archivo,sans-serif;font-weight:800}@keyframes yes{50%{transform:scale(1.05)}}
 .tiles:not(.many)>div::before{margin-right:.45em;opacity:.9;font-family:Archivo,sans-serif;font-weight:800}.tiles:not(.many)>.c0::before{content:"▲"}.tiles:not(.many)>.c1::before{content:"◆"}.tiles:not(.many)>.c2::before{content:"●"}.tiles:not(.many)>.c3::before{content:"■"}
-.next{color:var(--mute);margin-top:1.6vh}header button.hot{background:var(--gold);color:#2a0a14}
+.next{color:var(--mute);margin-top:1.6vh}
+.wall{display:grid;grid-template-columns:repeat(var(--c),1fr);gap:1.6vh 1.1vw;width:min(94vw,calc(var(--c)*var(--w)));margin-top:1vh}
+.wall figure{margin:0;position:relative;animation:hang .35s cubic-bezier(.2,.8,.2,1) both}@keyframes hang{from{opacity:0;transform:translateY(-18px) rotate(-2deg)}}
+.wall figure canvas,body.crowd .wall figure canvas{display:block;width:100%;height:auto;max-width:none;aspect-ratio:4/3;box-sizing:border-box;background:#fff;border:.7vh solid #b8862b;border-radius:8px;box-shadow:0 8px 22px #0009}
+.wall b{position:absolute;top:-1vh;left:-.6vw;min-width:2.1em;height:2.1em;border-radius:99px;background:var(--gold);color:#2a0a14;font:800 clamp(16px,3.2vh,34px)/2.1em Archivo,sans-serif;text-align:center;box-shadow:0 3px 10px #0008}
+.wall figcaption{font:800 clamp(12px,2vh,22px)/1.3 Archivo,sans-serif;min-height:1.3em;margin-top:.6vh;overflow-wrap:anywhere}.wall figcaption i{font-style:normal;color:var(--gold);white-space:nowrap}.wall figcaption .ic{width:1.5em;height:1.5em}
+.wall .win canvas{border-color:#fff;box-shadow:0 0 0 .6vh var(--gold),0 8px 30px #000}header button.hot{background:var(--gold);color:#2a0a14}
 .c0{background:#c62839}.c1{background:#1f62c4}.c2{background:#b26a00}.c3{background:#23803a}.cx{background:#5c1428}
 canvas{background:#fff;border-radius:18px;height:min(58vh,66vw);aspect-ratio:4/3;max-width:94vw}
 #feed{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;min-height:2.2em;max-width:94vw;max-height:4.8em;overflow:hidden}#feed span{background:#ffffff14;border-radius:99px;padding:2px 14px}#feed .hit{background:#23803a}
@@ -72,6 +78,7 @@ body.live main,body.live #bar{padding-right:max(7vw,56px)}body.live :is(.tiles,.
 .tiles.many{grid-template-columns:repeat(3,1fr);gap:1vh}.tiles.many div{font-size:clamp(15px,2.5vh,32px);padding:1vh 1vw}.tiles.many small{font-size:clamp(12px,1.7vh,20px);margin-top:2px}
 .tiles small.tight{font-size:clamp(13px,1.8vh,20px)}.tiles small.tight .ic{width:1.3em;height:1.3em}
 h2.long{font-size:clamp(20px,3.6vh,44px);max-width:32em}
+@media(min-width:900px){.menu.g3{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.menu.g3 button{gap:10px;padding:8px 10px 8px 8px;font-size:clamp(15px,2.4vh,25px)}.menu.g3 .ic,body.crowd .menu.g3 .ic{width:clamp(52px,10vh,112px);height:clamp(52px,10vh,112px)}}
 body.crowd .menu{margin-top:1vh;gap:8px}body.crowd .menu .ic{width:clamp(48px,9.5vh,110px);height:clamp(48px,9.5vh,110px)}body.crowd canvas{height:min(50vh,66vw)}body.crowd .r1 .blk{height:18vh}
 body.crowd .card .ic{width:11vh;height:11vh}body.crowd .card:has(~.rules~ol.stand) .ic{width:9vh;height:9vh}body.crowd .count{font-size:11vh}body.crowd ol.stand{gap:.5vh}body.crowd ol.stand li{padding:.2vh 2vw;font-size:2.5vh}
 .pl .ic{width:1.9em;height:1.9em;margin-left:-10px;vertical-align:-.6em}.tiles small .ic,.lane .ic{width:1.6em;height:1.6em}
@@ -84,7 +91,7 @@ body.crowd .card .ic{width:11vh;height:11vh}body.crowd .card:has(~.rules~ol.stan
 #snow i{position:absolute;top:-12px;width:7px;height:7px;border-radius:50%;background:#fff;opacity:.45;animation:snow 16s linear infinite}
 @keyframes snow{to{transform:translate(5vw,105vh)}}@keyframes fade{50%{opacity:.08}}@keyframes show{from{opacity:0}}
 @media(max-width:760px){header{flex-wrap:wrap}.tools button,.tools a.b{font-size:14px;padding:0 10px}.lobby{grid-template-columns:1fr}.qr{width:min(260px,70vw);margin:auto}}
-@media(prefers-reduced-motion:reduce){.in{animation:none}.tiles .yes{animation:none}.lane i,button{transition:none}.count span{animation:show .35s}.sus .tiles div{animation:none;opacity:.7}.podium>div{transform:none;transition:opacity .4s}
+@media(prefers-reduced-motion:reduce){.in{animation:none}.wall figure{animation:none}.tiles .yes{animation:none}.lane i,button{transition:none}.count span{animation:show .35s}.sus .tiles div{animation:none;opacity:.7}.podium>div{transform:none;transition:opacity .4s}
 #confetti i{top:var(--y);animation:fade 2s ease 2}#snow i{top:var(--y);animation:fade 6s ease-in-out infinite}}
 </style>
 </head>
@@ -97,8 +104,8 @@ body.crowd .card .ic{width:11vh;height:11vh}body.crowd .card:has(~.rules~ol.stan
 <div id="pm" role="dialog" aria-labelledby="pmn" hidden><b id="pmn"></b><button data-m="host">Make host</button><button data-m="remove">Remove player</button><button data-m="close">Close</button></div>
 <button id="go">Tap to start the party<small>Put this page on the TV. Everyone plays on their own phone, no app needed.</small></button>
 <script src="vendor/qrcode.js"></script>
-<script src="party.js?v=9"></script>
-<script src="party-content.js?v=9"></script>
+<script src="party.js?v=10"></script>
+<script src="party-content.js?v=10"></script>
 <script>
 const $=id=>document.getElementById(id),st=$("st"),esc=Party.esc;
 const COL=["#111111","#d32f2f","#1565c0","#2e7d32","#f9a825","#8d5524","#ffffff"];
@@ -347,6 +354,49 @@ async function likely(){
     await hold(6,{show:false});
   }
 }
+/* Gallery Night: everyone draws the same thing at once, then the room votes for a favorite.
+   Phones send their lines in small numbered batches (a slow trickle, so a full room fits through the relay) and the TV paints only at the reveal. */
+async function gallery(rounds=3){
+  const qs=deal("gallery",PROMPTS,rounds);
+  for(let i=0;i<qs.length;i++){
+    const q=qs[i],ps=room.live().filter(p=>!p.away),art=new Map(ps.map(p=>[p,{segs:[],n:0}]));
+    if(ps.length<2)return;
+    stage(`<p>Picture ${i+1} of ${qs.length}. Everybody draws!</p><h2>Draw <em>${esc(q)}</em></h2><p class="next">Draw on your phone. Funny beats fancy.</p>`);
+    speak("Everybody draw "+q+".");
+    const T=60,end=Date.now()+T*1000;
+    ps.forEach(p=>room.view(p,{v:"draw",word:q,solo:1,end,secs:T}));
+    room.live().filter(p=>!art.has(p)).forEach(p=>say(p,"🎨","Everyone is drawing","You're in on the next one"));
+    const lines=L=>Array.isArray(L)&&L.length<=80&&L.every(l=>Array.isArray(l)&&COL[l[0]]&&l.length>=3&&l.length<=2001&&l.every(Number.isFinite))&&L.reduce((t,l)=>t+l.length,0)<=4400;
+    const piece=m=>!m||typeof m!=="object"?null:m.clear?{clear:1}:lines(m.L)?{L:m.L}:Array.isArray(m.p)&&lines([[m.c,...m.p]])?{L:[[m.c,...m.p]]}:null; /* the last form is a phone still on the old page */
+    const input=(p,m)=>{const a=art.get(p);if(!a||!m||typeof m!=="object"||!Number.isInteger(m.s)||m.s<1||m.s>30000||a.segs[m.s])return;
+      const g=piece(m);if(!g)return;a.segs[m.s]=g;
+      if(m.s>1&&!a.segs[m.s-1]){const b=piece(m.b);if(b)a.segs[m.s-1]=b}}; /* each batch carries the one before it, in case that one was lost */
+    await hold(T,{input});
+    ps.forEach(p=>p.on&&say(p,"🎨","Pens down!","Look at the TV"));
+    stage(`<h2>Pens down!</h2><p>Hanging the pictures…</p>`);sfx("drum");
+    await hold(3,{show:false,input}); /* the last lines are still arriving */
+    const paint=a=>{const c=document.createElement("canvas");c.width=500;c.height=375;const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,500,375);x.scale(.5,.5);
+      let from=0;for(let k=a.segs.length-1;k>0;k--)if(a.segs[k]&&a.segs[k].clear){from=k;break}
+      for(let k=from+1;k<a.segs.length;k++){const g=a.segs[k];if(!g||!g.L)continue;
+        for(const l of g.L){a.n++;x.strokeStyle=COL[l[0]];x.lineWidth=l[0]===6?46:14;x.lineCap=x.lineJoin="round";x.beginPath();x.moveTo(l[1],l[2]);for(let j=3;j<l.length-1;j+=2)x.lineTo(l[j],l[j+1]);if(l.length<5)x.lineTo(l[1]+.1,l[2]);x.stroke()}}
+      return c};
+    const show=shuffle(ps.filter(inRoom)).map(p=>({p,cv:paint(art.get(p))})).filter(s=>art.get(s.p).n);
+    if(show.length<2){stage(`<h2>Not enough pictures that time</h2><p>Let's try another one.</p>`);await hold(4,{show:false});continue}
+    const cols=show.length>3?Math.ceil(show.length/2):show.length;
+    const wall=h=>{stage(`${h}<div class="wall" style="--c:${cols};--w:${show.length>3?"30vh":"46vh"}">${show.map((s,k)=>`<figure style="animation-delay:${k*120}ms"><b>${k+1}</b><figcaption></figcaption></figure>`).join("")}</div>`);
+      st.querySelectorAll(".wall figure").forEach((f,k)=>f.insertBefore(show[k].cv,f.firstChild))};
+    wall(`<h2>Tap your favorite</h2><p>${esc(q)}. You can't pick your own.</p>`);speak("Tap your favorite picture.");
+    const mine=p=>show.map((s,k)=>k).filter(k=>show[k].p!==p);
+    const got=await ask(everyone(),p=>({v:"pick",q:"Tap your favorite",sub:"Match the number on the TV",opts:mine(p).map(k=>({t:"Picture "+(k+1)}))}),30,(d,p)=>{const k=mine(p)[d];return Number.isInteger(d)&&k!==undefined?k:undefined});
+    const n=show.map((s,k)=>[...got].filter(([p,g])=>g.a===k&&inRoom(p)).length),max=Math.max(...n),top=show.filter((s,k)=>max&&n[k]===max);
+    wall(`<h2 class="${top.length>4?"long":""}">${top.length?`<em>${top.map(s=>who(s.p)).join(" & ")}</em> ${top.length>1?"tie!":"wins this one!"}`:"No votes that time"}</h2>`);
+    st.querySelectorAll(".wall figure").forEach((f,k)=>{f.classList.toggle("win",!!max&&n[k]===max);f.querySelector("figcaption").innerHTML=`${who(show[k].p)} <i>${n[k]} vote${n[k]===1?"":"s"}</i>`});
+    sfx("good");speak(top.length?top.map(s=>s.p.name).join(" and ")+(top.length>1?" tie!":" wins this one!"):"No votes.");
+    concerned(got,new Map(show.map(s=>[s.p,1]))).forEach(p=>{const k=show.findIndex(s=>s.p===p);
+      if(k>=0&&n[k]){give(p,n[k]*300);say(p,max&&n[k]===max?"🏆":"🎨",n[k]+" vote"+(n[k]===1?"":"s")+"!","+"+n[k]*300)}else say(p,"🎨",k>=0?"Nice drawing!":"Good eye","Look at the TV")});
+    await hold(9,{show:false});
+  }
+}
 async function spotlight({laps=room.live().length<=5?2:1,max=Infinity,mix}={}){
   let n=0;
   for(let l=0;l<laps;l++)for(const d of shuffle(room.live())){
@@ -414,7 +464,9 @@ const GAMES=[
   {t:"🌟 Spotlight",s:"How well do you know each other?",min:3,run:()=>spotlight(),
    r:["One player secretly answers a question about themselves.", "Everyone else guesses what they picked.", "500 for a right guess. The spotlight player scores for everyone who knows them."]},
   {t:"🚦 Red Light Dash",s:"Tap race, no reading needed",min:1,run:()=>dash(),
-   r:["Tap as fast as you can while the light is green.", "Stop on red, or you slide back.", "Three races. First three to the finish score 500, 300 and 200."]}];
+   r:["Tap as fast as you can while the light is green.", "Stop on red, or you slide back.", "Three races. First three to the finish score 500, 300 and 200."]},
+  {t:"🎨 Gallery Night",s:"Everybody draws at once, vote for the best",min:3,run:()=>gallery(),
+   r:["Everyone draws the same thing on their phone, all at once.", "Then every picture goes up on the TV and you tap your favorite.", "Each vote for your picture is 300 points. Funny beats fancy."]}];
 
 /* ---- show pieces ---- */
 const ranked=()=>room.players.filter(p=>!p.host&&p.gs>0).sort((a,b)=>b.gs-a.gs);
@@ -511,7 +563,7 @@ function lobby(){
   const l=room.live();
   st.innerHTML=`<div class="lobby"><div><div class="qr">${room.qr()}</div><div class="code">${esc(room.code)}</div></div>
    <div><h2>${l.length?"Pick a game":"Scan to join"}</h2><p>${room.error?esc(room.error):!room.ready?"Starting the phone link…":l.length?who(boss||l[0])+" is the host and picks on their phone, or click a game here. Click a name below to change the host.":"Point your phone's camera at the square, tap the link and type your name."}</p>
-   <div class="menu">${GAMES.map((g,i)=>`<button data-g="${i}">${Party.deco(g.t.split(" ")[0])}<span>${g.t.slice(g.t.indexOf(" ")+1)}<small>${l.length<g.min?`Needs ${g.min} player${g.min>1?"s":""}`:g.s}</small></span></button>`).join("")}</div></div></div>`;
+   <div class="menu g3">${GAMES.map((g,i)=>`<button data-g="${i}">${Party.deco(g.t.split(" ")[0])}<span>${g.t.slice(g.t.indexOf(" ")+1)}<small>${l.length<g.min?`Needs ${g.min} player${g.min>1?"s":""}`:g.s}</small></span></button>`).join("")}</div></div></div>`;
 }
 const menuView=()=>({v:"pick",loose:1,q:"You pick the game",opts:GAMES.map(g=>({t:g.t,s:room.live().length<g.min?`Needs ${g.min} player${g.min>1?"s":""}`:g.s}))});
 /* the boss (first phone in, or whoever the TV picks) chooses games and can skip or quit.
