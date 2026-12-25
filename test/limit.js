@@ -1,0 +1,2 @@
+/* make the local test relay behave like the real one: each client may publish 10 messages per second, the rest vanish */
+module.exports=a=>{const win=new Map();let drops=0;a.authorizePublish=(client,packet,cb)=>{if(client){const now=Date.now(),l=(win.get(client.id)||[]).filter(t=>now-t<1000);if(l.length>=10){packet.topic="dropped/"+client.id;drops++}else l.push(now);win.set(client.id,l)}cb(null)};process.on("exit",()=>console.log("relay dropped",drops,"messages"))};

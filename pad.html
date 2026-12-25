@@ -19,7 +19,9 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;gap:14px;padding:6px
 main>.mid{margin:auto;text-align:center;width:100%}
 h1,h2{font:400 clamp(24px,7.4vw,38px)/1.12 "Alfa Slab One",Georgia,serif;margin:0;text-align:center;text-wrap:balance;overflow-wrap:anywhere}
 h1{color:var(--gold)}.em{font-size:72px;line-height:1.1}
-.sub{color:var(--mute);text-align:center;margin:6px 0 0}
+.sub{color:var(--mute);text-align:center;margin:6px 0 0}.sub.pts{color:var(--gold);font:400 40px/1.1 "Alfa Slab One",Georgia,serif;margin-top:10px}
+#tm{height:8px;margin:0 16px;border-radius:9px;background:#ffffff1f;overflow:hidden}#tm i{display:block;height:100%;background:var(--gold);transform-origin:left;border-radius:9px}#tm.low i{background:#ff6b5e}
+@media(prefers-reduced-motion:no-preference){main>*{animation:vin .15s ease-out}.mid .em{animation:pop .2s cubic-bezier(.34,1.56,.64,1)}}@keyframes vin{from{opacity:0}}@keyframes pop{from{transform:scale(.8)}}
 button{font:800 18px Archivo,system-ui,sans-serif;color:var(--ink);background:#ffffff1a;border:1px solid var(--line);border-radius:14px;min-height:54px;padding:10px 16px;touch-action:manipulation;user-select:none;-webkit-user-select:none;transition:transform .12s;cursor:pointer}
 button:active{transform:scale(.96)}
 button.go{background:var(--gold);color:#2a0a14;border:0;width:100%;min-height:60px;font-size:21px}
@@ -39,6 +41,8 @@ fieldset{border:0;margin:0;padding:0;min-width:0}legend{font-weight:800;padding:
 .opts{display:grid;gap:10px;flex:1;grid-auto-rows:minmax(58px,auto);align-content:center}
 .opts button{font-size:20px;text-align:left;display:flex;align-items:center;gap:12px;overflow-wrap:anywhere;width:100%}
 .opts button small{display:block;font-weight:600;font-size:14px;opacity:.85}
+.opts.many{grid-template-columns:1fr 1fr;gap:8px;grid-auto-rows:minmax(52px,auto)}.opts.many button{font-size:16px;padding:8px 10px;gap:8px;min-height:52px}.opts.many .ic{width:34px;height:34px;margin-right:2px}.opts.many small{font-size:12px;line-height:1.2}
+.opts :is(.c0,.c1,.c2,.c3)::before{font-size:17px;opacity:.9;flex:none}.opts .c0::before{content:"▲"}.opts .c1::before{content:"◆"}.opts .c2::before{content:"●"}.opts .c3::before{content:"■"}
 .opts button.sel{outline:5px solid #fff;outline-offset:-1px}.opts.done button:not(.sel){opacity:.35}
 .c0{background:#c62839!important}.c1{background:#1f62c4!important}.c2{background:#b26a00!important}.c3{background:#23803a!important}
 #buzz{flex:1;min-height:240px;border-radius:32px;border:8px solid #fff4e6;font:400 clamp(40px,15vw,84px)/1 "Alfa Slab One",Georgia,serif;background:#c62020;color:#fff}
@@ -51,6 +55,7 @@ canvas{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;back
 #react{display:flex;gap:6px;justify-content:center;padding:4px 12px 2px}#react button{flex:1;max-width:58px;min-height:48px;padding:0;font-size:26px;border-radius:99px}
 #react button.hit{animation:hit .25s ease-out}@keyframes hit{40%{transform:translateY(-10px) scale(1.25)}}
 #ctl{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:8px 16px 12px}
+.pal .w{margin-left:14px}.pal .w.hot{background:var(--gold);color:#2a0a14}
 #ctl button{min-height:46px;font-size:15px}#ctl button.hot{background:var(--gold);color:#2a0a14}
 #log{list-style:none;margin:0;padding:0;text-align:center;color:var(--mute)}
 @media(prefers-reduced-motion:reduce){#react button.hit{animation:none;background:var(--gold)}button{transition:none}}
@@ -58,12 +63,14 @@ canvas{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;back
 </head>
 <body>
 <div id="top" hidden><span id="who"></span><span id="net" role="status"></span></div>
+<div id="tm" hidden aria-hidden="true"><i></i></div>
 <main id="m"></main>
 <div id="react" hidden role="group" aria-label="Send a reaction to the TV"></div>
 <div id="ctl"></div>
-<script src="party.js?v=8"></script>
+<script src="party.js?v=9"></script>
 <script>
 const $=id=>document.getElementById(id),m=$("m"),esc=Party.esc;
+document.addEventListener("touchstart",()=>{},{passive:true}); /* makes :active press states fire in iPhone Safari */
 const COL=["#111111","#d32f2f","#1565c0","#2e7d32","#f9a825","#8d5524","#ffffff"],CN=["Black","Red","Blue","Green","Yellow","Brown","Eraser"];
 let link=null,flush=null,again=null,me=0,ctl=[],sure=0;
 const store=(k,v)=>{try{if(v==null)return localStorage.getItem(k)||"";localStorage.setItem(k,v)}catch(e){return ""}};
@@ -73,7 +80,7 @@ function form(err){
   const r=(new URLSearchParams(location.search).get("r")||"").toUpperCase().replace(/[^A-Z]/g,"").slice(0,4);
   m.innerHTML=`<form class="mid"><h1>Your phone is the controller</h1>
    <label ${r?"hidden":""}>Code on the TV<input id="code" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" value="${esc(r)}"></label>
-   <label>Your name<input id="name" maxlength="14" autocomplete="given-name" spellcheck="false" enterkeyhint="go" value="${esc(store("party-name"))}"></label>
+   <label>Your name<input id="name" maxlength="14" autocomplete="given-name" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="go" value="${esc(store("party-name"))}"></label>
    <fieldset><legend>Pick your face</legend><div class="avs">${Party.AV.map(([e,l])=>`<button type="button" data-av="${e}" aria-label="${l}" aria-pressed="false">${Party.deco(e)}</button>`).join("")}</div></fieldset>
    <p class="err" role="alert">${esc(err||"")}</p><button class="go">Join the game</button></form>`;
   let av=store("party-av");if(!Party.AV.some(a=>a[0]===av))av=Party.AV[Math.floor(Math.random()*Party.AV.length)][0];
@@ -110,27 +117,36 @@ $("ctl").onclick=e=>{const b=e.target.closest("button");if(!b||!link)return;cons
   if(id==="quit"){sure=setTimeout(()=>{sure=0;paintCtl()},5000);paintCtl();return}
   if(id==="yes"||id==="keep"){clearTimeout(sure);sure=0;paintCtl();if(id==="yes")link.ctl("quit");return}
   link.ctl(id)};
-const wait=v=>{m.innerHTML=`<div class="mid${v.rules?" how":""}"><div class="em">${Party.deco(v.emoji||"📺")}</div><h2>${esc(v.msg)}</h2>${v.rules?v.rules.map(r=>`<p class="rule">${esc(r)}</p>`).join(""):v.sub?`<p class="sub">${esc(v.sub)}</p>`:""}</div>`};
+const wait=v=>{m.innerHTML=`<div class="mid${v.rules?" how":""}"><div class="em">${Party.deco(v.emoji||"📺")}</div><h2>${esc(v.msg)}</h2>${v.rules?v.rules.map(r=>`<p class="rule">${esc(r)}</p>`).join(""):v.sub?`<p class="sub${/^\+\d/.test(v.sub)?" pts":""}">${esc(v.sub)}</p>`:""}</div>`};
 const head=v=>`${v.q?`<h2>${esc(v.q)}</h2>`:""}${v.sub?`<p class="sub">${esc(v.sub)}</p>`:""}`;
-/* The relay can drop a message. An answer is sent up to twice more while its question is still up;
-   the TV ignores repeats. A new view cancels this. */
+/* The relay can drop a message, and a phone can be mid-reconnect. An answer is sent again every few seconds
+   while its question is still up; the TV ignores repeats. A new view cancels this. */
 function answer(d){
-  clearInterval(again);link.send(d);let n=2;
+  clearInterval(again);link.send(d);let n=16;
   again=setInterval(()=>{if(link)link.send(d);if(!--n)clearInterval(again)},2500);
+}
+/* the same countdown the TV shows, run on the phone from the time left when the screen was sent */
+let tmA=null,tmT=0;
+function clock(v){
+  const el=$("tm"),i=el.firstChild;if(tmA)tmA.cancel();clearTimeout(tmT);el.classList.remove("low");
+  const ok=v.left>0&&v.secs>0&&i.animate;el.hidden=!ok;if(!ok)return;
+  tmA=i.animate([{transform:`scaleX(${Math.min(1,v.left/(v.secs*1000))})`},{transform:"scaleX(0)"}],{duration:v.left,easing:"linear",fill:"forwards"});
+  tmT=setTimeout(()=>el.classList.add("low"),Math.max(0,v.left-5000));
 }
 function draw(v){
   $("react").hidden=v.v==="mash"||v.v==="draw"; /* no stray taps while racing or drawing */
-  clearInterval(flush);flush=null;clearInterval(again);m.scrollTop=0;
+  clearInterval(flush);flush=null;clearInterval(again);m.scrollTop=0;clock(v);
   if(v.v==="wait")wait(v);
   if(v.v==="pick"){
-    m.innerHTML=head(v)+`<div class="opts">${v.opts.map((o,i)=>`<button data-i="${i}" class="${v.col?"c"+i%4:""}"><span>${Party.deco(o.t)}${o.s?`<small>${esc(o.s)}</small>`:""}</span></button>`).join("")}</div>`;
+    const many=v.opts.length>5&&v.opts.every(o=>String(o.t).length<=24);/* long lists go two across so nothing hides below the fold */
+    m.innerHTML=head(v)+`<div class="opts${many?" many":""}">${v.opts.map((o,i)=>`<button data-i="${i}" class="${v.col?"c"+i%4:""}"><span>${Party.deco(o.t)}${o.s?`<small>${esc(o.s)}</small>`:""}</span></button>`).join("")}</div>`;
     const o=m.querySelector(".opts");o.onclick=e=>{const b=e.target.closest("button");if(!b||o.classList.contains("done"))return;o.classList.add("done");b.classList.add("sel");b.setAttribute("aria-pressed","true");answer(+b.dataset.i)};
   }
   if(v.v==="text"){
     m.innerHTML=head(v)+`<form><input maxlength="${+v.max||60}" autocomplete="off" aria-label="${esc(v.q)}" enterkeyhint="send"><p class="err" role="alert"></p><button class="go">${esc(v.btn||"Send")}</button></form><ul id="log"></ul>`;
     const f=m.querySelector("form"),inp=f.querySelector("input");inp.focus();
     f.onsubmit=e=>{e.preventDefault();const t=inp.value.trim();if(!t){f.querySelector(".err").textContent="Type something first.";return}
-      f.querySelector(".err").textContent="";if(v.multi){link.send(t);inp.value="";inp.focus();$("log").insertAdjacentHTML("afterbegin",`<li>${esc(t)}</li>`)}else answer(t)};
+      f.querySelector(".err").textContent="";if(v.multi){link.send(t);inp.value="";inp.focus();$("log").insertAdjacentHTML("afterbegin",`<li>${esc(t)}</li>`)}else{answer(t);inp.readOnly=true;const b=f.querySelector(".go");b.textContent="Sent ✓";b.disabled=true}};
   }
   if(v.v==="buzz"){
     const L={open:["BUZZ",v.team],mine:["YOU'RE IN!","Say your answer"],lock:["LOCKED",v.who+" buzzed first"],out:["WAIT","Your team had its turn"]}[v.st];
@@ -145,6 +161,8 @@ function draw(v){
     flush=setInterval(()=>{if(n){link.send(n);n=0}},150);
   }
   if(v.v==="draw")sketch(v);
+  if(!["wait","pick","text","buzz","mash","draw"].includes(v.v)){ /* the TV has a newer game than this page knows */
+    m.innerHTML=`<div class="mid"><div class="em">🔄</div><h2>One quick refresh</h2><p class="sub">The game was updated. Tap below to catch up.</p><p><button class="go" id="fresh">Refresh</button></p></div>`;$("fresh").onclick=()=>location.reload()}
 }
 function sketch(v){
   m.innerHTML=`<h2>Draw: ${esc(v.word)}</h2><canvas width="1000" height="750" aria-label="Drawing area"></canvas><div class="pal">${COL.map((c,i)=>`<button style="background:${c}" data-c="${i}" aria-label="${CN[i]}" aria-pressed="${!i}">${i===6?"🧽":""}</button>`).join("")}<button class="w" data-x>Clear</button></div>`;
@@ -162,7 +180,9 @@ function sketch(v){
   flush=setInterval(()=>{if(!todo.length&&on&&(pts.length>1||!sent)){sent=1;send()}
     if(todo.length>40)todo.splice(0,todo.length-40);const t=todo.shift();if(t)t[0]<0?(link.send({clear:1,s:++seq}),prev=null):post(t[0],t[1])},130);
   m.querySelector(".pal").onclick=e=>{const b=e.target.closest("button");if(!b)return;
-    if(b.dataset.x!=null){x.clearRect(0,0,1000,750);pts=[];todo.length=0;todo.push([-1]);return}
+    if(b.dataset.x!=null){ /* Clear takes a second tap: it wipes the TV too */
+      if(!b.classList.contains("hot")){b.classList.add("hot");b.textContent="Tap again";setTimeout(()=>{b.classList.remove("hot");b.textContent="Clear"},3000);return}
+      b.classList.remove("hot");b.textContent="Clear";x.clearRect(0,0,1000,750);pts=[];todo.length=0;todo.push([-1]);return}
     col=+b.dataset.c;m.querySelectorAll("[data-c]").forEach(k=>k.setAttribute("aria-pressed",k===b))};
 }
 function stroke(x,c,w,p){x.strokeStyle=c;x.lineWidth=w;x.lineCap=x.lineJoin="round";x.beginPath();x.moveTo(p[0],p[1]);for(let i=2;i<p.length;i+=2)x.lineTo(p[i],p[i+1]);if(p.length<=2)x.lineTo(p[0]+.1,p[1]);x.stroke()}
