@@ -34,6 +34,7 @@ fieldset{border:0;margin:0;padding:0;min-width:0}legend{font-weight:800;padding:
 .avs button{position:relative;min-height:48px;padding:0;font-size:28px;border:4px solid transparent;border-radius:50%}
 .avs button[aria-pressed=true]{border-color:var(--gold);background:#ffffff33}
 .avs button[aria-pressed=true]::after{content:"✓";position:absolute;top:-6px;right:-4px;width:19px;height:19px;border-radius:50%;background:var(--gold);color:#2a0a14;font:800 13px/19px Archivo,sans-serif}
+.how .em .ic{display:block;width:88px;height:88px;margin:0 auto 10px}.rule{background:#ffffff14;border-radius:12px;padding:10px 12px;margin:10px 0 0;text-align:center;text-wrap:balance}
 .err{color:#ff9d8e;font-weight:700;min-height:1.4em;margin:0;text-align:center}
 .opts{display:grid;gap:10px;flex:1;grid-auto-rows:minmax(58px,auto);align-content:center}
 .opts button{font-size:20px;text-align:left;display:flex;align-items:center;gap:12px;overflow-wrap:anywhere;width:100%}
@@ -60,14 +61,14 @@ canvas{background:#fff;border-radius:14px;width:100%;aspect-ratio:4/3;touch-acti
 <main id="m"></main>
 <div id="react" hidden role="group" aria-label="Send a reaction to the TV"></div>
 <div id="ctl"></div>
-<script src="party.js?v=6"></script>
+<script src="party.js?v=7"></script>
 <script>
 const $=id=>document.getElementById(id),m=$("m"),esc=Party.esc;
 const COL=["#111111","#d32f2f","#1565c0","#2e7d32","#f9a825","#8d5524","#ffffff"],CN=["Black","Red","Blue","Green","Yellow","Brown","Eraser"];
-let link=null,flush=null,me=0,ctl=[],sure=0;
+let link=null,flush=null,again=null,me=0,ctl=[],sure=0;
 const store=(k,v)=>{try{if(v==null)return localStorage.getItem(k)||"";localStorage.setItem(k,v)}catch(e){return ""}};
 function form(err){
-  clearInterval(flush);ctl=[];
+  clearInterval(flush);clearInterval(again);ctl=[];
   $("top").hidden=$("react").hidden=true;paintCtl();
   const r=(new URLSearchParams(location.search).get("r")||"").toUpperCase().replace(/[^A-Z]/g,"").slice(0,4);
   m.innerHTML=`<form class="mid"><h1>Your phone is the controller</h1>
@@ -109,21 +110,27 @@ $("ctl").onclick=e=>{const b=e.target.closest("button");if(!b||!link)return;cons
   if(id==="quit"){sure=setTimeout(()=>{sure=0;paintCtl()},5000);paintCtl();return}
   if(id==="yes"||id==="keep"){clearTimeout(sure);sure=0;paintCtl();if(id==="yes")link.ctl("quit");return}
   link.ctl(id)};
-const wait=v=>{m.innerHTML=`<div class="mid"><div class="em">${Party.deco(v.emoji||"📺")}</div><h2>${esc(v.msg)}</h2>${v.sub?`<p class="sub">${esc(v.sub)}</p>`:""}</div>`};
+const wait=v=>{m.innerHTML=`<div class="mid${v.rules?" how":""}"><div class="em">${Party.deco(v.emoji||"📺")}</div><h2>${esc(v.msg)}</h2>${v.rules?v.rules.map(r=>`<p class="rule">${esc(r)}</p>`).join(""):v.sub?`<p class="sub">${esc(v.sub)}</p>`:""}</div>`};
 const head=v=>`${v.q?`<h2>${esc(v.q)}</h2>`:""}${v.sub?`<p class="sub">${esc(v.sub)}</p>`:""}`;
+/* The relay can drop a message. An answer is sent up to twice more while its question is still up;
+   the TV ignores repeats. A new view cancels this. */
+function answer(d){
+  clearInterval(again);link.send(d);let n=2;
+  again=setInterval(()=>{if(link)link.send(d);if(!--n)clearInterval(again)},2500);
+}
 function draw(v){
   $("react").hidden=v.v==="mash"||v.v==="draw"; /* no stray taps while racing or drawing */
-  clearInterval(flush);flush=null;m.scrollTop=0;
+  clearInterval(flush);flush=null;clearInterval(again);m.scrollTop=0;
   if(v.v==="wait")wait(v);
   if(v.v==="pick"){
     m.innerHTML=head(v)+`<div class="opts">${v.opts.map((o,i)=>`<button data-i="${i}" class="${v.col?"c"+i%4:""}"><span>${Party.deco(o.t)}${o.s?`<small>${esc(o.s)}</small>`:""}</span></button>`).join("")}</div>`;
-    const o=m.querySelector(".opts");o.onclick=e=>{const b=e.target.closest("button");if(!b||o.classList.contains("done"))return;o.classList.add("done");b.classList.add("sel");b.setAttribute("aria-pressed","true");link.send(+b.dataset.i)};
+    const o=m.querySelector(".opts");o.onclick=e=>{const b=e.target.closest("button");if(!b||o.classList.contains("done"))return;o.classList.add("done");b.classList.add("sel");b.setAttribute("aria-pressed","true");answer(+b.dataset.i)};
   }
   if(v.v==="text"){
     m.innerHTML=head(v)+`<form><input maxlength="${+v.max||60}" autocomplete="off" aria-label="${esc(v.q)}" enterkeyhint="send"><p class="err" role="alert"></p><button class="go">${esc(v.btn||"Send")}</button></form><ul id="log"></ul>`;
     const f=m.querySelector("form"),inp=f.querySelector("input");inp.focus();
     f.onsubmit=e=>{e.preventDefault();const t=inp.value.trim();if(!t){f.querySelector(".err").textContent="Type something first.";return}
-      f.querySelector(".err").textContent="";link.send(t);if(v.multi){inp.value="";inp.focus();$("log").insertAdjacentHTML("afterbegin",`<li>${esc(t)}</li>`)}};
+      f.querySelector(".err").textContent="";if(v.multi){link.send(t);inp.value="";inp.focus();$("log").insertAdjacentHTML("afterbegin",`<li>${esc(t)}</li>`)}else answer(t)};
   }
   if(v.v==="buzz"){
     const L={open:["BUZZ",v.team],mine:["YOU'RE IN!","Say your answer"],lock:["LOCKED",v.who+" buzzed first"],out:["WAIT","Your team had its turn"]}[v.st];
