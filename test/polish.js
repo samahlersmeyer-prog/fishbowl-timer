@@ -10,7 +10,7 @@ await T.goto("http://localhost:8000/party.html");await T.click("#go");await T.wa
 for(let i=0;i<N;i++){const c=await b.newContext({viewport:{width:375,height:667},hasTouch:true,isMobile:true});const p=await c.newPage();p.on("pageerror",e=>errs.push("P"+i+" "+e.message));await p.goto("http://localhost:8000/pad.html?r="+code);await p.fill("#name",["Sam","Max","Junie","Theo"][i]);await p.click("button.go");await p.waitForSelector("#top:not([hidden])",{timeout:20000});P.push(p)}
 await sl(1500);const S=n=>T.screenshot({path:`/tmp/t/z-${n}.png`}),PS=(p,n)=>p.screenshot({path:`/tmp/t/z-${n}.png`});
 const fit=()=>ev(()=>[document.documentElement.scrollHeight<=innerHeight+2&&document.documentElement.scrollWidth<=innerWidth,[...document.querySelectorAll(".menu button,.menu small,.menu button>span")].filter(e=>e.scrollWidth>e.clientWidth+1&&getComputedStyle(e).display!=="inline"||e.scrollHeight>e.clientHeight+1&&e.tagName==="BUTTON").length]);
-const tags=await ev(()=>GAMES.map(g=>g.x));ok(tags.length===17&&tags.every(x=>x&&x.length<=24),"every game has a short tag");
+const tags=await ev(()=>GAMES.map(g=>g.x));ok(tags.length===18&&tags.every(x=>x&&x.length<=24),"every game has a short tag");
 /* ---- tags ---- */
 ok(JSON.stringify((await T.locator(".menu small").allTextContents()).sort())===JSON.stringify([...tags].sort()),"TV tiles show the tags");
 ok(JSON.stringify((await P[0].locator(".opts button small").allTextContents()).sort())===JSON.stringify([...tags].sort()),"phone menu shows the tags");

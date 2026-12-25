@@ -15,10 +15,10 @@ await S("lobby0");await tvfit("lobby, nobody in");
 const P=[];for(let i=0;i<N;i++){const c=await b.newContext({viewport:{width:375,height:667},hasTouch:true,isMobile:true});const p=await c.newPage();watch(p,"P"+i);await p.goto("http://localhost:8000/pad.html?r="+code);await p.fill("#name",i===1?"<b>P1":"P"+i);await p.click("button.go");await p.waitForSelector("#top:not([hidden])",{timeout:20000});P.push(p)}
 await sl(1500);await S("lobby");await tvfit("lobby");
 /* menus */
-ok(await P[0].locator(".opts button").count()===17,"phone menu has 17 games");await PS(P[0],"menu");
+ok(await P[0].locator(".opts button").count()===18,"phone menu has 18 games");await PS(P[0],"menu");
 ok(await P[0].evaluate(()=>[...m.querySelectorAll(".opts button")].every(b=>b.offsetHeight>=48)),"menu tap targets are 48px or more");
 await P[0].evaluate(()=>m.scrollTop=9999);await sl(100);await PS(P[0],"menu-end");ok(await P[0].evaluate(()=>{const l=[...m.querySelectorAll(".opts button")].pop().getBoundingClientRect();return l.bottom<=m.getBoundingClientRect().bottom+1}),"last game can be scrolled into view");
-ok(await T.locator("[data-g]").count()===17,"TV lobby has 17 tiles");
+ok(await T.locator("[data-g]").count()===18,"TV lobby has 18 tiles");
 if(N===5){const extra=await ev(()=>{const keep=room.players.slice();for(let i=0;i<9;i++)room.players.push({id:"zz"+i,name:"Fake"+i,av:"🦊",num:100+i,score:0,on:true,ctl:[]});changed();return 1});await sl(600);await S("lobby14");await tvfit("lobby with 14");await ev(()=>{room.players=room.players.filter(p=>!p.id.startsWith("zz"));changed()});
  await T.setViewportSize({width:1920,height:1080});await sl(500);await S("lobby1080");ok(await ev(()=>document.documentElement.scrollHeight<=innerHeight+2),"lobby fits 1920x1080");await T.setViewportSize({width:1280,height:720});await sl(400)}
 const start=async t=>{await ev(t=>{seen.delete(t);const i=GAMES.findIndex(g=>g.t.includes(t));seen.delete(GAMES[i].t);play(i)},t);await sl(1800);await tvfit(t+" rules");await S(t.split(" ")[0]+"-rules");await PS(P[0],t.split(" ")[0]+"-rules");await ev(()=>W.finish())};

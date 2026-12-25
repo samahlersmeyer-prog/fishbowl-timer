@@ -26,6 +26,7 @@ button{font:800 18px Archivo,system-ui,sans-serif;color:var(--ink);background:#f
 button:active{transform:scale(.96)}
 button.go{background:var(--gold);color:#2a0a14;border:0;width:100%;min-height:60px;font-size:21px}
 button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+#two,#one{min-height:44px;font-size:15px;padding:6px 14px}#two{justify-self:center;margin-top:-6px}#second{display:grid;gap:8px;justify-items:center}#second label{width:100%}
 label{display:grid;gap:6px;font-weight:800;text-align:left}
 input{font:600 22px Archivo,sans-serif;width:100%;padding:14px;border-radius:12px;border:2px solid var(--line);background:#120307;color:var(--ink)}
 form{display:grid;gap:14px}
@@ -68,7 +69,7 @@ canvas{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;back
 #react button.hit{animation:hit .25s ease-out}@keyframes hit{40%{transform:translateY(-10px) scale(1.25)}}
 #ctl{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:8px 16px 12px}
 .pal .w{margin-left:14px}.pal .w.hot{background:var(--gold);color:#2a0a14}
-#ctl button{min-height:46px;font-size:15px}#ctl button.hot{background:var(--gold);color:#2a0a14}
+#ctl button{min-height:46px;font-size:14px;padding:6px 10px}#ctl button.hot{background:var(--gold);color:#2a0a14}
 #log{list-style:none;margin:0;padding:0;text-align:center;color:var(--mute)}
 @media(prefers-reduced-motion:reduce){#react button.hit{animation:none;background:var(--gold)}button{transition:none}}
 </style>
@@ -79,7 +80,7 @@ canvas{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;back
 <main id="m"></main>
 <div id="react" hidden role="group" aria-label="Send a reaction to the TV"></div>
 <div id="ctl"></div>
-<script src="party.js?v=13"></script>
+<script src="party.js?v=14"></script>
 <script>
 const $=id=>document.getElementById(id),m=$("m"),esc=Party.esc;
 document.addEventListener("touchstart",()=>{},{passive:true}); /* makes :active press states fire in iPhone Safari */
@@ -93,16 +94,24 @@ function form(err){
   m.innerHTML=`<form class="mid"><h1>Your phone is the controller</h1>
    <label ${r?"hidden":""}>Code on the TV<input id="code" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" value="${esc(r)}"></label>
    <label>Your name<input id="name" maxlength="14" autocomplete="given-name" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="go" value="${esc(store("party-name"))}"></label>
+   <button type="button" id="two">+ Two of you on this phone?</button>
+   <div id="second" hidden><label>Second player's name<input id="name2" maxlength="14" autocomplete="off" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="go" value="${esc(store("party-name2"))}"></label><button type="button" id="one">Just one player</button></div>
    <fieldset><legend>Pick your face</legend><div class="avs">${Party.AV.map(([e,l])=>`<button type="button" data-av="${e}" aria-label="${l}" aria-pressed="false">${Party.deco(e)}</button>`).join("")}</div></fieldset>
    <p class="err" role="alert">${esc(err||"")}</p><button class="go">Join the game</button></form>`;
   let av=store("party-av");if(!Party.AV.some(a=>a[0]===av))av=Party.AV[Math.floor(Math.random()*Party.AV.length)][0];
   const avs=m.querySelector(".avs"),mark=()=>avs.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.av===av));mark();
   avs.onclick=e=>{const b=e.target.closest("button");if(b){av=b.dataset.av;mark()}};
+  const two=on=>{$("second").hidden=!on;$("two").hidden=on};two(!!store("party-name2"));
+  $("two").onclick=()=>{two(true);$("name2").focus()};
+  $("one").onclick=()=>{$("name2").value="";store("party-name2","");two(false)};
   m.firstChild.onsubmit=e=>{e.preventDefault();
     const c=$("code").value.toUpperCase().replace(/[^A-Z]/g,""),n=$("name").value.trim();
     const bad=c.length!==4?"The code is the 4 letters on the TV.":!n?"Type your name first.":"";
     if(bad){m.querySelector(".err").textContent=bad;return}
-    store("party-name",n);store("party-av",av);start(c,n,av)};
+    const n2=$("name2").value.trim();store("party-name",n);store("party-name2",n2);store("party-av",av);
+    /* two names share one player, and have to fit in 22 characters */
+    const both=n2?n+" & "+n2:n;
+    start(c,both.length>22?n.slice(0,9).trim()+" & "+n2.slice(0,9).trim():both,av)};
 }
 async function awake(){try{await navigator.wakeLock.request("screen")}catch(e){}}
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&link)awake()});
@@ -177,7 +186,7 @@ function draw(v){
     b.onclick=()=>{b.disabled=true;b.textContent=ro?"Sent ✓":"Locked in ✓";if(r)r.disabled=true;answer(ro?"ok":+r.value)};
   }
   if(v.v==="buzz"){
-    const L={open:["BUZZ",v.team],mine:["YOU'RE IN!","Say your answer"],lock:["LOCKED",v.who+" buzzed first"],out:["WAIT","Your team had its turn"]}[v.st];
+    const L={open:["BUZZ",v.team],mine:["YOU'RE IN!","Say your answer"],lock:["LOCKED",v.who+" buzzed first"],out:["WAIT",v.sub||"Your team had its turn"]}[v.st];
     m.innerHTML=`<button id="buzz" class="${v.st}">${L[0]}<small>${esc(L[1])}</small></button>`;
     /* pointerdown, not click: a buzzer should fire when the finger lands */
     if(v.st==="open")$("buzz").addEventListener("pointerdown",()=>link.send("buzz"));
