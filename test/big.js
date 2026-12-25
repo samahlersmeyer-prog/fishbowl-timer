@@ -86,7 +86,7 @@ const flood=async ms=>{const t=Date.now();while(Date.now()-t<ms){await Promise.a
 await start(1);await watch();await flood(3500);await shot("react");let w=await ev(()=>worst);
 ok(w.n>0&&w.n<=10&&w.hit===0,"reaction flood: most at once "+w.n+", tile overlaps "+w.hit);
 ok(await ev(()=>!document.querySelector("#sky b").textContent.trim()&&!!document.querySelector("#sky b img")),"reaction shows the face, no name");
-await T.click("#rx");await flood(1200);ok(await T.locator("#sky div").count()===0&&await T.locator("#rx").innerText()==="Reactions: off","reactions off: none shown");
+await T.click("#set");await T.click("#rx");await flood(1200);ok(await T.locator("#sky div").count()===0&&await T.locator("#rx").innerText()==="Reactions: off","reactions off: none shown");
 ok(await ev(()=>localStorage.getItem("party-react")==="off"),"toggle remembered");await T.click("#rx");await sl(900);await flood(200);ok(await T.locator("#sky div").count()>0,"reactions back on");await end();
 
 /* phone quit needs a second tap; skip is debounced */

@@ -79,7 +79,7 @@ canvas{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;back
 <main id="m"></main>
 <div id="react" hidden role="group" aria-label="Send a reaction to the TV"></div>
 <div id="ctl"></div>
-<script src="party.js?v=12"></script>
+<script src="party.js?v=13"></script>
 <script>
 const $=id=>document.getElementById(id),m=$("m"),esc=Party.esc;
 document.addEventListener("touchstart",()=>{},{passive:true}); /* makes :active press states fire in iPhone Safari */
@@ -153,9 +153,9 @@ function draw(v){
   if(v.v==="pick"){
     const groups=v.opts.some(o=>o.g);
     const btn=(o,i,cls,sub)=>`<button data-i="${i}" class="${cls}"><span>${Party.deco(o.t)}${sub?`<small>${esc(o.s)}</small>`:""}</span></button>`;
-    if(groups){ /* the game menu: headings, two across; the subtitle only shows when a game needs more players */
+    if(groups){ /* the game menu: headings, two across; the small line is the game's short tag, or how many players it still needs */
       m.innerHTML=head(v)+`<div class="opts groups">${(v.groups||[]).map(g=>{const l=v.opts.map((o,i)=>[o,i]).filter(x=>x[0].g===g);
-        return`<h3>${esc(g)}</h3>`+l.map(([o,i])=>{const t=String(o.t),cut=t.indexOf(" "),need=/^Needs /.test(o.s||"");return`<button data-i="${i}" class="${l.length===1?"wide":""}">${Party.deco(t.slice(0,cut))}<span>${esc(t.slice(cut+1))}${need?`<small>${esc(o.s)}</small>`:""}</span></button>`}).join("")}).join("")}</div><div class="fade" aria-hidden="true"></div>`;
+        return`<h3>${esc(g)}</h3>`+l.map(([o,i])=>{const t=String(o.t),cut=t.indexOf(" "),sm=/^Needs /.test(o.s||"")?o.s:o.x;return`<button data-i="${i}" class="${l.length===1?"wide":""}">${Party.deco(t.slice(0,cut))}<span>${esc(t.slice(cut+1))}${sm?`<small>${esc(sm)}</small>`:""}</span></button>`}).join("")}).join("")}</div><div class="fade" aria-hidden="true"></div>`;
     }else{
       const many=v.two||v.opts.length>5&&v.opts.every(o=>String(o.t).length<=24);/* long lists go two across so nothing hides below the fold */
       m.innerHTML=head(v)+`<div class="opts${many?" many":""}${many&&v.opts.length>8?" tight":""}${many&&v.opts.length>10?" most":""}">${v.opts.map((o,i)=>btn(o,i,v.col?"c"+i%4:"",o.s)).join("")}</div>`;
