@@ -42,6 +42,7 @@ fieldset{border:0;margin:0;padding:0;min-width:0}legend{font-weight:800;padding:
 .opts button{font-size:20px;text-align:left;display:flex;align-items:center;gap:12px;overflow-wrap:anywhere;width:100%}
 .opts button small{display:block;font-weight:600;font-size:14px;opacity:.85}
 .opts.many{grid-template-columns:1fr 1fr;gap:8px;grid-auto-rows:minmax(52px,auto)}.opts.many button{font-size:16px;padding:8px 10px;gap:8px;min-height:52px}.opts.many .ic{width:34px;height:34px;margin-right:2px}.opts.many small{font-size:12px;line-height:1.2}.opts.tight{gap:7px}.opts.tight button{padding:6px 10px}.opts.tight small{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:1;overflow:hidden}
+.opts.most{gap:6px;grid-auto-rows:minmax(48px,auto)}.opts.most button{min-height:48px;padding:3px 8px;font-size:15px;line-height:1.2}.opts.most .ic{width:30px;height:30px}
 .opts :is(.c0,.c1,.c2,.c3)::before{font-size:17px;opacity:.9;flex:none}.opts .c0::before{content:"▲"}.opts .c1::before{content:"◆"}.opts .c2::before{content:"●"}.opts .c3::before{content:"■"}
 .opts button.sel{outline:5px solid #fff;outline-offset:-1px}.opts.done button:not(.sel){opacity:.35}
 .c0{background:#c62839!important}.c1{background:#1f62c4!important}.c2{background:#b26a00!important}.c3{background:#23803a!important}
@@ -49,6 +50,7 @@ fieldset{border:0;margin:0;padding:0;min-width:0}legend{font-weight:800;padding:
 #buzz.open{box-shadow:inset 0 -18px 0 #0004}#buzz.mine{background:#1f8a3d}#buzz.lock,#buzz.out{background:#3d2a30;color:#bfa9a0;border-color:#6d575d}
 #buzz small{display:block;font:800 18px Archivo,sans-serif;margin-top:12px;overflow-wrap:anywhere}
 #mash{flex:1;min-height:240px;border-radius:32px;border:0;font:400 clamp(44px,17vw,92px)/1 "Alfa Slab One",Georgia,serif;background:#1f8a3d;touch-action:none}
+#hot{flex:1;min-height:240px;border-radius:32px;border:8px solid #fff4e6;font:400 clamp(44px,17vw,92px)/1.05 "Alfa Slab One",Georgia,serif;background:#c2410c;color:#fff}#hot .ic{display:block;width:min(38vw,24vh);height:min(38vw,24vh);margin:0 auto 10px}#hot small{display:block;font:800 18px Archivo,sans-serif;margin-top:10px}#hot.sent{opacity:.45}
 #mash.stop{background:#b3161e}
 canvas{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;background:#fff;border-radius:14px;width:100%;aspect-ratio:4/3;touch-action:none;display:block}
 .pal{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}.pal button{width:46px;min-height:46px;padding:0;border:3px solid #ffffff50}.pal button[aria-pressed=true]{border-color:var(--gold);transform:scale(1.12)}.pal .w{width:auto;padding:0 14px}
@@ -67,7 +69,7 @@ canvas{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;back
 <main id="m"></main>
 <div id="react" hidden role="group" aria-label="Send a reaction to the TV"></div>
 <div id="ctl"></div>
-<script src="party.js?v=10"></script>
+<script src="party.js?v=11"></script>
 <script>
 const $=id=>document.getElementById(id),m=$("m"),esc=Party.esc;
 document.addEventListener("touchstart",()=>{},{passive:true}); /* makes :active press states fire in iPhone Safari */
@@ -134,13 +136,13 @@ function clock(v){
   tmT=setTimeout(()=>el.classList.add("low"),Math.max(0,v.left-5000));
 }
 function draw(v){
-  $("react").hidden=v.v==="mash"||v.v==="draw"; /* no stray taps while racing or drawing */
+  $("react").hidden=v.v==="mash"||v.v==="draw"||v.v==="hot"; /* no stray taps while racing or drawing */
   if(bye){const b=bye;bye=null;try{b()}catch(e){}} /* hand in the rest of a drawing */
   clearInterval(flush);flush=null;clearInterval(again);m.scrollTop=0;clock(v);
   if(v.v==="wait")wait(v);
   if(v.v==="pick"){
     const many=v.opts.length>5&&v.opts.every(o=>String(o.t).length<=24);/* long lists go two across so nothing hides below the fold */
-    m.innerHTML=head(v)+`<div class="opts${many?" many":""}${many&&v.opts.length>8?" tight":""}">${v.opts.map((o,i)=>`<button data-i="${i}" class="${v.col?"c"+i%4:""}"><span>${Party.deco(o.t)}${o.s?`<small>${esc(o.s)}</small>`:""}</span></button>`).join("")}</div>`;
+    m.innerHTML=head(v)+`<div class="opts${many?" many":""}${many&&v.opts.length>8?" tight":""}${many&&v.opts.length>10?" most":""}">${v.opts.map((o,i)=>`<button data-i="${i}" class="${v.col?"c"+i%4:""}"><span>${Party.deco(o.t)}${o.s?`<small>${esc(o.s)}</small>`:""}</span></button>`).join("")}</div>`;
     const o=m.querySelector(".opts");o.onclick=e=>{const b=e.target.closest("button");if(!b||o.classList.contains("done"))return;o.classList.add("done");b.classList.add("sel");b.setAttribute("aria-pressed","true");answer(+b.dataset.i)};
   }
   if(v.v==="text"){
@@ -161,8 +163,14 @@ function draw(v){
     $("mash").addEventListener("pointerdown",()=>n++);
     flush=setInterval(()=>{if(n){link.send(n);n=0}},150);
   }
+  if(v.v==="hot"){
+    /* dead for a moment, so a tap meant for the last screen doesn't pass it by accident */
+    m.innerHTML=`<h2>${esc(v.q)}</h2><button id="hot" disabled>${Party.deco("🥔")}PASS!<small>Say one out loud first</small></button>`;
+    const b=$("hot");setTimeout(()=>b.disabled=false,500);
+    b.onclick=()=>{b.disabled=true;b.classList.add("sent");answer("pass")};
+  }
   if(v.v==="draw")sketch(v);
-  if(!["wait","pick","text","buzz","mash","draw"].includes(v.v)){ /* the TV has a newer game than this page knows */
+  if(!["wait","pick","text","buzz","mash","draw","hot"].includes(v.v)){ /* the TV has a newer game than this page knows */
     m.innerHTML=`<div class="mid"><div class="em">🔄</div><h2>One quick refresh</h2><p class="sub">The game was updated. Tap below to catch up.</p><p><button class="go" id="fresh">Refresh</button></p></div>`;$("fresh").onclick=()=>location.reload()}
 }
 function sketch(v){
