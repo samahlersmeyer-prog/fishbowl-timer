@@ -101,7 +101,9 @@ function host({code,onJoin,onInput,onCtl,onChange,onBack,reacts}){
   room.save=()=>ss.set(key,{code:room.code,boss:room.boss,players:room.players.filter(p=>!p.host).map(({id,name,av,team,score})=>({id,name,av,team,score}))});
   const tx=(p,m)=>{if(p.conn&&p.conn.open)try{p.txAt=Date.now();p.conn.send(m)}catch(e){}};
   /* a "loose" screen (the game menu) is redrawn as players come and go; a tap on any version of it since it first showed still counts */
-  room.view=(p,view)=>{p.vid=++vid;p.lo=view&&view.loose?(p.view&&p.view.loose&&p.lo||p.vid):0;p.view=view;p.viewAt=Date.now();tx(p,{t:"view",vid:p.vid,view})};
+  room.view=(p,view)=>{p.vid=++vid;p.lo=view&&view.loose?(p.view&&p.view.loose&&p.lo||p.vid):0;p.view=view;p.viewAt=Date.now();tx(p,vmsg(p))};
+  /* a screen with a deadline tells the phone how long is left at the moment it is sent, so a resent or late screen still counts down right */
+  const vmsg=p=>({t:"view",vid:p.vid,view:p.view&&p.view.end?{...p.view,left:Math.max(0,p.view.end-Date.now())}:p.view});
   room.ctl=(p,ctl)=>{p.ctl=ctl;tx(p,{t:"ctl",ctl})};
   room.url=()=>new URL("pad.html?r="+room.code,location.href).href;
   room.qr=()=>{const q=qrcode(0,"M");q.addData(room.url());q.make();return q.createSvgTag({cellSize:4,margin:8,scalable:true})};
@@ -121,7 +123,7 @@ function host({code,onJoin,onInput,onCtl,onChange,onBack,reacts}){
     while(room.players.some(x=>x!==p&&x.on&&x.name.toLowerCase()===n.toLowerCase()))n=base+" "+k++;
     p.name=n;p.av=face(m.av,p.av);
     tx(p,{t:"hi",name:n,num:p.num,av:p.av});
-    if(p.view)tx(p,{t:"view",vid:p.vid,view:p.view});
+    if(p.view)tx(p,vmsg(p));
     tx(p,{t:"ctl",ctl:p.ctl});
     onJoin&&onJoin(p);changed();return p;
   }
@@ -145,7 +147,7 @@ function host({code,onJoin,onInput,onCtl,onChange,onBack,reacts}){
     p.seen=Date.now();if(!p.on){p.on=true;changed()}
     if(m.t==="ping"){
       /* a phone that missed its latest screen says so in its ping, and gets it again */
-      if(typeof m.v==="number"&&p.view&&m.v!==p.vid&&Date.now()-(p.viewAt||0)>1500){p.viewAt=Date.now();tx(p,{t:"view",vid:p.vid,view:p.view});tx(p,{t:"ctl",ctl:p.ctl})}
+      if(typeof m.v==="number"&&p.view&&m.v!==p.vid&&Date.now()-(p.viewAt||0)>1500){p.viewAt=Date.now();tx(p,vmsg(p));tx(p,{t:"ctl",ctl:p.ctl})}
       else if(Date.now()-(p.txAt||0)>2500)tx(p,{t:"pong"}); /* anything sent lately already told the phone we're here */
     }
     else if(m.t==="react"||m.t==="in"||m.t==="ctl"){

@@ -33,7 +33,9 @@ p{margin:0;color:var(--mute)}
 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:1.6vh;width:min(1400px,94vw)}
 .tiles div{border-radius:16px;padding:2.2vh 1.4vw;font:400 clamp(20px,4vh,50px)/1.15 var(--slab);overflow-wrap:anywhere;transition:opacity .3s}
 .tiles small{display:block;font:800 clamp(14px,2.1vh,24px)/1.3 Archivo,sans-serif;margin-top:6px}
-.tiles .no{opacity:.55}.tiles .yes{outline:6px solid #fff}
+.tiles .no{opacity:.55}.tiles .yes{outline:6px solid #fff;animation:yes .28s cubic-bezier(.34,1.56,.64,1)}.tiles>div{position:relative}.tiles .yes::after{content:"✓";position:absolute;top:.35em;right:.6em;font-family:Archivo,sans-serif;font-weight:800}@keyframes yes{50%{transform:scale(1.05)}}
+.tiles:not(.many)>div::before{margin-right:.45em;opacity:.9;font-family:Archivo,sans-serif;font-weight:800}.tiles:not(.many)>.c0::before{content:"▲"}.tiles:not(.many)>.c1::before{content:"◆"}.tiles:not(.many)>.c2::before{content:"●"}.tiles:not(.many)>.c3::before{content:"■"}
+.next{color:var(--mute);margin-top:1.6vh}header button.hot{background:var(--gold);color:#2a0a14}
 .c0{background:#c62839}.c1{background:#1f62c4}.c2{background:#b26a00}.c3{background:#23803a}.cx{background:#5c1428}
 canvas{background:#fff;border-radius:18px;height:min(58vh,66vw);aspect-ratio:4/3;max-width:94vw}
 #feed{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;min-height:2.2em;max-width:94vw;max-height:4.8em;overflow:hidden}#feed span{background:#ffffff14;border-radius:99px;padding:2px 14px}#feed .hit{background:#23803a}
@@ -82,7 +84,7 @@ body.crowd .card .ic{width:11vh;height:11vh}body.crowd .card:has(~.rules~ol.stan
 #snow i{position:absolute;top:-12px;width:7px;height:7px;border-radius:50%;background:#fff;opacity:.45;animation:snow 16s linear infinite}
 @keyframes snow{to{transform:translate(5vw,105vh)}}@keyframes fade{50%{opacity:.08}}@keyframes show{from{opacity:0}}
 @media(max-width:760px){header{flex-wrap:wrap}.tools button,.tools a.b{font-size:14px;padding:0 10px}.lobby{grid-template-columns:1fr}.qr{width:min(260px,70vw);margin:auto}}
-@media(prefers-reduced-motion:reduce){.in{animation:none}.lane i,button{transition:none}.count span{animation:show .35s}.sus .tiles div{animation:none;opacity:.7}.podium>div{transform:none;transition:opacity .4s}
+@media(prefers-reduced-motion:reduce){.in{animation:none}.tiles .yes{animation:none}.lane i,button{transition:none}.count span{animation:show .35s}.sus .tiles div{animation:none;opacity:.7}.podium>div{transform:none;transition:opacity .4s}
 #confetti i{top:var(--y);animation:fade 2s ease 2}#snow i{top:var(--y);animation:fade 6s ease-in-out infinite}}
 </style>
 </head>
@@ -95,8 +97,8 @@ body.crowd .card .ic{width:11vh;height:11vh}body.crowd .card:has(~.rules~ol.stan
 <div id="pm" role="dialog" aria-labelledby="pmn" hidden><b id="pmn"></b><button data-m="host">Make host</button><button data-m="remove">Remove player</button><button data-m="close">Close</button></div>
 <button id="go">Tap to start the party<small>Put this page on the TV. Everyone plays on their own phone, no app needed.</small></button>
 <script src="vendor/qrcode.js"></script>
-<script src="party.js?v=8"></script>
-<script src="party-content.js?v=8"></script>
+<script src="party.js?v=9"></script>
+<script src="party-content.js?v=9"></script>
 <script>
 const $=id=>document.getElementById(id),st=$("st"),esc=Party.esc;
 const COL=["#111111","#d32f2f","#1565c0","#2e7d32","#f9a825","#8d5524","#ffffff"];
@@ -217,7 +219,8 @@ function hold(secs,{input,show=true}={}){
 /* Ask players for one answer each; resolves with a Map once everyone connected has answered. */
 async function ask(ps,view,secs,accept=d=>d,star){
   const got=new Map(),w=new Map(),start=Date.now();recent=got;
-  ps.forEach(p=>{room.view(p,view(p));w.set(p,1)});bar();
+  const end=Date.now()+secs*1000,timed=p=>({...view(p),end,secs}); /* the phone shows the same clock */
+  ps.forEach(p=>{room.view(p,timed(p));w.set(p,1)});bar();
   bed=true;
   const pr=hold(secs,{input(p,d){
     if(!w.has(p)||got.has(p))return;const a=accept(d,p);if(a===undefined)return;
@@ -225,7 +228,7 @@ async function ask(ps,view,secs,accept=d=>d,star){
   }});
   if(W)W.check=()=>{const k=[...w.keys()],need=k.filter(p=>p.on&&!p.away);
     if(star&&!inRoom(star)||k.length&&!k.some(inRoom)||k.some(p=>p.on)&&(need.length||got.size)&&need.every(p=>got.has(p)))W.finish()};
-  W.late=p=>{if(!w.has(p)&&ps.length>1&&ps.all){w.set(p,1);room.view(p,view(p))}};
+  W.late=p=>{if(!w.has(p)&&ps.length>1&&ps.all){w.set(p,1);room.view(p,timed(p))}};
   await pr;bed=false;hush();recent=new Set();
   /* a question skipped in the first 10 seconds doesn't count against anyone */
   if(Date.now()-start>=10000)w.forEach((_,p)=>{if(p.on&&!got.has(p)&&!(p.act>=start)&&(p.miss=(p.miss||0)+1)>=2){p.away=true;stillThere(p)}});
@@ -402,7 +405,7 @@ const GAMES=[
    r:["Tap the color that matches the right answer.", "You get one tap, so no changing your mind.", "Right answers score 500 to 1,000. Faster is worth more."]},
   {t:"🐣 Kids Trivia",s:"Easier questions for the younger ones",min:1,run:()=>trivia(deal("kids",TRIVIA_KIDS,10)),
    r:["Listen to the question, then tap the matching color.", "You get one tap.", "Every right answer is 500 points. No need to rush."]},
-  {t:"✏️ Draw It",s:"Draw on your phone, everyone guesses the TV",min:2,run:()=>drawIt(),
+  {t:"✏️ Draw It",s:"Draw on your phone, everyone guesses the TV",min:2,run:()=>drawIt(6),
    r:["One player draws a secret word on their phone.", "Everyone else types guesses. Close spelling counts.", "Faster guesses score more. The artist scores when you get it."]},
   {t:"🤥 Fibber",s:"Make up a fake fact and fool the room",min:2,run:()=>fibber(),
    r:["You'll see a strange true fact with a blank.", "Type a fake answer that sounds real.", "Then pick the truth: 1,000 for finding it, 500 each time someone picks your fib."]},
@@ -460,8 +463,9 @@ async function ceremony(){
   const steps=[3,2,1].filter(k=>top.some(p=>rank(p)===k));let done=false;
   const crown=()=>{if(done)return;done=true;
     if(winners.length){const n=winners.map(who).join(" & ");st.querySelector("h2").classList.toggle("long",winners.length>4);st.querySelector("h2").innerHTML=`<em>${n}</em> ${winners.length>1?"tie!":"wins!"}`;confetti();speak(winners.map(p=>p.name).join(" and ")+(winners.length>1?" tie!":" wins!"))}
+    game.over=true;roles();st.insertAdjacentHTML("beforeend",`<p class="next">${boss?esc(boss.name)+": tap <b>Same again</b> or <b>Pick another game</b> on your phone":"Press Skip for the next game"}</p>`);{const n=st.querySelector(".next");if(n&&document.documentElement.scrollHeight>innerHeight+2)n.remove()} /* a crowded podium keeps its room; the host's phone has the buttons anyway */
     sfx("win");concerned(new Set(r)).forEach(p=>{const k=r.includes(p)?rank(p):0;say(p,k===1?"🏆":"🎮",k===1?"You won!":k?"You finished #"+k:"Good game",(p.gs||0)+" points this game")})};
-  const T=12,pr=hold(T,{show:false});let next=.3;
+  const T=45,pr=hold(T,{show:false});let next=.3; /* long enough to enjoy; the host moves on sooner */
   if(W)W.check=()=>{
     if(T-W.left()/1000<next)return;next+=1.3;
     const k=steps.shift();if(!k){if(!winners.length)crown();return}
@@ -517,7 +521,7 @@ function roles(){
   if(l.length&&!room.players.some(p=>p.id===room.boss)){room.boss=l[0].id;room.save()}
   const nb=l.find(p=>p.id===room.boss)||l[0]||null;
   if(nb!==boss){if(boss)room.ctl(boss,[]);boss=nb}
-  if(boss)room.ctl(boss,game?[{id:"skip",t:"⏭ Skip"},{id:"quit",t:"Quit game"}]:[...(l.length>1?[{id:"pass",t:"Change host"}]:[]),...(l.some(p=>p.score)?[{id:"reset",t:"Reset scores"}]:[]),...(seen.size?[{id:"rules",t:"Rules again"}]:[])]);
+  if(boss)room.ctl(boss,game&&game.over?[{id:"again",t:"▶ Same again",hot:1},{id:"skip",t:"Pick another game"}]:game?[{id:"skip",t:"⏭ Skip"},{id:"quit",t:"Quit game"}]:[...(l.length>1?[{id:"pass",t:"Change host"}]:[]),...(l.some(p=>p.score)?[{id:"reset",t:"Reset scores"}]:[]),...(seen.size?[{id:"rules",t:"Rules again"}]:[])]);
 }
 /* Sending the lobby screen again when nothing on it changed would redraw the phone mid-tap and lose the tap */
 const same=(p,v)=>{if(p.away){if(!(p.view&&p.view.back))stillThere(p)}else if(JSON.stringify(p.view)!==JSON.stringify(v))room.view(p,v)};
@@ -537,7 +541,9 @@ async function play(i){
     await g.run(first);
     await ceremony();
   }catch(e){if(!(e instanceof Quit))console.error(e)}
+  const again=game&&game.again&&!game.quit;
   game=null;W=null;recent=new Set();hush();sweep();st.classList.remove("sus");changed();
+  if(again)play(i);
 }
 /* ---- the little menu on a player's name ---- */
 const shut=()=>{menu=null;$("pm").hidden=true};
@@ -554,7 +560,11 @@ document.addEventListener("click",e=>{if(menu&&!e.target.closest("#pm,[data-pl]"
 addEventListener("keydown",e=>{if(e.key==="Escape")closeMenu()});
 const skip=()=>{hush();W&&W.finish()},quit=()=>{if(game){hush();game.quit=true;W&&W.quit()}};
 $("rc").onclick=()=>{qrUntil=Date.now()<qrUntil?0:Date.now()+30000;$("back").dataset.k="";backCard()};$("rc").title="Show the QR code";
-$("skip").onclick=skip;$("quit").onclick=quit;
+$("skip").onclick=skip;
+/* Quit takes a second click, like on the phone */
+{let t=0;const q=$("quit"),back=()=>{clearTimeout(t);t=0;q.textContent="Quit game";q.classList.remove("hot")};
+ q.onclick=()=>{if(t){back();quit()}else{q.textContent="Quit? Click again";q.classList.add("hot");t=setTimeout(back,4000)}}}
+addEventListener("beforeunload",e=>{if(game&&!game.over){e.preventDefault();e.returnValue=""}}); /* a stray reload would end the game for everyone */
 /* forget which rules have been shown, so the next start of each game explains it again */
 const rulesAgain=()=>{if(!game){seen.clear();keep();changed()}};
 $("rr").onclick=rulesAgain;
@@ -571,7 +581,7 @@ $("go").onclick=()=>{
     onInput(p,d){if(game){if(W&&W.input)W.input(p,d)}else if(p===boss){
       if(p.pass){const o=p.pass[d];p.pass=0;if(o&&o.on){room.boss=o.id;room.save()}changed();return} /* the host is handing the job to someone */
       if(GAMES[d]&&room.live().length>=GAMES[d].min)play(d);else room.view(p,menuView())}},
-    onCtl(p,id){if(p!==boss)return;if(id==="skip"&&Date.now()-skipped>1500){skipped=Date.now();skip()}if(id==="quit")quit();if(id==="rules")rulesAgain();
+    onCtl(p,id){if(p!==boss)return;if(id==="skip"&&Date.now()-skipped>1500){skipped=Date.now();skip()}if(id==="quit")quit();if(id==="again"&&game&&game.over&&W){game.again=true;W.finish()}if(id==="rules")rulesAgain();
       if(id==="pass"&&!game){p.pass=room.live().filter(x=>x!==p);room.view(p,{v:"pick",q:"Who should be the host?",sub:"They pick the games and can skip or quit.",opts:[...p.pass.map(o=>({t:who2(o)})),{t:"Never mind"}]})}if(id==="reset"&&!game){room.players.forEach(x=>x.score=0);changed()}}});
   lobby();
 };
