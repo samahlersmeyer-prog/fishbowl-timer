@@ -32,7 +32,7 @@ const ctl=i=>P[i].locator("#ctl").innerText();
 
 await fit("lobby");
 await ev(()=>{play(1)});await sl(4000);await fit("title-card");await ev(()=>{game.quit=true;W&&W.quit()});await T.waitForFunction(()=>!game);await sl(400);
-ok(/Rules again/.test(await ctl(0))&&/Change host/.test(await ctl(0))&&await P[0].locator(".opts button").count()===8,"first phone is the host");
+ok(/Rules again/.test(await ctl(0))&&/Change host/.test(await ctl(0))&&await P[0].locator(".opts button").count()===9,"first phone is the host");
 ok(await ev(()=>document.querySelector(".lobby p").textContent.includes("Samuel William")&&document.querySelector(".lobby p").textContent.includes("Click a name")),"lobby names the host and says how to change it");
 
 /* dropped phone keeps its points; 12 names under one tile */
@@ -98,15 +98,15 @@ ok(await ev(()=>!!W&&!!st.querySelector(".yes")),"second Skip within 1.5s is ign
 await P[0].click("#ctl [data-id=quit]");await P[0].click("#ctl [data-id=yes]");await T.waitForFunction(()=>!game,null,{timeout:5000});ok(true,"second tap quits");await sl(400);
 
 /* sticky host */
-await drop(0);await sl(500);ok(await P[1].locator(".opts button").count()===8,"next phone stands in while the host is off");
-await back(0);ok(await P[0].locator(".opts button").count()===8&&await P[1].locator(".opts button").count()===0,"host gets the job back on return");
+await drop(0);await sl(500);ok(await P[1].locator(".opts button").count()===9,"next phone stands in while the host is off");
+await back(0);ok(await P[0].locator(".opts button").count()===9&&await P[1].locator(".opts button").count()===0,"host gets the job back on return");
 
 /* chip menu in the lobby, by keyboard */
 await(await chip(2)).focus();await T.keyboard.press("Enter");ok(await T.locator("#pm").isVisible()&&await ev(()=>document.activeElement.dataset.m==="host"),"Enter on a name opens the menu");
 await shot("menu");ok(await ev(()=>[...document.querySelectorAll("#pm button")].every(b=>b.offsetHeight>=44)),"menu targets 44px");
 await T.keyboard.press("Escape");ok(!await T.locator("#pm").isVisible()&&await ev(()=>!!document.activeElement.dataset.pl),"Esc closes and focus returns to the name");
-await menu(2,"host");ok(await P[2].locator(".opts button").count()===8&&await P[0].locator(".opts button").count()===0,"Make host in the lobby");
-await T.reload();await T.click("#go");await T.waitForFunction(()=>room&&room.live().length===12,null,{timeout:30000});await sl(400);ok(await P[2].locator(".opts button").count()===8,"host remembered after TV refresh");
+await menu(2,"host");ok(await P[2].locator(".opts button").count()===9&&await P[0].locator(".opts button").count()===0,"Make host in the lobby");
+await T.reload();await T.click("#go");await T.waitForFunction(()=>room&&room.live().length===12,null,{timeout:30000});await sl(400);ok(await P[2].locator(".opts button").count()===9,"host remembered after TV refresh");
 await menu(11,"remove");await P[11].waitForSelector("text=The host removed you. Tap Join to come back.",{timeout:8000});await shot("p-removed",P[11]);
 ok(await ev(x=>!room.players.some(p=>p.id===x)&&!JSON.parse(sessionStorage.getItem("party-room")).players.some(p=>p.id===x),IDS[11]),"removed in the lobby, gone from the saved game");
 await sl(3000);ok(await get(11,"id")===undefined,"removed phone stays out");

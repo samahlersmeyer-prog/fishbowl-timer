@@ -41,7 +41,7 @@ fieldset{border:0;margin:0;padding:0;min-width:0}legend{font-weight:800;padding:
 .opts{display:grid;gap:10px;flex:1;grid-auto-rows:minmax(58px,auto);align-content:center}
 .opts button{font-size:20px;text-align:left;display:flex;align-items:center;gap:12px;overflow-wrap:anywhere;width:100%}
 .opts button small{display:block;font-weight:600;font-size:14px;opacity:.85}
-.opts.many{grid-template-columns:1fr 1fr;gap:8px;grid-auto-rows:minmax(52px,auto)}.opts.many button{font-size:16px;padding:8px 10px;gap:8px;min-height:52px}.opts.many .ic{width:34px;height:34px;margin-right:2px}.opts.many small{font-size:12px;line-height:1.2}
+.opts.many{grid-template-columns:1fr 1fr;gap:8px;grid-auto-rows:minmax(52px,auto)}.opts.many button{font-size:16px;padding:8px 10px;gap:8px;min-height:52px}.opts.many .ic{width:34px;height:34px;margin-right:2px}.opts.many small{font-size:12px;line-height:1.2}.opts.tight{gap:7px}.opts.tight button{padding:6px 10px}.opts.tight small{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:1;overflow:hidden}
 .opts :is(.c0,.c1,.c2,.c3)::before{font-size:17px;opacity:.9;flex:none}.opts .c0::before{content:"▲"}.opts .c1::before{content:"◆"}.opts .c2::before{content:"●"}.opts .c3::before{content:"■"}
 .opts button.sel{outline:5px solid #fff;outline-offset:-1px}.opts.done button:not(.sel){opacity:.35}
 .c0{background:#c62839!important}.c1{background:#1f62c4!important}.c2{background:#b26a00!important}.c3{background:#23803a!important}
@@ -67,12 +67,12 @@ canvas{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;back
 <main id="m"></main>
 <div id="react" hidden role="group" aria-label="Send a reaction to the TV"></div>
 <div id="ctl"></div>
-<script src="party.js?v=9"></script>
+<script src="party.js?v=10"></script>
 <script>
 const $=id=>document.getElementById(id),m=$("m"),esc=Party.esc;
 document.addEventListener("touchstart",()=>{},{passive:true}); /* makes :active press states fire in iPhone Safari */
 const COL=["#111111","#d32f2f","#1565c0","#2e7d32","#f9a825","#8d5524","#ffffff"],CN=["Black","Red","Blue","Green","Yellow","Brown","Eraser"];
-let link=null,flush=null,again=null,me=0,ctl=[],sure=0;
+let link=null,flush=null,again=null,me=0,ctl=[],sure=0,bye=null;
 const store=(k,v)=>{try{if(v==null)return localStorage.getItem(k)||"";localStorage.setItem(k,v)}catch(e){return ""}};
 function form(err){
   clearInterval(flush);clearInterval(again);ctl=[];
@@ -135,11 +135,12 @@ function clock(v){
 }
 function draw(v){
   $("react").hidden=v.v==="mash"||v.v==="draw"; /* no stray taps while racing or drawing */
+  if(bye){const b=bye;bye=null;try{b()}catch(e){}} /* hand in the rest of a drawing */
   clearInterval(flush);flush=null;clearInterval(again);m.scrollTop=0;clock(v);
   if(v.v==="wait")wait(v);
   if(v.v==="pick"){
     const many=v.opts.length>5&&v.opts.every(o=>String(o.t).length<=24);/* long lists go two across so nothing hides below the fold */
-    m.innerHTML=head(v)+`<div class="opts${many?" many":""}">${v.opts.map((o,i)=>`<button data-i="${i}" class="${v.col?"c"+i%4:""}"><span>${Party.deco(o.t)}${o.s?`<small>${esc(o.s)}</small>`:""}</span></button>`).join("")}</div>`;
+    m.innerHTML=head(v)+`<div class="opts${many?" many":""}${many&&v.opts.length>8?" tight":""}">${v.opts.map((o,i)=>`<button data-i="${i}" class="${v.col?"c"+i%4:""}"><span>${Party.deco(o.t)}${o.s?`<small>${esc(o.s)}</small>`:""}</span></button>`).join("")}</div>`;
     const o=m.querySelector(".opts");o.onclick=e=>{const b=e.target.closest("button");if(!b||o.classList.contains("done"))return;o.classList.add("done");b.classList.add("sel");b.setAttribute("aria-pressed","true");answer(+b.dataset.i)};
   }
   if(v.v==="text"){
@@ -177,7 +178,16 @@ function sketch(v){
   cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);send();on=true;pts=[];sent=0;add(at(e))};
   cv.onpointermove=e=>{if(on)add(at(e))};
   cv.onpointerup=cv.onpointercancel=()=>{on=false;send();pts=[]};
-  flush=setInterval(()=>{if(!todo.length&&on&&(pts.length>1||!sent)){sent=1;send()}
+  if(v.solo){
+    /* Everyone is drawing at once, so each phone sends a small numbered batch of lines twice a second instead of a live stream.
+       Each batch carries the one before it. When the time is up, whatever is left goes out right away, twice. */
+    const batch=()=>{if(!on||pts.length>1)send();if(!todo.length)return null;if(todo[0][0]<0){todo.shift();return{clear:1}}
+      const L=[];let n=0;while(todo.length&&todo[0][0]>=0&&L.length<60&&n+todo[0][1].length<=1800){const t=todo.shift();if(t[1].length>=2){L.push([t[0],...t[1]]);n+=t[1].length+1}}return L.length?{L}:null};
+    const go=twice=>{const g=batch();if(!g)return false;const m={...g,s:++seq};if(prev&&JSON.stringify(prev).length<6000)m.b=prev;link.send(m);if(twice)link.send(m);prev=g;return true};
+    flush=setInterval(()=>go(),500);
+    bye=()=>{on=false;for(let k=0;k<6&&go(true);k++);};
+  }
+  else flush=setInterval(()=>{if(!todo.length&&on&&(pts.length>1||!sent)){sent=1;send()}
     if(todo.length>40)todo.splice(0,todo.length-40);const t=todo.shift();if(t)t[0]<0?(link.send({clear:1,s:++seq}),prev=null):post(t[0],t[1])},130);
   m.querySelector(".pal").onclick=e=>{const b=e.target.closest("button");if(!b)return;
     if(b.dataset.x!=null){ /* Clear takes a second tap: it wipes the TV too */
