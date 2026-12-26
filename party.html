@@ -112,12 +112,13 @@ body.crowd .card .ic{width:11vh;height:11vh}body.crowd .card:has(~.rules~ol.stan
 .tiles.lots{grid-template-columns:repeat(4,1fr);gap:.7vh}.tiles.lots div{font-size:clamp(12px,1.9vh,24px);padding:.6vh .6vw}
 @media(max-width:900px){.menu{grid-template-columns:1fr 1fr}}
 @media(max-width:760px){header{flex-wrap:wrap}.tools button,.tools a.b{font-size:14px;padding:0 10px}.lobby{grid-template-columns:1fr}.qr{width:min(260px,70vw);margin:auto}}
-@media(prefers-reduced-motion:reduce){.in,.spud,.boom .ic{animation:none}.has span{animation:show .35s}.wall figure,.track i{animation:none}.tiles .yes{animation:none}.lane i,button{transition:none}.count span{animation:show .35s}.sus .tiles div{animation:none;opacity:.7}.podium>div{transform:none;transition:opacity .4s}
+.call{position:relative;color:#fff4e6!important;max-width:min(1100px,88vw);padding:1vh 1.8vw;border:3px solid var(--gold);border-radius:22px;background:#1c060ef2;font:400 clamp(20px,3.6vh,42px)/1.2 var(--slab);overflow-wrap:anywhere;animation:call .32s cubic-bezier(.34,1.56,.64,1) both}.call::before{content:"";position:absolute;left:34px;top:-9px;width:12px;height:12px;background:#1c060e;border:solid var(--gold);border-width:3px 0 0 3px;transform:rotate(45deg)}.call.small{font-size:clamp(16px,2.3vh,26px);padding:.3vh 1vw}@keyframes call{from{opacity:0;transform:translateY(14px) scale(.9)}}
+@media(prefers-reduced-motion:reduce){.call{animation:show .35s}.in,.spud,.boom .ic{animation:none}.has span{animation:show .35s}.wall figure,.track i{animation:none}.tiles .yes{animation:none}.lane i,button{transition:none}.count span{animation:show .35s}.sus .tiles div{animation:none;opacity:.7}.podium>div{transform:none;transition:opacity .4s}
 #confetti i{top:var(--y);animation:fade 2s ease 2}#snow i{top:var(--y);animation:fade 6s ease-in-out infinite}}
 </style>
 </head>
 <body>
-<header><h1>🎉 Phone Party</h1><div class="tools"><span id="rc" class="gold" hidden></span><button id="skip" hidden>Skip</button><button id="quit" hidden>Quit game</button><button id="rr" hidden>Rules again</button><button id="crown" hidden>🏆 Crown the champion</button><button id="fs">Full screen</button><button id="set" aria-haspopup="dialog" aria-expanded="false" aria-controls="sp">Settings</button><div id="sp" role="dialog" aria-label="Settings" hidden><button id="rx">Reactions: on</button><button id="snd">Sound: on</button><button id="vox">Voice: on</button><button id="mus">Music: on</button></div><a class="b" id="home" href="index.html">More games</a><span class="clk" id="clk" role="timer"></span></div></header>
+<header><h1>🎉 Phone Party</h1><div class="tools"><span id="rc" class="gold" hidden></span><button id="skip" hidden>Skip</button><button id="quit" hidden>Quit game</button><button id="rr" hidden>Rules again</button><button id="crown" hidden>🏆 Crown the champion</button><button id="fs">Full screen</button><button id="set" aria-haspopup="dialog" aria-expanded="false" aria-controls="sp">Settings</button><div id="sp" role="dialog" aria-label="Settings" hidden><button id="rx">Reactions: on</button><button id="snd">Sound: on</button><button id="vox">Voice: on</button><button id="mus">Music: on</button><button id="cal">Callouts: on</button></div><a class="b" id="home" href="index.html">More games</a><span class="clk" id="clk" role="timer"></span></div></header>
 <div id="snow" aria-hidden="true" hidden></div>
 <main id="st"></main>
 <div id="bar" aria-label="Players"></div>
@@ -125,8 +126,8 @@ body.crowd .card .ic{width:11vh;height:11vh}body.crowd .card:has(~.rules~ol.stan
 <div id="pm" role="dialog" aria-labelledby="pmn" hidden><b id="pmn"></b><button data-m="host">Make host</button><button data-m="remove">Remove player</button><button data-m="close">Close</button></div>
 <button id="go">Tap to start the party<small>Put this page on the TV. Everyone plays on their own phone, no app needed.</small></button>
 <script src="vendor/qrcode.js"></script>
-<script src="party.js?v=14"></script>
-<script src="party-content.js?v=14"></script>
+<script src="party.js?v=15"></script>
+<script src="party-content.js?v=15"></script>
 <script>
 const $=id=>document.getElementById(id),st=$("st"),esc=Party.esc;
 const COL=["#111111","#d32f2f","#1565c0","#2e7d32","#f9a825","#8d5524","#ffffff"];
@@ -158,15 +159,17 @@ function pickVoice(){
   return best;
 }
 const hush=()=>{if(SS)SS.cancel()};
-/* one short utterance per line: Chrome cuts off long ones */
-function speak(...lines){
-  hush();if(!talks())return;
+/* one short utterance per line: Chrome cuts off long ones. utter() queues behind what is being said; speak() cuts it off first. */
+const speak=(...lines)=>{hush();utter(...lines)};
+function utter(...lines){
+  if(!talks())return;
   try{const v=pickVoice();lines.forEach(t=>{const u=new SpeechSynthesisUtterance(String(t).replace(/\p{Extended_Pictographic}|\uFE0F/gu,"").replace(/_+/g,"blank"));if(v)u.voice=v;u.pitch=.95;u.rate=.98;SS.speak(u)})}catch(e){console.warn(e)}
 }
-let reactOn=pref("party-react");
-const paint=()=>{$("rx").textContent="Reactions: "+(reactOn?"on":"off");$("vox").textContent=SS?"Voice: "+(voiceOn?"on":"off"):"Voice: not supported";$("vox").disabled=!SS;$("mus").textContent="Music: "+(musicOn?"on":"off")};
+let reactOn=pref("party-react"),callsOn=pref("party-callouts");
+const paint=()=>{$("rx").textContent="Reactions: "+(reactOn?"on":"off");$("vox").textContent=SS?"Voice: "+(voiceOn?"on":"off"):"Voice: not supported";$("vox").disabled=!SS;$("mus").textContent="Music: "+(musicOn?"on":"off");$("cal").textContent="Callouts: "+(callsOn?"on":"off")};
 $("rx").onclick=()=>{reactOn=!reactOn;pref("party-react",reactOn);if(!reactOn&&$("sky"))$("sky").replaceChildren();paint()};
 $("vox").onclick=()=>{voiceOn=!voiceOn;pref("party-voice",voiceOn);hush();paint()};
+$("cal").onclick=()=>{callsOn=!callsOn;pref("party-callouts",callsOn);paint()};
 $("mus").onclick=()=>{musicOn=!musicOn;pref("party-music",musicOn);paint()};
 paint();
 
@@ -312,6 +315,49 @@ const everyone=()=>{const a=room.live();a.all=true;return a};
 const pickOne=n=>d=>Number.isInteger(d)&&d>=0&&d<n?d:undefined;
 const line=n=>d=>{const s=typeof d==="string"?Party.clean(d,n):"";return s||undefined};
 
+/* ---- callouts: after a reveal (never before: answers are anonymous until then) the host teases one player ---- */
+/* what someone typed, in priority order: [kind, test(c)]; names returns the player mentioned */
+const nameParts=p=>[p.name,...p.name.split(/&|\band\b/i)].map(norm).filter(x=>x.length>=3);
+const has=(c,x)=>(" "+c.t+" ").includes(" "+x+" "),nobody=(c,x)=>!room.players.some(p=>nameParts(p).includes(x));
+const TYPED=[
+  ["names",c=>room.players.find(o=>o!==c.p&&nameParts(o).some(x=>has(c,x)&&!nameParts(c.p).includes(x)))],
+  ["self",c=>nameParts(c.p).some(x=>has(c,x))],
+  ["potty",c=>/\b(poop|pee|fart|toilet|butt|burp|booger|diaper|snot)(s|es)?\b/.test(c.t)],
+  ["browns",c=>has(c,"browns")],
+  ["costco",c=>has(c,"costco")],
+  ["chicken",c=>/\bchickens?\b/.test(c.t)],
+  ["dad",c=>["dad","daddy","father"].some(x=>has(c,x)&&nobody(c,x))],
+  ["mom",c=>["mom","mama","mother"].some(x=>has(c,x)&&nobody(c,x))],
+  ["idk",c=>/^(idk|i dont know|dunno|nothing|pass|no idea)$/.test(c.t)||/^\?+$/.test(c.a)],
+  ["again",c=>c.again],
+  ["caps",c=>c.a.replace(/[^a-z]/gi,"").length>=5&&c.a===c.a.toUpperCase()],
+  ["long",c=>c.a.length>=c.max*.85],
+  ["tiny",c=>/^[a-z]{1,3}[.!]*$/i.test(c.a)]];
+const rank=k=>TYPED.findIndex(x=>x[0]===k),saidBy=new Map(); /* player id -> what they've typed tonight */
+function typed(p,a,max=60){
+  a=String(a).trim();const t=norm(a.replace(/['’]s\b/g,"")),mine=saidBy.get(p.id)||new Set();
+  const c={p,a,t,max,again:!!t&&mine.has(t)};saidBy.set(p.id,mine.add(t));
+  return TYPED.flatMap(([k,test])=>{const hit=test(c);return hit?[[k,{n:p.name,a,o:hit.name}]]:[]});
+}
+/* typed() for several [player, text, limit], the best kinds first and the players in no particular order */
+const typedAll=l=>shuffle(l).flatMap(([p,a,max])=>inRoom(p)&&a?typed(p,a,max):[]).sort((x,y)=>rank(x[0])-rank(y[0]));
+let called=[]; /* the last two players teased */
+/* cands: [kind, {n,a,o,q,x}] in priority order. Shows and says one line; true if it did, so the reveal can stay up longer. */
+function callout(cands){
+  if(!callsOn)return false;
+  const use=cands.flatMap(([k,v])=>{const L=(CALL[k]||[]).filter(t=>(t.match(/\{\w\}/g)||[]).every(m=>v[m[1]]));return v.n&&L.length?[{k,v,L}]:[]});
+  const c=use.find(c=>!called.includes(c.v.n))||use.find(c=>c.v.n!==called[0])||use[0];
+  if(!c||rank(c.k)<0&&c.k!=="copy"&&Math.random()<.25)return false; /* not every time, unless it's about what they typed */
+  const v={...c.v};if(v.a)v.a=String(v.a).slice(0,40).trim().replace(/(.)\.+$/,"$1");
+  const text=deal("call-"+c.k,c.L,1)[0].replace(/\{(\w)\}/g,(m,k)=>v[k]);
+  const e=document.createElement("p"),over=()=>document.documentElement.scrollHeight>innerHeight;
+  e.className="call";e.textContent=text;st.append(e);
+  if(over())e.classList.add("small");
+  if(over()){e.remove();return false} /* a full screen keeps its room */
+  called=[c.v.n,...called].slice(0,2);utter(text);return true;
+}
+const extra=cands=>callout(cands)?2.5:0; /* seconds to add to the reveal */
+
 /* ---- games ---- */
 const tiles=a=>`<div class="tiles">${a.map((t,k)=>`<div class="c${k}">${esc(t)}</div>`).join("")}</div>`;
 const names=n=>`<small${n.length>6?' class="tight"':""}>${n.join(", ")}</small>`;
@@ -404,7 +450,14 @@ async function fibber(rounds=Math.max(4,Math.min(6,room.live().length))){
       const t=[c.real?"THE TRUTH":c.by.length?c.by.map(who2).join(" & ")+"'s fib":"Our fib",f.length>4?"picked by "+f.length+" players":f.length?"picked by "+f.map(who2).join(", "):""].filter(Boolean).join(" · ");el[k].insertAdjacentHTML("beforeend",`<small>${esc(t)}</small>`)});
     sfx("good");
     concerned(v,won).forEach(p=>{const x=won.get(p);if(x){give(p,x.n);say(p,"🎉","+"+x.n,[...new Set(x.w)].join(". "))}else say(p,"🙈","Fooled!","It was "+truth)});
-    await hold(10,{show:false});
+    const fibs=ch.filter(c=>!c.real&&c.by.length),fans=c=>[...v].filter(([p,g])=>g.a===o.indexOf(c)&&inRoom(p)).map(([p])=>p);
+    const writers=c=>c.by.filter(inRoom).map(p=>p.name),about=(k,c)=>writers(c).map(n=>[k,{n,a:c.t}]);
+    await hold(10+extra([
+      ...typedAll([...lies].map(([p,g])=>[p,g.a,40])),
+      ...fibs.flatMap(c=>{const f=fans(c);return f.length>=2&&room.live().every(p=>c.by.includes(p)||f.includes(p))?about("fooledall",c):[]}),
+      ...shuffle(fibs.flatMap(c=>fans(c).map(p=>["fellfor",{n:p.name,a:c.t}]))),
+      ...fibs.flatMap(c=>{const[n,o]=writers(c);return o?[["copy",{n,o}]]:[]}),
+      ...shuffle(fibs.flatMap(c=>fans(c).length?[]:about("foolednone",c)))]),{show:false});
   }
 }
 async function likely(){
@@ -534,7 +587,7 @@ async function potato(rounds=6){
     sfx("boom");speak(burned.name+" got burned!");
     all.forEach(p=>{give(p,200);say(p,"😎","You're safe!","+200")});
     if(inRoom(burned))say(burned,"💥","Boom!","You were holding the potato");
-    await hold(5,{show:false});
+    await hold(5+extra([["burned",{n:burned.name}]]),{show:false});
   }
 }
 /* Dragon's Cave: everyone carries the same growing pile. Secretly run with it or go deeper; if the dragon wakes, whoever is still inside loses the pile. */
@@ -553,7 +606,7 @@ async function cave(n=3){
           stage(`<div class="big boom">${Party.deco("🐲")}</div><h2>The dragon woke up!</h2><p>These explorers dropped ${pile}:</p>${list(inn,"")}`);
           sfx("boom");speak("The dragon woke up!");
           inn.filter(inRoom).forEach(p=>say(p,"🐲","The dragon got you!","You dropped "+pile));
-          await hold(5,{show:false});break;
+          await hold(5+(pile>=350?extra(shuffle(inn.filter(inRoom)).map(p=>["dragon",{n:p.name}])):0),{show:false});break;
         }
       }
       pile+=LOOT[k];sfx("coin");inn=inn.filter(inRoom);if(!inn.length)break;
@@ -625,7 +678,7 @@ async function undercover(rounds=room.live().length>5?3:4){
       if(p===spy)say(p,n?"🕵️":"🙈",!caught?"You got away!":stole?"You stole it!":"Busted!",n?"+"+n:"The word was "+word);
       else if(n)say(p,"🎉",right.includes(p)?"You spotted the spy!":"The spy was caught!","+"+n);
       else say(p,"🤔","Fooled!",spy.name+" was the spy")});
-    await hold(8,{show:false});
+    await hold(8+(caught&&stole?0:extra([[caught?"spycaught":"spyaway",{n:spy.name}]])),{show:false});
   }
 }
 /* Punchline: two players answer the same setup, everyone else picks the funnier one. */
@@ -659,7 +712,8 @@ async function faceOff({q,pair,a},mult){
     st.querySelectorAll(".tiles div").forEach((e,k)=>e.insertAdjacentHTML("beforeend",`<small>${who(o[k].p)} +${n}</small>`));
     speak(q,same?"Great minds.":o[0].t);
     o.forEach(x=>{give(x.p,n);say(x.p,"🎤",same?"Great minds…":"You had it to yourself","+"+n)});
-    await hold(4,{show:false});return;
+    await hold(4+extra([...typedAll(o.map(x=>[x.p,x.t,60])),
+      ...(same?[["copy",{n:o[0].p.name,o:o[1].p.name}]]:pair.filter((p,k)=>!a[k]&&inRoom(p)).map(p=>["blank",{n:p.name}]))]),{show:false});return;
   }
   stage(`<p>Which one is funnier?</p>${head}${cards()}`);
   speak(q,...spoken(o.map(x=>x.t)));
@@ -675,7 +729,9 @@ async function faceOff({q,pair,a},mult){
   sfx("good");
   o.forEach((x,k)=>{if(!inRoom(x.p))return;if(pts[k])give(x.p,pts[k]);say(x.p,pts[k]?"😂":"😶",n[k]+" vote"+(n[k]===1?"":"s"),pts[k]?"+"+pts[k]:"Tough crowd")});
   voters.filter(inRoom).forEach(p=>say(p,"👀","Look at the TV"));
-  await hold(6,{show:false});
+  const about=(k,f)=>o.flatMap((x,i)=>inRoom(x.p)&&f(i)?[[k,{n:x.p.name,a:x.t,o:o[1-i].p.name}]]:[]);
+  await hold(6+extra([...typedAll(o.map(x=>[x.p,x.t,60])),
+    ...about("sweep",i=>total>=2&&n[i]===total),...about("zero",i=>total>=2&&!n[i]),...about("close",i=>n[i]-n[1-i]===1)]),{show:false});
 }
 /* the final: everyone answers the same one and picks a favorite */
 async function lastLaugh(){
@@ -697,7 +753,8 @@ async function lastLaugh(){
   sfx("win");
   e.forEach((x,k)=>{if(!inRoom(x.p))return;if(n[k])give(x.p,n[k]*300);say(x.p,n[k]?"😂":"🎤",n[k]+" vote"+(n[k]===1?"":"s"),n[k]?"+"+n[k]*300:"Nice try")});
   concerned(v).filter(p=>!e.some(x=>x.p===p)).forEach(p=>say(p,"👀","Look at the TV"));
-  await hold(10,{show:false});
+  await hold(10+extra([...typedAll(e.map(x=>[x.p,x.t,60])),
+    ...shuffle(e.filter((x,k)=>max&&!n[k]&&inRoom(x.p))).map(x=>["zero",{n:x.p.name,a:x.t}])]),{show:false});
 }
 /* Pass It On: phrases turn into drawings and back into guesses, then every book is shown from the start. */
 const mainWords=s=>[...new Set(norm(s).split(" ").filter(w=>w&&!/^(a|an|the|in|on|with)$/.test(w)))].sort().join(" ");
@@ -738,9 +795,14 @@ async function passOn(){
       f.innerHTML=`${x.draw?"":`<div>${esc(x.text)}</div>`}<figcaption>${who(x.by)}${x.draw&&!x.ink?" <i>ran out of time</i>":x.none?" <i>no guess</i>":x.hit?" <i>✓ Match! +300 each</i>":""}</figcaption>`;
       if(x.draw)f.prepend(x.cv);else speak(x.text);
       wall.append(f);sfx("in")};
-    const pr=hold(T,{show:false});
-    if(W)W.check=()=>{if(shown<L.length&&T-W.left()/1000>=per*(shown+.3))add()};
+    const tease=()=>{const g=shuffle(L.filter(x=>!x.draw&&!x.none&&inRoom(x.by)));
+      return extra([...g.filter(x=>x.hit).map(x=>["nailed",{n:x.by.name}]),
+        ...g.filter(x=>!x.hit).flatMap(x=>{const d=L[L.indexOf(x)-1];return d.ink?[["lostit",{n:x.by.name,q:d.from,a:x.text}]]:[]}),
+        ...typedAll(g.map(x=>[x.by,x.text,60]))])};
+    let more=null;const t0=Date.now(),pr=hold(T,{show:false});
+    if(W)W.check=()=>{const t=T-W.left()/1000;if(shown<L.length){if(t>=per*(shown+.3))add()}else if(more===null&&t>=per*(shown-.7)+1.5)more=tease()};
     await pr;
+    if(more&&Date.now()-t0>=T*1000-150)await hold(more,{show:false}); /* not after a Skip */
     L.forEach((x,k)=>{if(x.hit){[x.by,L[k-1].by].filter(inRoom).forEach(p=>give(p,300))}});
   }
   const list=`<div class="tiles vote${N>6?" many":""}${N>15?" lots":""}">${books.map((b,k)=>`<div class="cx">${k+1}. ${esc(b.start)}</div>`).join("")}</div>`;
@@ -791,7 +853,8 @@ async function meld(max=6){
     list.forEach(x=>{if(x.n)give(x.p,x.n);say(x.p,x.n===500?"🎯":x.n?"👍":"🙈",x.n===500?"Dead on!":x.n?"Close!":"Way off",x.n?"+"+x.n:"Look at the TV")});
     others.filter(p=>inRoom(p)&&!got.has(p)).forEach(p=>say(p,"⏰","Too slow"));
     if(own)give(d,own);say(d,"🎯",own?"They got you!":"Lost in translation","+"+own);
-    await hold(8,{show:false});
+    const near=(k,f)=>shuffle(list.filter(x=>f(Math.abs(x.v-target)))).map(x=>[k,{n:x.p.name}]);
+    await hold(8+extra([...near("meldon",n=>n<=2),...near("meldoff",n=>n>=45)]),{show:false});
   }
 }
 /* Closest Guess: a number question, closest wins. */
@@ -800,7 +863,7 @@ async function closest(count=8){
   for(let i=0;i<qs.length;i++){
     const[q,ans,unit]=qs[i],fmt=n=>unit==="year"?String(n):n.toLocaleString("en-US"),top=`<p>Question ${i+1} of ${qs.length}</p>`;
     stage(`${top}<h2>${esc(q)}</h2><p class="next">Type your best guess on your phone.</p>`);speak(q);
-    const got=await ask(room.live(),()=>({v:"text",q,num:1,max:13,btn:"Lock it in"}),30,d=>{const s=typeof d==="string"?d.trim():"",n=s.replace(/,/g,"");return/^\d[\d,]*$/.test(s)&&n.length<=10?+n:undefined});
+    const asked=room.live(),got=await ask(asked,()=>({v:"text",q,num:1,max:13,btn:"Lock it in"}),30,d=>{const s=typeof d==="string"?d.trim():"",n=s.replace(/,/g,"");return/^\d[\d,]*$/.test(s)&&n.length<=10?+n:undefined});
     await suspense();speak("The answer is "+fmt(ans)+".");
     const list=[...got].filter(([p])=>inRoom(p)).map(([p,g])=>({p,v:g.a,off:Math.abs(g.a-ans)})).sort((x,y)=>x.off-y.off);
     list.forEach(x=>{const r=list.filter(y=>y.off<x.off).length;x.n=!x.off?1000:[500,300,100][r]||0});
@@ -809,7 +872,10 @@ async function closest(count=8){
     concerned(got).forEach(p=>{const x=list.find(y=>y.p===p);
       if(x&&x.n){give(p,x.n);say(p,x.off?"🎉":"🎯",x.off?"Close one!":"Exactly right!","+"+x.n)}
       else say(p,x?"🙈":"⏰",x?"Not this time":"Too slow","It was "+fmt(ans))});
-    await hold(7,{show:false});
+    const far=list[list.length-1];
+    await hold(7+extra([...list.filter(x=>!x.off).map(x=>["exact",{n:x.p.name}]),
+      ...(far&&far.off>(unit==="year"?50:Math.abs(ans))?[["wayoff",{n:far.p.name,a:fmt(far.v),x:far.off.toLocaleString("en-US")}]]:[]),
+      ...shuffle(asked.filter(p=>inRoom(p)&&p.on&&!got.has(p))).map(p=>["blank",{n:p.name}])]),{show:false});
   }
 }
 /* Two Truths: everyone writes two true things and a lie, then the room hunts for each lie. */
@@ -834,7 +900,9 @@ async function truths(){
     sfx("good");
     concerned(v).filter(p=>p!==a).forEach(p=>{const g=v.get(p);if(g&&g.a===lie){give(p,500);say(p,"🎉","You caught it!","+500")}else say(p,g?"🙈":"⏰",g?"Fooled!":"Too slow","Look at the TV")});
     if(fooled)give(a,200*fooled);say(a,"🤞",fooled?"You fooled "+fooled+"!":"They saw right through you","+"+200*fooled);
-    await hold(7,{show:false});
+    await hold(7+extra([...(votes.length>=2&&fooled===votes.length?[["fooledall",{n:a.name}]]:[]),
+      ...(votes.length&&!fooled?[["foolednone",{n:a.name}]]:[]),
+      ...typedAll(text.map(t=>[a,t,70]))]),{show:false});
   }
 }
 /* Name That Tune: the host's phone is the DJ and plays the music; everyone else buzzes in. */

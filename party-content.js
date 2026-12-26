@@ -697,3 +697,40 @@ const SCALES_GROWN=["Overrated","Bad first date","Waste of money","Boring job","
 const GUESS_KIDS=[["How many legs does a spider have?",8,"legs"],["How many teeth does a grown-up usually have, counting wisdom teeth?",32,"teeth"],["How many days are in a year?",365,"days"],["How many inches are in a foot?",12,"inches"],["How many minutes are in an hour?",60,"minutes"],["How many cards are in a regular deck, without jokers?",52,"cards"],["How many books are in a Protestant Bible?",66,"books"],["How many disciples did Jesus pick?",12,"disciples"],["How many days and nights did it rain on Noah's ark?",40,"days"],["How many states are in the United States?",50,"states"],["How many feet apart are the bases in the major leagues?",90,"feet"],["How many keys are on a piano?",88,"keys"],["How many squares are on a chessboard?",64,"squares"],["How many arms does an octopus have?",8,"arms"],["How many hours are in two days?",48,"hours"],["How many pennies are in two dollars?",200,"pennies"],["How many yards long is a football field, not counting the end zones?",100,"yards"],["How many stitches are on a major league baseball?",108,"stitches"],["How many eggs are in three dozen?",36,"eggs"],["How many players are on the field for one baseball team?",9,"players"],["How many seconds are in five minutes?",300,"seconds"],["How many crayons were in the very first Crayola box?",8,"crayons"],["How many Pokémon were in the original set?",151,"Pokémon"],["How many dots are on one regular die?",21,"dots"]];
 /* Name That Tune: an idea for the DJ each round. Spoken as "DJ, play ___." */
 const TUNES=["a Christmas song","a song everybody sings in the car","a song from a cartoon movie","a country song","a song from the 90s","a song from the 80s","a hymn or church song","a TV show theme","a video game song","a song they play at ballgames","a song you'd hear at a wedding","a song with a color in it","a song with an animal in it","a song with a name in it","a song from when Dad was in school","a song Mom loves","a song the kids know by heart","a summer song","a slow song","a song with a famous beginning","a song from the last few years","a song from before 1970","a song you can dance to","a movie song","a Disney song","a song by a band","a song with clapping in it","a song Grandpa would know","a silly song","the DJ's favorite song"];
+/* The host calling people out. {n} is the player, {a} what they typed, {o} another player, {x} a number. First matching group wins, so the specific ones come first.
+   Teasing, never mean: about the answer, not the person. */
+const CALL={
+ /* about what they typed */
+ names:["{n} went straight for {o}. Wow.","{o}, are you going to let {n} get away with that?","{n} brought {o} into this. Bold.","{o} was just sitting there, {n}.","{n} and {o} should talk about this later."],
+ self:["{n} wrote about {n}. Of course.","{n} is {n}'s favorite subject.","Nobody loves {n} like {n} does."],
+ idk:["\"{a}.\" Powerful stuff, {n}.","{n} had all that time and gave us \"{a}.\"","\"{a}.\" That's going on the fridge, {n}.","{n} came here to play. Sort of."],
+ potty:["{n}, we eat dinner in this room.","Real classy, {n}.","{n} has never been more proud.","And there it is. Thank you, {n}.","{n}, your grandma is going to hear about this."],
+ chicken:["{n} has chickens on the brain.","The chickens would like a word, {n}.","Every road leads to chickens with {n}."],
+ dad:["Dad caught a stray from {n}.","{n} is getting no dessert.","Dad is writing this down, {n}."],
+ mom:["{n} brought Mom into it. Brave.","Mom heard that, {n}.","{n}, sleep with one eye open."],
+ browns:["Leave the Browns alone, {n}. They've been through enough.","{n} said Browns, and somewhere a fan sighed."],
+ costco:["{n} is one free sample away from moving in there.","{n} went in for eggs and came out with that answer."],
+ caps:["{n}, we can hear you.","Why are we yelling, {n}?","{n} found the caps lock."],
+ long:["{n} wrote a whole novel.","{n}, there's a word limit and you found it.","Chapter one, by {n}."],
+ tiny:["\"{a}.\" That's it, {n}? That's the whole thing?","{n} is saving words for later.","Short and mysterious, {n}."],
+ again:["{n}, you already used that one.","{n} is playing the hits.","Same answer, new round. Efficient, {n}."],
+ copy:["{n} and {o} share one brain.","{n} and {o}, who copied who?","Great minds, or just {n} and {o}."],
+ /* about how it went */
+ sweep:["{n} swept it. Nobody talk to {n} for a while.","That wasn't close. {n} has practiced this.","{n} is going to bring this up all night."],
+ zero:["Not one vote, {n}. Not one.","\"{a}.\" {n} really thought that was the one.","{n} laughed at it, and that's what counts.","Crickets for {n}."],
+ close:["{n} by a hair. {o} wants a recount.","One vote. {o} will remember this, {n}."],
+ blank:["{n} turned in a blank page.","{n} had nothing. Not even a bad one.","We waited for {n}. We are still waiting."],
+ fooledall:["{n} is a very good liar. Think about that.","Everybody believed {n}. Check your wallets.","{n} lied to this whole family."],
+ foolednone:["Nobody bought it, {n}.","{n} could never rob a bank.","{n} has an honest face. It's a problem."],
+ fellfor:["{n} believed \"{a}.\"","{n}, I have a bridge to sell you.","\"{a}.\" And {n} said yep, sounds right."],
+ wayoff:["{n} was off by {x}. Off by {x}!","{n} guessed {a}. We're all still thinking about it.","Nobody let {n} do the taxes."],
+ exact:["{n} got it exactly. Search {n}'s pockets.","Dead on. {n} is either smart or cheating.","{n} knew that. Why does {n} know that?"],
+ lostit:["It started as \"{q}\" and {n} made it \"{a}.\"","{n} looked at that drawing and saw \"{a}.\"","\"{a}\"? What were you looking at, {n}?"],
+ nailed:["{n} got it from that drawing? Impressive.","{n} speaks fluent scribble."],
+ meldoff:["{n} was on a different planet.","{n} heard that clue and went the other way."],
+ meldon:["{n} read their mind.","{n} was in their head the whole time."],
+ burned:["{n} held that potato like a baby.","{n} is out of words and out of time."],
+ spyaway:["{n} looked you all in the eye and lied.","Never trust {n} again."],
+ spycaught:["{n} would make a terrible spy.","{n} was sweating the whole time."],
+ dragon:["{n} got greedy.","One more step, said {n}."]
+};
