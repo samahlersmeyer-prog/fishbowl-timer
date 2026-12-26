@@ -15,7 +15,7 @@ await S("lobby0");await tvfit("lobby, nobody in");
 const P=[];for(let i=0;i<N;i++){const c=await b.newContext({viewport:{width:375,height:667},hasTouch:true,isMobile:true});const p=await c.newPage();watch(p,"P"+i);await p.goto("http://localhost:8000/pad.html?r="+code);await p.fill("#name",i===1?"<b>P1":"P"+i);await p.click("button.go");await p.waitForSelector("#top:not([hidden])",{timeout:20000});P.push(p)}
 await sl(1500);await S("lobby");await tvfit("lobby");
 /* menus */
-ok(await P[0].locator(".opts button").count()===19,"phone menu has 19 games");await PS(P[0],"menu");
+ok(await P[0].locator(".opts button").count()===await T.evaluate(()=>GAMES.length),"menu has every game");await PS(P[0],"menu");
 ok(await P[0].evaluate(()=>[...m.querySelectorAll(".opts button")].every(b=>b.offsetHeight>=48)),"menu tap targets are 48px or more");
 await P[0].evaluate(()=>m.scrollTop=9999);await sl(100);await PS(P[0],"menu-end");ok(await P[0].evaluate(()=>{const l=[...m.querySelectorAll(".opts button")].pop().getBoundingClientRect();return l.bottom<=m.getBoundingClientRect().bottom+1}),"last game can be scrolled into view");
 ok(await T.locator("[data-g]").count()===19,"TV lobby has 19 tiles");

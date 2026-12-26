@@ -48,6 +48,7 @@ fieldset{border:0;margin:0;padding:0;min-width:0}legend{font-weight:800;padding:
 .opts button.sel{outline:5px solid #fff;outline-offset:-1px}.opts.done button:not(.sel){opacity:.35}
 .opts.groups{flex:none;grid-template-columns:1fr 1fr;grid-auto-rows:auto;align-content:start;gap:8px}.opts.groups h3{grid-column:1/-1;margin:6px 0 0;font:400 18px/1.2 "Alfa Slab One",Georgia,serif;color:var(--gold)}
 .opts.groups button{font-size:15px;line-height:1.2;min-height:52px;padding:6px 8px;gap:6px}.opts.groups .ic{width:34px;height:34px;margin:0}.opts.groups .wide{grid-column:1/-1}.opts.groups button small{font-size:12px}
+#ok{position:sticky;bottom:0;flex:none;box-shadow:0 -10px 16px var(--bg)}.ltr b{color:var(--gold);font-weight:400;font-size:1.35em}.list{gap:9px}.list label{gap:3px;font-size:15px}.list input{font-size:18px;padding:9px 40px 9px 12px}.list input.off{border-color:#ff6b5e}.box{position:relative}.box i{position:absolute;right:13px;top:50%;transform:translateY(-50%);font:800 18px Archivo,sans-serif;color:#7ee896}.off+i{color:#ff9d8e}.list .err{min-height:1.3em;font-size:15px}.opts .toss{background:#7a1a22;border-color:#ff6b5e;text-decoration:line-through}.opts .toss::before{content:"✗"}
 .quote{margin:0;padding:14px 16px;border-radius:14px;background:#fff4e6;color:#2a0a14;font:800 21px/1.25 Archivo,system-ui,sans-serif;text-align:center;overflow-wrap:anywhere;text-wrap:balance}h2.ask{font-size:24px}#undo{align-self:center;min-height:46px;font-size:15px}
 .fade{position:sticky;bottom:-14px;flex:none;height:44px;margin:-44px 0 -14px;background:linear-gradient(#2a0a1400,var(--bg));pointer-events:none}
 .pic{display:block;margin:0 auto;max-width:100%;max-height:34vh;border-radius:12px;background:#fff}
@@ -81,7 +82,7 @@ canvas{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;back
 <main id="m"></main>
 <div id="react" hidden role="group" aria-label="Send a reaction to the TV"></div>
 <div id="ctl"></div>
-<script src="party.js?v=20"></script>
+<script src="party.js?v=21"></script>
 <script>
 const $=id=>document.getElementById(id),m=$("m"),esc=Party.esc;
 document.addEventListener("touchstart",()=>{},{passive:true}); /* makes :active press states fire in iPhone Safari */
@@ -156,7 +157,7 @@ function clock(v){
   tmT=setTimeout(()=>el.classList.add("low"),Math.max(0,v.left-5000));
 }
 function draw(v){
-  $("react").hidden=v.v==="mash"||v.v==="draw"||v.v==="hot"; /* no stray taps while racing or drawing */
+  $("react").hidden=["mash","draw","hot","list","veto"].includes(v.v); /* no stray taps while racing or drawing */
   if(bye){const b=bye;bye=null;try{b()}catch(e){}} /* hand in the rest of a drawing */
   clearInterval(flush);flush=null;clearInterval(again);m.scrollTop=0;clock(v);
   if(v.v==="wait")wait(v);
@@ -187,6 +188,8 @@ function draw(v){
     b.onclick=()=>{b.disabled=true;b.textContent=ro?"Sent ✓":"Locked in ✓";if(r)r.disabled=true;answer(ro?"ok":+r.value)};
   }
   if(v.v==="match")match(v);
+  if(v.v==="list")list(v);
+  if(v.v==="veto")veto(v);
   if(v.v==="buzz"){
     const L={open:["BUZZ",v.team],mine:["YOU'RE IN!","Say your answer"],lock:["LOCKED",v.who+" buzzed first"],out:["WAIT",v.sub||"Your team had its turn"]}[v.st];
     m.innerHTML=`<button id="buzz" class="${v.st}">${L[0]}<small>${esc(L[1])}</small></button>`;
@@ -206,8 +209,31 @@ function draw(v){
     b.onclick=()=>{b.disabled=true;b.classList.add("sent");answer("pass")};
   }
   if(v.v==="draw")sketch(v);
-  if(!["wait","pick","text","buzz","mash","draw","hot","dial","match"].includes(v.v)){ /* the TV has a newer game than this page knows */
+  if(!["wait","pick","text","buzz","mash","draw","hot","dial","match","list","veto"].includes(v.v)){ /* the TV has a newer game than this page knows */
     m.innerHTML=`<div class="mid"><div class="em">🔄</div><h2>One quick refresh</h2><p class="sub">The game was updated. Tap below to catch up.</p><p><button class="go" id="fresh">Refresh</button></p></div>`;$("fresh").onclick=()=>location.reload()}
+}
+/* Letter Rip: one box per category. What's typed goes to the TV as you go, so nothing is lost when time runs out. */
+const starts=(t,L)=>t.toLowerCase().normalize("NFD").replace(/[^a-z0-9 ]/g,"").trim().replace(/^(a|an|the) /,"").trim()[0]===L.toLowerCase();
+function list(v){
+  const had=Array.isArray(v.had)?v.had:[];
+  m.innerHTML=`<h2 class="ltr">Starts with <b>${esc(v.letter)}</b></h2><form class="list">${v.cats.map((c,i)=>`<label>${esc(c)}<span class="box"><input maxlength="30" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="${i<v.cats.length-1?"next":"done"}" value="${esc(had[i]||"")}"><i aria-hidden="true"></i></span></label>`).join("")}<p class="err" role="alert"></p><button class="go">I'm done</button></form>`;
+  const f=m.querySelector("form"),I=[...f.querySelectorAll("input")],err=f.querySelector(".err");let t=0,over=false,nag=false;
+  const all=()=>I.map(x=>x.value.trim()),push=()=>{clearTimeout(t);t=0;if(!over&&f.isConnected&&link)link.send({a:all()})};
+  const mark=x=>{const s=x.value.trim(),ok=!s||starts(s,v.letter);x.classList.toggle("off",!ok);x.setAttribute("aria-invalid",!ok);x.nextElementSibling.textContent=!s?"":ok?"✓":"✗"};
+  I.forEach((x,i)=>{mark(x);x.oninput=()=>{mark(x);nag=false;err.textContent=x.classList.contains("off")?"It has to start with "+v.letter+".":"";if(!t)t=setTimeout(push,900)};
+    x.onkeydown=e=>{if(e.key==="Enter"&&i<I.length-1){e.preventDefault();I[i+1].focus()}else if(e.key==="Enter"){e.preventDefault();x.blur()}}});
+  if(v.left>0){const last=setTimeout(push,Math.max(0,v.left-1200));bye=()=>{clearTimeout(last);clearTimeout(t)}}
+  if(!had.some(Boolean))I[0].focus();
+  f.onsubmit=e=>{e.preventDefault();const blank=all().filter(s=>!s).length,off=I.filter(x=>x.classList.contains("off")).length;
+    if((blank||off)&&!nag){nag=true;err.textContent=off?`${off===1?"One doesn't":off+" don't"} start with ${v.letter}. Tap again to send anyway.`:`${blank} still blank. Tap again to send anyway.`;return}
+    push();over=true;answer({a:all(),done:1});I.forEach(x=>x.readOnly=true);const b=f.querySelector(".go");b.textContent="Sent ✓";b.disabled=true};
+}
+/* Letter Rip: flag the answers that shouldn't count. Doing nothing is fine too. */
+function veto(v){
+  m.innerHTML=`<p class="sub">${esc(v.letter)}: ${esc(v.q)}</p><h2 class="ask">Tap any that shouldn't count</h2><div class="opts${v.list.length>4?" many":""}">${v.list.map((t,i)=>`<button data-i="${i}" aria-pressed="false"><span>${esc(t)}</span></button>`).join("")}</div><button class="go" id="ok">All good</button>`;
+  const x=new Set(),o=m.querySelector(".opts"),b=$("ok"),t0=Date.now();
+  o.onclick=e=>{const k=e.target.closest("button");if(!k||b.disabled)return;const i=+k.dataset.i,on=!x.has(i);on?x.add(i):x.delete(i);k.setAttribute("aria-pressed",on);k.classList.toggle("toss",on);b.textContent=x.size?`Throw out ${x.size}`:"All good"};
+  b.onclick=()=>{if(b.disabled||Date.now()-t0<300)return;b.disabled=true;b.textContent="Sent ✓";answer({x:[...x]})};
 }
 /* Who Said It?: one answer at a time, tap who wrote it. A person can only be used once, so the last one fills itself in.
    Then the funniest. Everything is kept here until the end and sent as one answer. */
