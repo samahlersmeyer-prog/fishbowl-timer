@@ -28,7 +28,7 @@ p{margin:0;color:var(--mute)}
 .code{font:400 clamp(40px,8vh,90px)/1 var(--slab);letter-spacing:.14em;color:var(--gold);text-align:center;margin-top:1vh}
 .menu{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 10px;margin-top:1.2vh;align-items:start}.menu .top{grid-column:1/-1}
 .menu section{display:grid;gap:6px;align-content:start}.menu h3{margin:0;font:400 clamp(15px,2.5vh,28px)/1.2 var(--slab);color:var(--gold)}
-.menu button{display:flex;align-items:center;gap:8px;text-align:left;padding:3px 8px 3px 4px;background:#1c060ecc;font-size:clamp(14px,2.1vh,23px);line-height:1.15}.menu .ic{width:clamp(44px,7.2vh,80px);height:clamp(44px,7.2vh,80px);flex:none}.menu button:hover{border-color:var(--gold)}.menu small{display:block;font-weight:600;color:var(--mute);font-size:max(12px,.76em);line-height:1.25}
+.menu button{display:flex;align-items:center;gap:8px;text-align:left;padding:3px 8px 3px 4px;background:#1c060ecc;font-size:clamp(14px,2.1vh,23px);line-height:1.15}.menu .ic{width:clamp(40px,6.2vh,72px);height:clamp(40px,6.2vh,72px);flex:none}.menu button:hover{border-color:var(--gold)}.menu small{display:block;font-weight:600;color:var(--mute);font-size:max(12px,.76em);line-height:1.25}
 #bar{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:8px 2.4vw 16px;min-height:60px}
 .pl{background:#ffffff14;border:2px solid var(--line);border-radius:99px;padding:4px 16px;font-size:clamp(14px,2.2vh,24px)}.pl b{color:var(--gold)}.pl.in{border-color:#5fd07a}.pl.in::after{content:" ✓";color:#7ee896}
 .clk{font:400 clamp(30px,6vh,72px)/1 var(--slab);color:var(--gold);min-width:2ch;text-align:right}.clk.low{color:#ff8371}
@@ -85,7 +85,7 @@ body.live main,body.live #bar{padding-right:max(7vw,56px)}body.live :is(.tiles,.
 .tiles.many{grid-template-columns:repeat(3,1fr);gap:1vh}.tiles.many div{font-size:clamp(15px,2.5vh,32px);padding:1vh 1vw}.tiles.many small{font-size:clamp(12px,1.7vh,20px);margin-top:2px}
 .tiles small.tight{font-size:clamp(13px,1.8vh,20px)}.tiles small.tight .ic{width:1.3em;height:1.3em}
 h2.long{font-size:clamp(20px,3.6vh,44px);max-width:32em}
-body.crowd .menu{margin-top:.6vh}body.crowd .menu section{gap:4px}body.crowd .menu .ic{width:clamp(40px,6.8vh,88px);height:clamp(40px,6.8vh,88px)}body.crowd canvas{height:min(50vh,66vw)}body.crowd .r1 .blk{height:18vh}
+body.crowd .menu{margin-top:.6vh}body.crowd .menu section{gap:4px}body.crowd .menu .ic{width:clamp(38px,5.8vh,72px);height:clamp(38px,5.8vh,72px)}body.crowd canvas{height:min(50vh,66vw)}body.crowd .r1 .blk{height:18vh}
 body.crowd .card .ic{width:11vh;height:11vh}body.crowd .card:has(~.rules~ol.stand) .ic{width:9vh;height:9vh}body.crowd .count{font-size:11vh}body.crowd ol.stand{gap:.5vh}body.crowd ol.stand li{padding:.2vh 2vw;font-size:2.5vh}
 
 /* Hot Potato, Dragon's Cave, Undercover */
@@ -110,6 +110,7 @@ body.crowd .card .ic{width:11vh;height:11vh}body.crowd .card:has(~.rules~ol.stan
 .scale{width:min(1300px,86vw)}.scale .ends{display:flex;justify-content:space-between;gap:20px;font:400 clamp(20px,4.4vh,52px)/1.2 var(--slab);color:var(--gold)}.scale .ends b{font-weight:400;max-width:48%}.scale .ends b:last-child{text-align:right}
 .track{position:relative;height:6vh;margin:1vh 6% 0;border-radius:99px;background:linear-gradient(90deg,#1f62c4,#b26a00,#c62839);border:3px solid var(--line);overflow:hidden}.track i{position:absolute;top:0;bottom:0;animation:in .32s ease-out}
 .spots{position:relative;margin:1vh 6% 0;height:calc(var(--n) * var(--h))}.spots span{position:absolute;transform:translateX(-50%);display:flex;align-items:center;gap:4px;height:calc(var(--h) - 3px);max-width:14%;padding:0 8px 0 2px;background:#1c060ef0;border:2px solid var(--line);border-radius:99px;font-size:min(calc(var(--h) * .5),24px);line-height:1}.spots b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.spots .ic{width:1.6em;height:1.6em;flex:none}
+.tiles.said{align-items:stretch}.tiles.said>div::before{content:none!important}.tiles .open{animation:yes .28s cubic-bezier(.2,.8,.2,1)}.tiles .open small b{font-size:1.25em}.tiles .top{outline:6px solid var(--gold)}body[data-bg=parlor]::before{background-image:linear-gradient(#1a050d59,#1a050d8c),url(art/bg-parlor.webp)}
 .tiles.lots{grid-template-columns:repeat(4,1fr);gap:.7vh}.tiles.lots div{font-size:clamp(12px,1.9vh,24px);padding:.6vh .6vw}
 @media(max-width:900px){.menu{grid-template-columns:1fr 1fr}}
 @media(max-width:760px){header{flex-wrap:wrap}.tools button,.tools a.b{font-size:14px;padding:0 10px}.lobby{grid-template-columns:1fr}.qr{width:min(260px,70vw);margin:auto}}
@@ -127,8 +128,8 @@ body.crowd .card .ic{width:11vh;height:11vh}body.crowd .card:has(~.rules~ol.stan
 <div id="pm" role="dialog" aria-labelledby="pmn" hidden><b id="pmn"></b><button data-m="host">Make host</button><button data-m="remove">Remove player</button><button data-m="close">Close</button></div>
 <button id="go">Tap to start the party<small>Put this page on the TV. Everyone plays on their own phone, no app needed.</small></button>
 <script src="vendor/qrcode.js"></script>
-<script src="party.js?v=19"></script>
-<script src="party-content.js?v=19"></script>
+<script src="party.js?v=20"></script>
+<script src="party-content.js?v=20"></script>
 <script>
 const $=id=>document.getElementById(id),st=$("st"),esc=Party.esc;
 const COL=["#111111","#d32f2f","#1565c0","#2e7d32","#f9a825","#8d5524","#ffffff"];
@@ -274,7 +275,7 @@ async function ask(ps,view,secs,accept=d=>d,star){
   bed=true;
   const pr=hold(secs,{input(p,d){
     if(!w.has(p)||got.has(p))return;const a=accept(d,p);if(a===undefined)return;
-    got.set(p,a);got.set(p,{a,left:W.left()});sfx("in");bar();if(p.view.v==="text")say(p,"✅","Got it");
+    got.set(p,a);got.set(p,{a,left:W.left()});sfx("in");bar();if(p.view.v==="text"||p.view.v==="match")say(p,"✅","Got it");
   }});
   if(W)W.check=()=>{const k=[...w.keys()],need=k.filter(p=>p.on&&!p.away);
     if(star&&!inRoom(star)||k.length&&!k.some(inRoom)||k.some(p=>p.on)&&(need.length||got.size)&&need.every(p=>got.has(p)))W.finish()};
@@ -920,6 +921,47 @@ async function truths(){
       ...typedAll(text.map(t=>[a,t,70]))]),{show:false});
   }
 }
+/* Who Said It?: everyone answers the same prompt, then matches the answers to people and picks the funniest.
+   Up to 6 answers go up at a time, so a big room gets two boards or more per prompt and nobody's answer is left out. */
+async function said(rounds=[4,3,2][Math.min(2,Math.floor((room.live().length-1)/6))]){
+  const qs=kidsOn?deal("saidkids",SAID_KIDS,rounds):deal("said",SAID,rounds);
+  for(let i=0;i<qs.length;i++){
+    const q=qs[i],top=`<p>Round ${i+1} of ${qs.length}</p>`;
+    stage(`${top}<h2>${esc(q)}</h2><p class="next">Write one on your phone. Keep it a secret.</p>`);speak(q+".");
+    const got=await ask(everyone(),()=>({v:"text",q,sub:"Nobody sees your name until the end.",max:60,btn:"Send it"}),60,line(60));
+    const all=shuffle([...got].filter(([p])=>inRoom(p)).map(([p,g])=>({p,t:g.a})));
+    if(all.length<3){stage(`<h2>Not enough answers</h2><p>It takes at least three. On to the next one.</p>`);speak("Not enough answers.");sayAll("🤷","Not enough answers","Look at the TV");await hold(4,{show:false});continue}
+    const n=Math.ceil(all.length/6);
+    for(let b=0;b<n;b++)await whoSaid(q,all.filter((x,k)=>k%n===b),n>1?`${top.slice(3,-4)}, board ${b+1} of ${n}`:top.slice(3,-4));
+  }
+}
+async function whoSaid(q,A,note){
+  const people=shuffle(A.map(a=>a.p)),mine=p=>A.filter(a=>a.p!==p),others=p=>people.filter(x=>x!==p),same=(a,p)=>a.p===p||A.some(b=>b.p===p&&norm(b.t)===norm(a.t));
+  stage(`<p>${note}. Who said it?</p><h2${A.length>4?' style="font-size:clamp(22px,4.8vh,60px)"':""}>${esc(q)}</h2><div class="tiles said${A.length>4?" many":""}">${A.map((a,k)=>`<div class="c${k%4}">${esc(a.t)}</div>`).join("")}</div>`);
+  speak("Who said it?",...A.map(a=>a.t+"."));
+  /* the phone sends everything at once: a person for each answer, then the funniest */
+  const v=await ask(everyone(),p=>({v:"match",q,list:mine(p).map(a=>a.t),who:others(p).map(who2)}),slow(20+9*A.length),(d,p)=>{
+    const L=mine(p),N=others(p);
+    if(!d||!Array.isArray(d.m)||d.m.length!==L.length||new Set(d.m).size!==L.length||!d.m.every(k=>N[k])||!L[d.f])return;
+    return{m:new Map(L.map((a,k)=>[a,N[d.m[k]]])),f:L[d.f]}});
+  await suspense();
+  const pts=new Map(),add=(p,k,w)=>{const x=pts.get(p)||{n:0,w:[]};x.n+=k;x.w.push(w);pts.set(p,x)},votes=[...v].filter(([p])=>inRoom(p));
+  const R=A.map(a=>{const g=votes.filter(([p])=>p!==a.p),right=g.filter(([,x])=>same(a,x.a.m.get(a))).length;return{a,right,miss:g.length-right,laughs:g.filter(([,x])=>x.a.f===a).length}});
+  votes.forEach(([p,x])=>{const n=[...x.a.m].filter(([a,g])=>same(a,g)).length;if(n)add(p,200*n,`You matched ${n} of ${x.a.m.size}`)});
+  R.forEach(r=>{if(r.miss)add(r.a.p,100*r.miss,`You fooled ${r.miss}`);if(r.laughs)add(r.a.p,200*r.laughs,r.laughs+(r.laughs>1?" funniest votes":" funniest vote"))});
+  const most=Math.max(...R.map(r=>r.laughs)),best=R.filter(r=>most&&r.laughs===most),el=[...st.querySelectorAll(".tiles>div")];
+  /* names go up one at a time; the funniest answer is saved for last */
+  const order=[...R.filter(r=>!best.includes(r)),...best];
+  const show=()=>{const r=order.shift(),e=el[R.indexOf(r)];e.classList.add("open");
+    e.insertAdjacentHTML("beforeend",`<small><b>${who(r.a.p)}</b><br>${votes.length?(r.right?r.right+" got it":"Nobody got it")+(r.laughs?" · 😂 "+r.laughs:""):""}</small>`);
+    if(best.includes(r))e.classList.add("top");sfx(best.includes(r)?"good":"in");utter(r.a.p.name+"!")};
+  hush();const T=1.7*order.length+.4,pr=hold(T,{show:false});let next=.2;
+  if(W)W.check=()=>{if(order.length&&T-W.left()/1000>=next){next+=1.7;show()}};
+  await pr;while(order.length)show(); /* Skip shows the rest at once */
+  concerned(v,pts,new Map(A.map(a=>[a.p,1]))).forEach(p=>{const x=pts.get(p);if(x){give(p,x.n);say(p,"🎉","+"+x.n,x.w.join(". "))}else say(p,"🙈","No points this time","Look at the TV")});
+  await hold(6+extra([...typedAll(A.map(a=>[a.p,a.t,60])),
+    ...(votes.length>2?shuffle(R.filter(r=>inRoom(r.a.p)).flatMap(r=>!r.right?[["mystery",{n:r.a.p.name,a:r.a.t}]]:!r.miss?[["obvious",{n:r.a.p.name,a:r.a.t}]]:[])):[])]),{show:false});
+}
 /* Name That Tune: the host's phone is the DJ and plays the music; everyone else buzzes in. */
 async function tune(rounds=8){
   const dj=boss;if(!dj)return;
@@ -1045,6 +1087,8 @@ const GAMES=[
    r:["Every phone shows the secret word, except the spy's.", "Take turns saying one word about it out loud. Not too easy, or the spy will guess it.", "Vote for the spy: 300 if you're right, 600 for a spy who gets away.", "A caught spy can still steal it by picking the word."]},
   {t:"🎤 Punchline",k:"Laugh",x:"Funniest answer wins",s:"Write the funniest answer",min:3,run:()=>punchline(),bg:"club",
    r:["Finish the setups on your phone. Funny wins.","Vote between two answers. More votes, more points.","The second round is double. Then everyone takes one last shot."]},
+  {t:"💬 Who Said It?",k:"Laugh",x:"Match answers to people",s:"Everyone answers, then guess who wrote what",min:3,run:()=>said(),bg:"parlor",
+   r:["Everyone secretly answers the same prompt, like \"Things you shouldn't say at a wedding.\"","Match each answer to the person who wrote it, then pick the funniest.","200 for each match, 100 for each person you fool, and 200 for each funniest vote."]},
   {t:"📞 Pass It On",k:"Draw",x:"Draw, guess, repeat",s:"Phrases turn into drawings and back",min:3,run:()=>passOn(),bg:"studio",
    r:["Pick a phrase. The next player draws it.","The player after that guesses the drawing, and it keeps going.","A guess that matches is 300 for the guesser and the artist.","At the end, vote for the funniest book."]},
   {t:"🎯 Mind Meld",k:"Out loud",x:"One clue, one guess",s:"One clue, find the spot",min:3,run:()=>meld(),bg:"cosmic",
@@ -1085,13 +1129,14 @@ const MIX={
   spot:["🌟 Spotlight",()=>spotlight({laps:1,max:5,mix:true}),"One player secretly answers. Everyone else guesses their pick."],
   draw:["✏️ Draw It",()=>drawIt(3,true),"One player draws. Everyone else types guesses."],
   fib:["🤥 Fibber",()=>fibber(3),"Type a fake answer, then pick the true one."],
+  said:["💬 Who Said It?",()=>said(1),"Write an answer, then match everyone's answers to who wrote them."],
   spy:["🕵️ Undercover",()=>undercover(1),"Say one word about the secret, then vote for the spy."],
   mine:["🙊 Don't Pick Mine",()=>mine(4),"Pick one. Match the TV's secret pick and you're out."]};
 const mixGame=k=>GAMES.find(g=>g.t===MIX[k][0]);
 /* two quicker games and two slower ones, taking turns, so Fibber, Undercover, Spotlight and Draw It never run back to back */
 function mixPicks(){
   const can=k=>room.live().length>=mixGame(k).min;
-  const a=deal("mix-quick",["dash","potato","cave","meld","closest","mine"].filter(can),2),b=deal("mix-slow",["spot","draw","fib","spy"].filter(can),2);
+  const a=deal("mix-quick",["dash","potato","cave","meld","closest","mine"].filter(can),2),b=deal("mix-slow",["spot","draw","fib","spy","said"].filter(can),2);
   const[x,y]=Math.random()<.5?[a,b]:[b,a];
   return[x[0],y[0],x[1],y[1]].filter(Boolean);
 }

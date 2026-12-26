@@ -48,6 +48,7 @@ fieldset{border:0;margin:0;padding:0;min-width:0}legend{font-weight:800;padding:
 .opts button.sel{outline:5px solid #fff;outline-offset:-1px}.opts.done button:not(.sel){opacity:.35}
 .opts.groups{flex:none;grid-template-columns:1fr 1fr;grid-auto-rows:auto;align-content:start;gap:8px}.opts.groups h3{grid-column:1/-1;margin:6px 0 0;font:400 18px/1.2 "Alfa Slab One",Georgia,serif;color:var(--gold)}
 .opts.groups button{font-size:15px;line-height:1.2;min-height:52px;padding:6px 8px;gap:6px}.opts.groups .ic{width:34px;height:34px;margin:0}.opts.groups .wide{grid-column:1/-1}.opts.groups button small{font-size:12px}
+.quote{margin:0;padding:14px 16px;border-radius:14px;background:#fff4e6;color:#2a0a14;font:800 21px/1.25 Archivo,system-ui,sans-serif;text-align:center;overflow-wrap:anywhere;text-wrap:balance}h2.ask{font-size:24px}#undo{align-self:center;min-height:46px;font-size:15px}
 .fade{position:sticky;bottom:-14px;flex:none;height:44px;margin:-44px 0 -14px;background:linear-gradient(#2a0a1400,var(--bg));pointer-events:none}
 .pic{display:block;margin:0 auto;max-width:100%;max-height:34vh;border-radius:12px;background:#fff}
 .ends{display:flex;justify-content:space-between;gap:12px;font:400 22px/1.2 "Alfa Slab One",Georgia,serif;color:var(--gold)}.ends b{font-weight:400;max-width:48%}.ends b:last-child{text-align:right}
@@ -80,7 +81,7 @@ canvas{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;back
 <main id="m"></main>
 <div id="react" hidden role="group" aria-label="Send a reaction to the TV"></div>
 <div id="ctl"></div>
-<script src="party.js?v=19"></script>
+<script src="party.js?v=20"></script>
 <script>
 const $=id=>document.getElementById(id),m=$("m"),esc=Party.esc;
 document.addEventListener("touchstart",()=>{},{passive:true}); /* makes :active press states fire in iPhone Safari */
@@ -185,6 +186,7 @@ function draw(v){
     const b=m.querySelector(".go"),r=m.querySelector("input");
     b.onclick=()=>{b.disabled=true;b.textContent=ro?"Sent ✓":"Locked in ✓";if(r)r.disabled=true;answer(ro?"ok":+r.value)};
   }
+  if(v.v==="match")match(v);
   if(v.v==="buzz"){
     const L={open:["BUZZ",v.team],mine:["YOU'RE IN!","Say your answer"],lock:["LOCKED",v.who+" buzzed first"],out:["WAIT",v.sub||"Your team had its turn"]}[v.st];
     m.innerHTML=`<button id="buzz" class="${v.st}">${L[0]}<small>${esc(L[1])}</small></button>`;
@@ -204,8 +206,26 @@ function draw(v){
     b.onclick=()=>{b.disabled=true;b.classList.add("sent");answer("pass")};
   }
   if(v.v==="draw")sketch(v);
-  if(!["wait","pick","text","buzz","mash","draw","hot","dial"].includes(v.v)){ /* the TV has a newer game than this page knows */
+  if(!["wait","pick","text","buzz","mash","draw","hot","dial","match"].includes(v.v)){ /* the TV has a newer game than this page knows */
     m.innerHTML=`<div class="mid"><div class="em">🔄</div><h2>One quick refresh</h2><p class="sub">The game was updated. Tap below to catch up.</p><p><button class="go" id="fresh">Refresh</button></p></div>`;$("fresh").onclick=()=>location.reload()}
+}
+/* Who Said It?: one answer at a time, tap who wrote it. A person can only be used once, so the last one fills itself in.
+   Then the funniest. Everything is kept here until the end and sent as one answer. */
+function match(v){
+  const pick=[],n=v.list.length;
+  const left=()=>v.who.map((t,i)=>i).filter(i=>!pick.includes(i));
+  const step=()=>{
+    if(pick.length===n-1&&n>1&&v.who.length===n)pick.push(left()[0]);
+    const i=pick.length,last=i>=n,t0=Date.now(),opts=last?v.list.map((t,k)=>[k,t]):left().map(k=>[k,v.who[k]]);
+    m.innerHTML=`<p class="sub">${last?"Last one":`Answer ${i+1} of ${n}`}</p>${last?"<h2>Which one is funniest?</h2>":`<p class="sub">${esc(v.q)}</p><p class="quote">${esc(v.list[i])}</p><h2 class="ask">Who said it?</h2>`}<div class="opts${!last&&opts.length>3?" many":""}">${opts.map(([k,t])=>`<button data-i="${k}"><span>${Party.deco(t)}</span></button>`).join("")}</div>${i?'<button id="undo">← Change my last pick</button>':""}`;
+    m.scrollTop=0;const o=m.querySelector(".opts");
+    o.onclick=e=>{const b=e.target.closest("button");if(!b||o.classList.contains("done")||Date.now()-t0<300)return; /* a double tap must not answer the next one too */
+      o.classList.add("done");b.classList.add("sel");const k=+b.dataset.i;
+      if(last){if($("undo"))$("undo").remove();answer({m:pick,f:k});return}
+      setTimeout(()=>{if(!o.isConnected)return;pick.push(k);step()},160)};
+    if(i)$("undo").onclick=()=>{if(o.classList.contains("done"))return;pick.pop();if(last&&n>1&&v.who.length===n)pick.pop();step()};
+  };
+  step();
 }
 function sketch(v){
   m.innerHTML=`<h2>Draw: ${esc(v.word)}</h2><canvas width="1000" height="750" aria-label="Drawing area"></canvas><div class="pal">${COL.map((c,i)=>`<button style="background:${c}" data-c="${i}" aria-label="${CN[i]}" aria-pressed="${!i}">${i===6?"🧽":""}</button>`).join("")}<button class="w" data-x>Clear</button></div>`;

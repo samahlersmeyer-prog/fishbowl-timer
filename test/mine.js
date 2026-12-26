@@ -15,7 +15,7 @@ const rnd=v=>ev(v=>{window._r=window._r||Math.random;Math.random=v===null?window
 const go=async()=>{await ev(()=>void play(GAMES.findIndex(g=>g.t.includes("Mine"))));await sl(900)};
 const round=async n=>{await T.waitForFunction(n=>new RegExp("Round "+n+",").test(st.innerText)&&st.querySelector(".tiles")&&!st.querySelector(".tiles small"),n,{timeout:25000});await sl(700)};
 const reveal=async()=>{await T.waitForSelector(".tiles small",{timeout:25000});await sl(600)};
-ok(await P[0].locator(".opts button").count()===19,"menu has 19 games");await S("lobby");await fit("lobby");
+ok(await P[0].locator(".opts button").count()===await ev(()=>GAMES.length),"menu has every game");await S("lobby");await fit("lobby");
 await go();await fit("rules");await S("rules");await rnd(0);await ev(()=>W.finish());
 await round(1);await fit("round 1");await S("q4");await P[0].screenshot({path:"/tmp/t/m-pad.png"});
 ok(await T.locator(".tiles>div").count()===8,"4 players: 8 options");
