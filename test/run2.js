@@ -33,7 +33,7 @@ const sl=ms=>new Promise(r=>setTimeout(r,ms));
  await T.evaluate(()=>{room.players=room.players.filter(p=>p.id!=="evil1");changed()});
  const fit=()=>T.evaluate(()=>({h:document.documentElement.scrollHeight,w:document.documentElement.scrollWidth,head:document.querySelector("header").offsetHeight}));
  let f=await fit();await shot(T,"lobby");ok(f.h<=720&&f.w<=1280,"lobby fits 1280x720 "+JSON.stringify(f));
- ok(await T.locator(".menu button").count()===18,"18 menu items");ok(await T.locator("#snow i").count()===28,"December snow");
+ ok(await T.locator(".menu button").count()===19,"19 menu items");ok(await T.locator("#snow i").count()===28,"December snow");
  await shot(P[0],"p-menu");
  const L=await pg("small",phone);await L.goto("http://localhost:8000/party.html");await L.click("#go");await L.waitForFunction(()=>room&&room.ready);await sl(300);await L.screenshot({path:"/tmp/t/lobby-375.png",fullPage:true});
  ok(await L.evaluate(()=>document.documentElement.scrollWidth<=375),"lobby no sideways scroll at 375");await L.context().close();
@@ -45,7 +45,7 @@ const sl=ms=>new Promise(r=>setTimeout(r,ms));
  await pick("Spotlight");await T.waitForSelector(".count span");await shot(T,"countdown");
  f=await fit();ok(f.head<80&&f.w<=1280,"header one row in game "+JSON.stringify(f));
  await P[0].click("#ctl [data-id=quit]");await P[0].click("#ctl [data-id=yes]");await T.waitForFunction(()=>!game);await sl(300);
- ok(await T.locator(".menu button").count()===18&&await click(P[0]).count()===18,"quit during countdown returns to lobby");
+ ok(await T.locator(".menu button").count()===19&&await click(P[0]).count()===19,"quit during countdown returns to lobby");
  /* spotlight */
  await pick("Spotlight");await sl(300);await skip();await T.waitForSelector(".tiles");await sl(500);
  let S=await star();ok(!!S,"someone is in the spotlight");const sname=names[P.indexOf(S)],G=P.filter(p=>p!==S);
@@ -71,7 +71,7 @@ const sl=ms=>new Promise(r=>setTimeout(r,ms));
  /* quit mid mix */
  await pick("Party Mix");await T.waitForSelector("h2:has-text('Act 1')");await skip();await T.waitForSelector(".tiles");
  await P[0].click("#ctl [data-id=quit]");await P[0].click("#ctl [data-id=yes]");await T.waitForFunction(()=>!game);await sl(300);
- ok(await T.locator(".menu button").count()===18&&!await T.evaluate(()=>W),"quit during mix returns to lobby");
+ ok(await T.locator(".menu button").count()===19&&!await T.evaluate(()=>W),"quit during mix returns to lobby");
  /* full mix */
  await ev(()=>{mixPicks=()=>["dash","spot","draw","fib"]}); /* the middle acts are random; pin them so a drawing turn happens */
  const s0=await ev(()=>Object.fromEntries(room.players.map(p=>[p.name,p.score])));
