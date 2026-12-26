@@ -127,8 +127,8 @@ body.crowd .card .ic{width:11vh;height:11vh}body.crowd .card:has(~.rules~ol.stan
 <div id="pm" role="dialog" aria-labelledby="pmn" hidden><b id="pmn"></b><button data-m="host">Make host</button><button data-m="remove">Remove player</button><button data-m="close">Close</button></div>
 <button id="go">Tap to start the party<small>Put this page on the TV. Everyone plays on their own phone, no app needed.</small></button>
 <script src="vendor/qrcode.js"></script>
-<script src="party.js?v=18"></script>
-<script src="party-content.js?v=18"></script>
+<script src="party.js?v=19"></script>
+<script src="party-content.js?v=19"></script>
 <script>
 const $=id=>document.getElementById(id),st=$("st"),esc=Party.esc;
 const COL=["#111111","#d32f2f","#1565c0","#2e7d32","#f9a825","#8d5524","#ffffff"];
@@ -204,14 +204,27 @@ $("fs").onclick=()=>document.fullscreenElement?document.exitFullscreen():documen
 
 /* ---- shared helpers ---- */
 const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-/* no repeats until a list runs out, remembered on this device */
+/* No repeats, remembered on this device across every game by the words themselves, so a prompt that sits in two lists still only comes up once.
+   Brand new ones first. When those run out, the ones it has been longest since. */
+const cardId=x=>String(Array.isArray(x)?x[0]:x).toLowerCase().replace(/[^a-z0-9]/g,"");
+const SKIP=new Set(REWORDED.map(cardId));
+let dealt={};
 function deal(key,list,n){
-  let used=[];try{used=JSON.parse(localStorage.getItem("party-used-"+key))||[]}catch(e){}
-  let left=list.map((_,i)=>i).filter(i=>!used.includes(i));
-  if(left.length<n){used=[];left=list.map((_,i)=>i)}
-  const got=shuffle(left).slice(0,n);
-  try{localStorage.setItem("party-used-"+key,JSON.stringify([...used,...got]))}catch(e){}
-  return got.map(i=>list[i]);
+  try{dealt=JSON.parse(localStorage.getItem("party-dealt"))||dealt}catch(e){}
+  let at=Object.values(dealt).reduce((a,b)=>Math.max(a,b),0);
+  const mark=x=>{dealt[cardId(x)]=++at};
+  try{ /* what was played before this change was saved as list positions */
+    const old=JSON.parse(localStorage.getItem("party-used-"+key));
+    if(old){old.forEach(i=>i in list&&mark(list[i]));localStorage.removeItem("party-used-"+key)}
+  }catch(e){}
+  const all=list.filter(x=>!SKIP.has(cardId(x))),got=shuffle(all.filter(x=>!dealt[cardId(x)])).slice(0,n),need=n-got.length;
+  if(need>0){
+    const old=all.filter(x=>!got.includes(x)).sort((a,b)=>dealt[cardId(a)]-dealt[cardId(b)]);
+    got.push(...shuffle(old.slice(0,Math.max(need,Math.ceil(old.length/3)))).slice(0,need));
+  }
+  got.forEach(mark);
+  try{localStorage.setItem("party-dealt",JSON.stringify(dealt))}catch(e){}
+  return got;
 }
 const norm=s=>s.toLowerCase().normalize("NFD").replace(/[^a-z0-9 ]/g,"").replace(/^(a|an|the) /,"").replace(/\s+/g," ").trim();
 /* close spelling counts: none for words up to 4 letters, one slip up to 7, two from 8. Plurals always count. */
@@ -478,7 +491,7 @@ async function likely(){
 }
 /* Gallery Night: everyone draws the same thing at once, then the room votes for a favorite. */
 async function gallery(rounds=3){
-  const qs=deal("gallery",PROMPTS,rounds);
+  const qs=deal("gallery",PROMPTS.concat(PASS_ON),rounds);
   for(let i=0;i<qs.length;i++){
     const q=qs[i],ps=room.live().filter(p=>!p.away);
     if(ps.length<2)return;
