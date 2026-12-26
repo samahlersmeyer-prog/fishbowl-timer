@@ -117,7 +117,7 @@ body.crowd .card .ic{width:11vh;height:11vh}body.crowd .card:has(~.rules~ol.stan
 </style>
 </head>
 <body>
-<header><h1>🎉 Phone Party</h1><div class="tools"><span id="rc" class="gold" hidden></span><button id="skip" hidden>Skip</button><button id="quit" hidden>Quit game</button><button id="rr" hidden>Rules again</button><button id="crown" hidden>🏆 Crown the champion</button><button id="set" aria-haspopup="dialog" aria-expanded="false" aria-controls="sp">Settings</button><div id="sp" role="dialog" aria-label="Settings" hidden><button id="rx">Reactions: on</button><button id="snd">Sound: on</button><button id="vox">Voice: on</button><button id="mus">Music: on</button><button id="fs">Full screen</button></div><a class="b" id="home" href="index.html">More games</a><span class="clk" id="clk" role="timer"></span></div></header>
+<header><h1>🎉 Phone Party</h1><div class="tools"><span id="rc" class="gold" hidden></span><button id="skip" hidden>Skip</button><button id="quit" hidden>Quit game</button><button id="rr" hidden>Rules again</button><button id="crown" hidden>🏆 Crown the champion</button><button id="fs">Full screen</button><button id="set" aria-haspopup="dialog" aria-expanded="false" aria-controls="sp">Settings</button><div id="sp" role="dialog" aria-label="Settings" hidden><button id="rx">Reactions: on</button><button id="snd">Sound: on</button><button id="vox">Voice: on</button><button id="mus">Music: on</button></div><a class="b" id="home" href="index.html">More games</a><span class="clk" id="clk" role="timer"></span></div></header>
 <div id="snow" aria-hidden="true" hidden></div>
 <main id="st"></main>
 <div id="bar" aria-label="Players"></div>
@@ -195,6 +195,7 @@ function confetti(){
 const sweep=()=>{const c=$("confetti");if(c)c.remove()};
 {const d=new Date();if(d.getMonth()===11||d.getMonth()===0&&d.getDate()<7)document.body.classList.add("xmas")}
 if(new Date().getMonth()===11)$("snow").innerHTML=Array.from({length:28},()=>`<i style="left:${Math.random()*100}%;--y:${Math.random()*95}%;animation-delay:-${Math.random()*16}s"></i>`).join("");
+document.addEventListener("fullscreenchange",()=>$("fs").textContent=document.fullscreenElement?"Exit full screen":"Full screen");
 $("fs").onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();
 
 /* ---- shared helpers ---- */
