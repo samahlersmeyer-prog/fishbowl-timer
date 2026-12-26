@@ -111,6 +111,7 @@ body.crowd .card .ic{width:11vh;height:11vh}body.crowd .card:has(~.rules~ol.stan
 .track{position:relative;height:6vh;margin:1vh 6% 0;border-radius:99px;background:linear-gradient(90deg,#1f62c4,#b26a00,#c62839);border:3px solid var(--line);overflow:hidden}.track i{position:absolute;top:0;bottom:0;animation:in .32s ease-out}
 .spots{position:relative;margin:1vh 6% 0;height:calc(var(--n) * var(--h))}.spots span{position:absolute;transform:translateX(-50%);display:flex;align-items:center;gap:4px;height:calc(var(--h) - 3px);max-width:14%;padding:0 8px 0 2px;background:#1c060ef0;border:2px solid var(--line);border-radius:99px;font-size:min(calc(var(--h) * .5),24px);line-height:1}.spots b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.spots .ic{width:1.6em;height:1.6em;flex:none}
 .tiles.said{align-items:stretch}.tiles.said>div::before{content:none!important}.tiles .open{animation:yes .28s cubic-bezier(.2,.8,.2,1)}.tiles .open small b{font-size:1.25em}.tiles .top{outline:6px solid var(--gold)}body[data-bg=parlor]::before{background-image:linear-gradient(#1a050d59,#1a050d8c),url(art/bg-parlor.webp)}
+.letter{font:400 clamp(90px,26vh,300px)/1 var(--slab);color:var(--gold);min-width:1.4em}.letter.land{animation:yes .28s cubic-bezier(.34,1.56,.64,1)}.cats{list-style:none;margin:0;padding:0;display:grid;gap:.8vh;font:400 clamp(20px,3.9vh,48px)/1.15 var(--slab)}.tiles .cx{background:#4a2a34;color:#d9b8a8}.tiles.lots .open small b,.tiles.lots .cx small b{font-size:1em}body[data-bg=abc]::before{background-image:linear-gradient(#1a050d59,#1a050d8c),url(art/bg-abc.webp)}
 .tiles.lots{grid-template-columns:repeat(4,1fr);gap:.7vh}.tiles.lots div{font-size:clamp(12px,1.9vh,24px);padding:.6vh .6vw}
 @media(max-width:900px){.menu{grid-template-columns:1fr 1fr}}
 @media(max-width:760px){header{flex-wrap:wrap}.tools button,.tools a.b{font-size:14px;padding:0 10px}.lobby{grid-template-columns:1fr}.qr{width:min(260px,70vw);margin:auto}}
@@ -128,8 +129,8 @@ body.crowd .card .ic{width:11vh;height:11vh}body.crowd .card:has(~.rules~ol.stan
 <div id="pm" role="dialog" aria-labelledby="pmn" hidden><b id="pmn"></b><button data-m="host">Make host</button><button data-m="remove">Remove player</button><button data-m="close">Close</button></div>
 <button id="go">Tap to start the party<small>Put this page on the TV. Everyone plays on their own phone, no app needed.</small></button>
 <script src="vendor/qrcode.js"></script>
-<script src="party.js?v=20"></script>
-<script src="party-content.js?v=20"></script>
+<script src="party.js?v=21"></script>
+<script src="party-content.js?v=21"></script>
 <script>
 const $=id=>document.getElementById(id),st=$("st"),esc=Party.esc;
 const COL=["#111111","#d32f2f","#1565c0","#2e7d32","#f9a825","#8d5524","#ffffff"];
@@ -275,7 +276,7 @@ async function ask(ps,view,secs,accept=d=>d,star){
   bed=true;
   const pr=hold(secs,{input(p,d){
     if(!w.has(p)||got.has(p))return;const a=accept(d,p);if(a===undefined)return;
-    got.set(p,a);got.set(p,{a,left:W.left()});sfx("in");bar();if(p.view.v==="text"||p.view.v==="match")say(p,"✅","Got it");
+    got.set(p,a);got.set(p,{a,left:W.left()});sfx("in");bar();if(["text","match","list","veto"].includes(p.view.v))say(p,"✅","Got it");
   }});
   if(W)W.check=()=>{const k=[...w.keys()],need=k.filter(p=>p.on&&!p.away);
     if(star&&!inRoom(star)||k.length&&!k.some(inRoom)||k.some(p=>p.on)&&(need.length||got.size)&&need.every(p=>got.has(p)))W.finish()};
@@ -962,6 +963,56 @@ async function whoSaid(q,A,note){
   await hold(6+extra([...typedAll(A.map(a=>[a.p,a.t,60])),
     ...(votes.length>2?shuffle(R.filter(r=>inRoom(r.a.p)).flatMap(r=>!r.right?[["mystery",{n:r.a.p.name,a:r.a.t}]]:!r.miss?[["obvious",{n:r.a.p.name,a:r.a.t}]]:[])):[])]),{show:false});
 }
+/* Letter Rip: one letter, five categories. An answer only counts if nobody else had it and the room lets it stand. */
+const fits=(t,L)=>norm(t)[0]===L.toLowerCase();
+const twice=(t,L)=>norm(t).split(" ").filter(w=>w[0]===L.toLowerCase()).length>1; /* "Peanut butter pie" for P */
+async function letters(rounds=room.live().length>8?2:3){
+  const n=kidsOn?4:5,abc=kidsOn?LETTERS_KIDS:LETTERS,Ls=deal("letters",abc,rounds),cats=kidsOn?deal("catskids",CATS_KIDS,rounds*n):deal("cats",CATS,rounds*n);
+  for(let i=0;i<rounds;i++){
+    const L=Ls[i],C=cats.slice(i*n,i*n+n),top=`Round ${i+1} of ${rounds}`;
+    /* the letter spins, then lands */
+    stage(`<p>${top}. The letter is…</p><div class="letter">?</div>`);sayAll("🔤","Get ready","The letter is spinning");speak("The letter is");
+    const el=st.querySelector(".letter"),spin=hold(1.6,{show:false});
+    if(W)W.check=()=>{el.textContent=abc[Math.floor(Math.random()*abc.length)]};
+    await spin;
+    stage(`<p>${top}. Everything has to start with</p><div class="letter land">${L}</div><ul class="cats">${C.map(c=>`<li>${esc(c)}</li>`).join("")}</ul>`);
+    sfx("good");speak(L+"!");
+    /* phones send what they have as they type, so running out of time still counts what was written */
+    const draft=new Map(),tidy=d=>d&&Array.isArray(d.a)&&d.a.length===n?d.a.map(t=>typeof t==="string"?Party.clean(t,30):""):null;
+    const got=await ask(everyone(),p=>({v:"list",letter:L,cats:C,had:draft.get(p)}),slow(80),(d,p)=>{
+      const a=tidy(d);if(!a)return;draft.set(p,a);if(p.view.v==="list")p.view.had=a; /* a reloaded phone gets its words back */
+      return d.done?a:undefined});
+    got.forEach((x,p)=>draft.set(p,x.a));
+    for(let k=0;k<n;k++)await judge(C[k],L,[...draft].filter(([p,a])=>inRoom(p)&&a[k]).map(([p,a])=>({p,t:a[k]})),`${top}, ${k+1} of ${n}`);
+  }
+}
+async function judge(cat,L,A,note){
+  const key=t=>norm(t).replace(/ /g,""),alike=(a,b)=>a===b||a+"s"===b||b+"s"===a,G=[];
+  A.forEach(a=>{const g=G.find(g=>alike(key(g.t),key(a.t)));if(g)g.by.push(a.p);else G.push({t:a.t,by:[a.p],bad:!fits(a.t,L)})});
+  const head=`<p>${note}</p><h2><em>${L}</em>: ${esc(cat)}</h2>`,solo=G.filter(g=>g.by.length===1&&!g.bad);
+  if(!G.length){stage(head+`<p class="next">Nobody had one!</p>`);speak(cat+".","Nobody had one.");sayAll("🦗","Nobody had one",cat);return hold(3,{show:false})}
+  G.sort((a,b)=>solo.includes(b)-solo.includes(a));
+  stage(head+`<div class="tiles said${G.length>9?" lots":G.length>4?" many":""}">${G.map((g,k)=>`<div class="${solo.includes(g)?"c"+k%4:"cx"}">${esc(g.t)}</div>`).join("")}</div>`);
+  const el=[...st.querySelectorAll(".tiles>div")],mark=(g,s)=>el[G.indexOf(g)].insertAdjacentHTML("beforeend",`<small${g.by.length>4?' class="tight"':""}><b>${g.by.map(who).join(", ")}</b><br>${s}</small>`);
+  G.filter(g=>!solo.includes(g)).forEach(g=>mark(g,g.bad?"Wrong letter":"Same answer, no points"));
+  speak(cat+".");
+  /* everyone can flag an answer that isn't theirs; more than half of the others throws it out */
+  const list=p=>solo.filter(g=>g.by[0]!==p),voters=room.live().filter(p=>list(p).length);
+  room.live().filter(p=>!voters.includes(p)).forEach(p=>say(p,"👀","Look at the TV",cat));
+  const v=voters.length?await ask(voters,p=>({v:"veto",q:cat,letter:L,list:list(p).map(g=>g.t)}),slow(10+Math.min(8,solo.length)),(d,p)=>{
+    const l=list(p);if(!d||!Array.isArray(d.x)||new Set(d.x).size!==d.x.length||!d.x.every(k=>l[k]))return;return d.x.map(k=>l[k])}):new Map;
+  const pts=new Map(),calls=[];
+  solo.forEach(g=>{const p=g.by[0],no=[...v].filter(([q,x])=>inRoom(q)&&q!==p&&x.a.includes(g)).length,out=no*2>voters.filter(q=>q!==p&&inRoom(q)).length,two=twice(g.t,L),n=out?0:two?200:100;
+    mark(g,out?"Thrown out":two?"+200, double letter":"+100");el[G.indexOf(g)].classList.add(out?"cx":"open");
+    if(n)pts.set(p,n);else pts.set(p,-1);
+    if(out)calls.push(["tossed",{n:p.name,a:g.t}]);else if(two)calls.push(["doubled",{n:p.name,a:g.t}])});
+  G.filter(g=>g.by.length===2&&!g.bad).forEach(g=>calls.push(["jinx",{n:g.by[0].name,o:g.by[1].name}]));
+  sfx([...pts.values()].some(x=>x>0)?"good":"stop");
+  concerned(v,pts,new Map(A.map(a=>[a.p,1]))).forEach(p=>{const n=pts.get(p),g=G.find(g=>g.by.includes(p));
+    if(n>0){give(p,n);say(p,"🎉","+"+n,g.t+(n>100?". Double letter!":""))}
+    else say(p,"😬","No points",!g?"You left this one blank":n===-1?"The room threw out "+g.t:g.bad?g.t+" doesn't start with "+L:"Someone else had "+g.t)});
+  await hold(3.5+extra([...calls.filter(c=>c[0]==="tossed"),...typedAll(A.map(a=>[a.p,a.t,30])),...shuffle(calls.filter(c=>c[0]!=="tossed"))]),{show:false});
+}
 /* Name That Tune: the host's phone is the DJ and plays the music; everyone else buzzes in. */
 async function tune(rounds=8){
   const dj=boss;if(!dj)return;
@@ -1093,6 +1144,8 @@ const GAMES=[
    r:["Pick a phrase. The next player draws it.","The player after that guesses the drawing, and it keeps going.","A guess that matches is 300 for the guesser and the artist.","At the end, vote for the funniest book."]},
   {t:"🎯 Mind Meld",k:"Out loud",x:"One clue, one guess",s:"One clue, find the spot",min:3,run:()=>meld(),bg:"cosmic",
    r:["One player sees a secret mark on a scale.","They say one clue out loud that fits that spot.","Slide to where you think it is. Closer scores more."]},
+  {t:"🔤 Letter Rip",k:"Quick",x:"One letter, no matching",s:"Words that start with one letter",min:2,run:()=>letters(),bg:"abc",
+   r:["Fill in every category with something that starts with the TV's letter.","If someone else has your answer, neither of you scores.","100 for an answer only you have, 200 if two words start with the letter."]},
   {t:"📏 Closest Guess",k:"Quick",x:"Nearest number wins",s:"Number questions, closest wins",min:2,run:()=>closest(),bg:"fair",
    r:["Type a number for each question.","The three closest guesses score 500, 300 and 100.","Get it exactly right for 1,000."]},
   {t:"🤞 Two Truths",k:"Laugh",x:"Spot the lie",s:"Two true things and one lie",min:3,run:()=>truths(),bg:"campfire",
@@ -1131,12 +1184,13 @@ const MIX={
   fib:["🤥 Fibber",()=>fibber(3),"Type a fake answer, then pick the true one."],
   said:["💬 Who Said It?",()=>said(1),"Write an answer, then match everyone's answers to who wrote them."],
   spy:["🕵️ Undercover",()=>undercover(1),"Say one word about the secret, then vote for the spy."],
+  letter:["🔤 Letter Rip",()=>letters(1),"Fill in each category with the letter. Matching answers cancel out."],
   mine:["🙊 Don't Pick Mine",()=>mine(4),"Pick one. Match the TV's secret pick and you're out."]};
 const mixGame=k=>GAMES.find(g=>g.t===MIX[k][0]);
 /* two quicker games and two slower ones, taking turns, so Fibber, Undercover, Spotlight and Draw It never run back to back */
 function mixPicks(){
   const can=k=>room.live().length>=mixGame(k).min;
-  const a=deal("mix-quick",["dash","potato","cave","meld","closest","mine"].filter(can),2),b=deal("mix-slow",["spot","draw","fib","spy","said"].filter(can),2);
+  const a=deal("mix-quick",["dash","potato","cave","meld","closest","mine"].filter(can),2),b=deal("mix-slow",["spot","draw","fib","spy","said","letter"].filter(can),2);
   const[x,y]=Math.random()<.5?[a,b]:[b,a];
   return[x[0],y[0],x[1],y[1]].filter(Boolean);
 }
