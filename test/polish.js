@@ -10,7 +10,7 @@ await T.goto("http://localhost:8000/party.html");await T.click("#go");await T.wa
 for(let i=0;i<N;i++){const c=await b.newContext({viewport:{width:375,height:667},hasTouch:true,isMobile:true});const p=await c.newPage();p.on("pageerror",e=>errs.push("P"+i+" "+e.message));await p.goto("http://localhost:8000/pad.html?r="+code);await p.fill("#name",["Sam","Max","Junie","Theo"][i]);await p.click("button.go");await p.waitForSelector("#top:not([hidden])",{timeout:20000});P.push(p)}
 await sl(1500);const S=n=>T.screenshot({path:`/tmp/t/z-${n}.png`}),PS=(p,n)=>p.screenshot({path:`/tmp/t/z-${n}.png`});
 const fit=()=>ev(()=>[document.documentElement.scrollHeight<=innerHeight+2&&document.documentElement.scrollWidth<=innerWidth,[...document.querySelectorAll(".menu button,.menu small,.menu button>span")].filter(e=>e.scrollWidth>e.clientWidth+1&&getComputedStyle(e).display!=="inline"||e.scrollHeight>e.clientHeight+1&&e.tagName==="BUTTON").length]);
-const tags=await ev(()=>GAMES.map(g=>g.x));ok(tags.length===18&&tags.every(x=>x&&x.length<=24),"every game has a short tag");
+const tags=await ev(()=>GAMES.map(g=>g.x));ok(tags.length===19&&tags.every(x=>x&&x.length<=24),"every game has a short tag");
 /* ---- tags ---- */
 ok(JSON.stringify((await T.locator(".menu small").allTextContents()).sort())===JSON.stringify([...tags].sort()),"TV tiles show the tags");
 ok(JSON.stringify((await P[0].locator(".opts button small").allTextContents()).sort())===JSON.stringify([...tags].sort()),"phone menu shows the tags");
@@ -45,8 +45,8 @@ ok(await ev(()=>{const d=document.createElement("div");d.innerHTML='<div class="
 await ev(()=>{game.quit=true;W&&W.quit()});await T.waitForFunction(()=>!game);await sl(900);
 /* ---- Party Mix ---- */
 ok(await ev(()=>{const slow=["spot","draw","fib","spy"];for(let i=0;i<300;i++){const p=mixPicks();if(p.length!==4||new Set(p).size!==4||p.some((k,j)=>j&&slow.includes(k)&&slow.includes(p[j-1])))return false}return true}),"300 picks: four different acts, no two slow ones in a row");
-const seenKeys=await ev(()=>{const s=new Set();for(let i=0;i<30;i++)mixPicks().forEach(k=>s.add(k));return s.size});ok(seenKeys===9,"all nine rotate in "+seenKeys);
-const BG={Trivia:"",Red:"",Spotlight:"",Draw:"",Fibber:"",Hot:"kitchen","Dragon's":"cave",Undercover:"spy",Mind:"cosmic",Closest:"fair"};
+const seenKeys=await ev(()=>{const s=new Set();for(let i=0;i<30;i++)mixPicks().forEach(k=>s.add(k));return s.size});ok(seenKeys===10,"all ten rotate in "+seenKeys);
+const BG={Trivia:"",Red:"",Spotlight:"",Draw:"",Fibber:"",Hot:"kitchen","Dragon's":"cave",Undercover:"spy",Mind:"cosmic",Closest:"fair","Don't":"fair"};
 const runMix=async(label)=>{const acts=[],rounds={},bgs=[];await ev(()=>{seen.clear();play(0)});let shot=new Set(),t0=Date.now();
  while(Date.now()-t0<240000){const s=await ev(()=>({g:!!game,over:!!(game&&game.over),h:st.querySelector("h2")?.textContent||"",t:st.innerText,bg:document.body.dataset.bg||"",li:st.querySelectorAll(".rules li").length,fit:document.documentElement.scrollHeight<=innerHeight+2}));
   if(!s.g||s.over)break;

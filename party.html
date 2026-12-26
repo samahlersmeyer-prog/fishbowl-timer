@@ -87,6 +87,7 @@ body.live main,body.live #bar{padding-right:max(7vw,56px)}body.live :is(.tiles,.
 h2.long{font-size:clamp(20px,3.6vh,44px);max-width:32em}
 body.crowd .menu{margin-top:.6vh}body.crowd .menu section{gap:4px}body.crowd .menu .ic{width:clamp(40px,6.8vh,88px);height:clamp(40px,6.8vh,88px)}body.crowd canvas{height:min(50vh,66vw)}body.crowd .r1 .blk{height:18vh}
 body.crowd .card .ic{width:11vh;height:11vh}body.crowd .card:has(~.rules~ol.stand) .ic{width:9vh;height:9vh}body.crowd .count{font-size:11vh}body.crowd ol.stand{gap:.5vh}body.crowd ol.stand li{padding:.2vh 2vw;font-size:2.5vh}
+
 /* Hot Potato, Dragon's Cave, Undercover */
 .big .ic{width:min(30vh,40vw);height:min(30vh,40vw);box-shadow:0 14px 50px #000a}body.crowd .big .ic{width:24vh;height:24vh}
 .spud{animation:spud .5s ease-in-out infinite alternate}@keyframes spud{from{transform:rotate(-5deg)}to{transform:rotate(5deg) scale(1.04)}}
@@ -126,8 +127,8 @@ body.crowd .card .ic{width:11vh;height:11vh}body.crowd .card:has(~.rules~ol.stan
 <div id="pm" role="dialog" aria-labelledby="pmn" hidden><b id="pmn"></b><button data-m="host">Make host</button><button data-m="remove">Remove player</button><button data-m="close">Close</button></div>
 <button id="go">Tap to start the party<small>Put this page on the TV. Everyone plays on their own phone, no app needed.</small></button>
 <script src="vendor/qrcode.js"></script>
-<script src="party.js?v=17"></script>
-<script src="party-content.js?v=17"></script>
+<script src="party.js?v=18"></script>
+<script src="party-content.js?v=18"></script>
 <script>
 const $=id=>document.getElementById(id),st=$("st"),esc=Party.esc;
 const COL=["#111111","#d32f2f","#1565c0","#2e7d32","#f9a825","#8d5524","#ffffff"];
@@ -960,6 +961,49 @@ async function tune(rounds=8){
     await hold(4,{show:false});
   }
 }
+/* Don't Pick Mine: the TV secretly takes one off the list; match it and you're out. The list shrinks every round. */
+async function mine(max=10){
+  const players=room.live().filter(p=>!p.away);if(players.length<2)return;
+  const qs=deal("mine",MINE,10).slice(0,max),sizes=[8,7,6,5,4,3].slice(players.length<4?2:0);
+  const OUT="Cheer for who's left",list=a=>a.length>1?a.slice(0,-1).join(", ")+" and "+a[a.length-1]:a[0]||"";
+  const watch=p=>players.includes(p)?say(p,"👀","You're out!",OUT):say(p,"🙊","You're in on the next game","Watch the TV");
+  let inn=players,tied=null;
+  for(let i=0;i<qs.length;i++){
+    inn=inn.filter(inRoom);
+    if(inn.length<2||!inn.some(p=>p.on))break;
+    const[q,...all]=qs[i],opts=shuffle(all).slice(0,sizes[i]||2),secret=Math.floor(Math.random()*opts.length);
+    stage(`<p>Round ${i+1}, ${inn.length} still in</p><h2>${esc(q)}</h2>${tiles(opts)}<div class="who">${inn.map(p=>`<span>${who(p)}</span>`).join("")}</div>`);
+    st.querySelector(".tiles").classList.add("vote");if(opts.length>4)st.querySelector(".tiles").classList.add("many");
+    st.querySelectorAll(".tiles>div").forEach((e,k)=>e.className="c"+k%4);
+    speak(q+". Don't pick mine.");
+    room.live().filter(p=>!inn.includes(p)).forEach(watch);
+    const asked=ask(inn,()=>({v:"pick",q,sub:"Don't pick the same one as the TV!",opts:opts.map(t=>({t}))}),slow(15),pickOne(opts.length));
+    if(W)W.late=p=>{if(!inn.includes(p))watch(p)};
+    const got=await asked;
+    inn=inn.filter(inRoom);if(!inn.length)return;
+    const picks=new Map(inn.map(p=>[p,got.has(p)?got.get(p).a:Math.floor(Math.random()*opts.length)]));
+    await suspense();
+    const caught=inn.filter(p=>inRoom(p)&&picks.get(p)===secret),safe=inn.filter(p=>inRoom(p)&&picks.get(p)!==secret);
+    const news=caught.length?list(caught.map(p=>p.name))+(caught.length>1?" are":" is")+" out!":"Nobody got caught!";
+    st.querySelector(".who").remove();
+    const h=st.querySelector("h2");h.innerHTML=caught.length?`<em>${list(caught.map(who))}</em> ${caught.length>1?"are":"is"} out!`:news;h.classList.toggle("long",caught.length>2);
+    st.querySelectorAll(".tiles>div").forEach((e,k)=>{e.classList.add(k===secret?"yes":"no");const l=[...picks].filter(([p,a])=>a===k&&inRoom(p)).map(([p])=>who(p));
+      if(k===secret)e.insertAdjacentHTML("beforeend","<small>The TV's pick</small>");if(l.length)e.insertAdjacentHTML("beforeend",names(l))});
+    sfx(caught.length?"stop":"good");speak("I picked "+opts[secret]+".",news);
+    [...safe,...caught].forEach(p=>{const out=caught.includes(p),auto=got.has(p)?"":"Time ran out, you got "+opts[picks.get(p)]+". ";
+      if(!out)give(p,100);say(p,out?"💥":"😎",out?"You're out!":"Safe!",auto+(out?OUT:"+100"))});
+    inn=safe;if(!safe.length)tied=caught;
+    await hold((caught.length?5:4)+extra(shuffle(caught).map(p=>["mineout",{n:p.name,a:opts[secret]}])),{show:false});
+    if(tied)break;
+  }
+  const end=(tied||inn).filter(inRoom);if(!end.length)return;
+  const solo=end.length===1&&!tied,n=solo?500:250;
+  stage(`${tied?"<p>Nobody survived!</p>":""}<h2 class="${end.length>4?"long":""}"><em>${list(end.map(who))}</em> ${solo?"is the last one standing!":"made it the furthest"+(tied?".":"!")}</h2>`);
+  speak((tied?"Nobody survived! ":"")+list(end.map(p=>p.name))+(solo?" is the last one standing!":" made it the furthest."));sfx("win");
+  room.live().filter(p=>!end.includes(p)).forEach(watch);
+  end.forEach(p=>{give(p,n);say(p,"🏆",solo?"You win!":"You made it the furthest","+"+n)});
+  await hold(5,{show:false});
+}
 const GROUPS=["Party","Laugh","Out loud","Draw","Quick"];
 const GAMES=[
   {t:"🎬 Party Mix",k:"Party",x:"A whole show, 20 minutes",s:"A whole show, about 20 minutes",min:3,run:mix,card:1,
@@ -997,7 +1041,9 @@ const GAMES=[
   {t:"🤞 Two Truths",k:"Laugh",x:"Spot the lie",s:"Two true things and one lie",min:3,run:()=>truths(),bg:"campfire",
    r:["Type two true things about you and one lie.","Everyone else picks which one is the lie.","500 for catching it, 200 for each person you fool."]},
   {t:"🎵 Name That Tune",k:"Out loud",x:"Buzz in, name the song",s:"A DJ plays songs, first to buzz guesses",min:3,run:()=>tune(),bg:"club",
-   r:["The host (first to join) is the DJ and plays music from their own phone or a speaker.","Know the song? Buzz first, then say it out loud.","500 for the song, 1,000 with the artist.","The DJ gets 100 for every song someone gets."]}];
+   r:["The host (first to join) is the DJ and plays music from their own phone or a speaker.","Know the song? Buzz first, then say it out loud.","500 for the song, 1,000 with the artist.","The DJ gets 100 for every song someone gets."]},
+  {t:"🙊 Don't Pick Mine",k:"Out loud",x:"Match the TV, you're out",min:2,run:()=>mine(),bg:"fair",s:"Pick anything but what the TV picked",
+   r:["The TV shows a list and secretly takes one.","Everyone picks one on their phone. Pick the same one as the TV and you're out.","The list gets shorter every round. Last one standing wins."]}];
 
 /* ---- show pieces ---- */
 const ranked=(k="gs")=>room.players.filter(p=>!p.host&&p[k]>0).sort((a,b)=>b[k]-a[k]);
@@ -1026,12 +1072,13 @@ const MIX={
   spot:["🌟 Spotlight",()=>spotlight({laps:1,max:5,mix:true}),"One player secretly answers. Everyone else guesses their pick."],
   draw:["✏️ Draw It",()=>drawIt(3,true),"One player draws. Everyone else types guesses."],
   fib:["🤥 Fibber",()=>fibber(3),"Type a fake answer, then pick the true one."],
-  spy:["🕵️ Undercover",()=>undercover(1),"Say one word about the secret, then vote for the spy."]};
+  spy:["🕵️ Undercover",()=>undercover(1),"Say one word about the secret, then vote for the spy."],
+  mine:["🙊 Don't Pick Mine",()=>mine(4),"Pick one. Match the TV's secret pick and you're out."]};
 const mixGame=k=>GAMES.find(g=>g.t===MIX[k][0]);
 /* two quicker games and two slower ones, taking turns, so Fibber, Undercover, Spotlight and Draw It never run back to back */
 function mixPicks(){
   const can=k=>room.live().length>=mixGame(k).min;
-  const a=deal("mix-quick",["dash","potato","cave","meld","closest"].filter(can),2),b=deal("mix-slow",["spot","draw","fib","spy"].filter(can),2);
+  const a=deal("mix-quick",["dash","potato","cave","meld","closest","mine"].filter(can),2),b=deal("mix-slow",["spot","draw","fib","spy"].filter(can),2);
   const[x,y]=Math.random()<.5?[a,b]:[b,a];
   return[x[0],y[0],x[1],y[1]].filter(Boolean);
 }
