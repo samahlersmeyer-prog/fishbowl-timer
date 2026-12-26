@@ -38,7 +38,7 @@ for(const on of[true,false]){await setKids(on);if(!on)await useUp();const k=on?"
  await start("Punchline");await P[0].waitForSelector("form input");q=await P[0].locator("main h2").innerText();ok(await inList(on?"PUNCH_KIDS":"PUNCH",q),k+" punchline: "+q);
  ok(await ev(n=>room.players[0].view.secs===n,on?140:100),k+" writing clock "+await ev(()=>room.players[0].view.secs));await end();
  await start("Closest");q=await h2();ok(await inList((on?"GUESS_KIDS":"GUESS")+".map(x=>x[0])",q),k+" closest: "+q);ok(await ev(n=>room.players[0].view.secs===n,on?42:30),k+" closest clock");await end();
- await start("Mind Meld");await T.waitForSelector(".scale");q=await T.locator(".scale .ends b").allTextContents();ok(await ev(([q,on])=>{const r=SCALES.find(r=>r[0]===q[0]&&r[1]===q[1]);return!!r&&(!on||!r.some(x=>SCALES_GROWN.includes(x)))},[q,on])&&await ev(on=>!!localStorage.getItem("party-used-"+(on?"meldkids":"meld")),on),k+" mind meld: "+q);await end();
+ await start("Mind Meld");await T.waitForSelector(".scale");q=await T.locator(".scale .ends b").allTextContents();ok(await ev(([q,on])=>{const r=SCALES.find(r=>r[0]===q[0]&&r[1]===q[1]);return!!r&&(!on||!r.some(x=>SCALES_GROWN.includes(x)))},[q,on])&&await ev(s=>!!JSON.parse(localStorage.getItem("party-dealt"))[cardId(s)],q[0]),k+" mind meld: "+q);await end();
  await start("Party Mix");for(let n=0;n<200&&!/Final question/.test(await T.locator("#st").innerText());n++){await ev(()=>W&&W.finish());await sl(150)}q=await h2();ok(await inList((on?"TRIVIA_KIDS":"TRIVIA")+".map(x=>x[0])",q),k+" mix finale: "+q);await end()}
 /* ---- long names during play ---- */
 await ev(()=>room.players.forEach(p=>{p.score=0}));
