@@ -13,6 +13,8 @@ await sl(1200);
 /* typed() */
 const kinds=(a,i=0,max=60)=>ev(([a,i,max])=>typed(room.players[i],a,max).map(x=>x[0]+(x[1].o?":"+x[1].o:"")),[a,i,max]);
 for(const[a,want,i,max]of[["a hat for Theo","names:Theo"],["Emily's feet","names:Junie & Emily"],["Sam the great","self"],["two big farts","potty"],["the Browns again","browns"],["a Costco run","costco"],["rubber chickens","chicken"],["my dad's socks","dad"],["ask Mama","mom"],["I don't know","idk"],["?","idk"],["STOP IT NOW","caps"],["x".repeat(55),"long"],["ox","tiny"]]){const k=await kinds(a,i||0,max);ok(k.includes(want),`typed ${JSON.stringify(a.slice(0,20))} -> ${want} (${k})`)}
+for(const[x,want]of[["my smelly toenails","about smell"],["Video games all day","about video game"],["a hot dog","about hot dog"],["Grandma's pants","about grandma"],["wi-fi","about phone"]])ok((await kinds(x))[0]===want,want+": "+(await kinds(x)));
+const dud=await ev(()=>TOPICS.flatMap(([w,...l])=>l.length<2||l.some(x=>!x.includes("{n}")||x.length>75)?[w]:[]));ok(!dud.length,"every topic has at least two short lines with a name "+dud);
 ok(!(await kinds("a purple peel and a samurai")).length,"whole words only");
 await kinds("banana bread");ok((await kinds("Banana bread!")).includes("again"),"again: same answer later tonight");
 ok(!(await kinds("banana bread",3)).includes("again"),"again is per player");
