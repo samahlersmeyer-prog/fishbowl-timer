@@ -5,7 +5,7 @@ let bad=0;const ok=(c,m)=>{console.log((c?"PASS ":"FAIL ")+m);if(!c)bad++};
 http.createServer((q,s)=>{try{const f=ROOT+q.url.split("?")[0];s.setHeader("content-type",f.endsWith(".js")?"text/javascript":f.endsWith(".html")?"text/html":"image/webp");s.end(fs.readFileSync(f))}catch(e){s.statusCode=404;s.end()}}).listen(8000);
 const sl=ms=>new Promise(r=>setTimeout(r,ms)),errs=[];const b=await chromium.launch({executablePath:"/usr/bin/google-chrome",args:["--disable-dev-shm-usage"]});
 const watch=(p,n)=>{p.on("pageerror",e=>errs.push(n+" "+e.message));p.on("console",m=>m.type()==="error"&&!/ERR_|Failed to load/.test(m.text())&&errs.push(n+" console "+m.text()))};
-const T=await(await b.newContext({viewport:{width:1280,height:720}})).newPage();watch(T,"TV");await T.addInitScript(()=>{window.said=[];Object.defineProperty(window,"speechSynthesis",{value:{speaking:false,pending:false,speak(u){said.push(u.text)},cancel(){said.push("#cancel")},getVoices:()=>[]}})});
+const T=await(await b.newContext({viewport:{width:1280,height:720}})).newPage();watch(T,"TV");await T.addInitScript(()=>{window.spokenLog=[];Object.defineProperty(window,"speechSynthesis",{value:{speaking:false,pending:false,speak(u){spokenLog.push(u.text)},cancel(){spokenLog.push("#cancel")},getVoices:()=>[]}})});
 await T.goto("http://localhost:8000/party.html");await T.click("#go");await T.waitForFunction(()=>room&&room.ready);const code=await T.evaluate(()=>room.code),ev=(f,x)=>T.evaluate(f,x);
 const NAMES=["Sam","<b>Al","Junie & Emily","Theo"],P=[];for(const n of NAMES){const p=await(await b.newContext({viewport:{width:375,height:667},hasTouch:true,isMobile:true})).newPage();watch(p,n);await p.goto("http://localhost:8000/pad.html?r="+code);await p.fill("#name",n);await p.click("button.go");await p.waitForSelector("#top:not([hidden])",{timeout:20000});P.push(p)}
 await sl(1200);
@@ -24,7 +24,7 @@ const lines=await ev(()=>{const out=[];stage("<h2>x</h2>");callout([["zero",{n:"
 ok(lines[0].includes("<b>")&&lines[1]===0,"markup stays text: "+lines[0]);
 const seq=await ev(()=>{const r=[];for(let i=0;i<8;i++){stage("<h2>x</h2>");callout([["burned",{n:"Sam"}],["burned",{n:"Theo"}]]);r.push(st.querySelector(".call").textContent.includes("Sam")?"S":"T")}return r.join("")});
 ok(!/SS|TT/.test(seq),"never the same player twice running: "+seq);
-ok(await ev(()=>{stage("<h2>x</h2>");said.length=0;utter("first");callout([["burned",{n:"Sam"}]]);return said.length===2&&!said.includes("#cancel")}),"the call is queued behind the reveal line");
+ok(await ev(()=>{stage("<h2>x</h2>");spokenLog.length=0;utter("first");callout([["burned",{n:"Sam"}]]);return spokenLog.length===2&&!spokenLog.includes("#cancel")}),"the call is queued behind the reveal line");
 ok(await ev(()=>{stage("<h2>x</h2>");return !callout([["copy",{n:"Sam"}]])&&!callout([["nope",{n:"Sam"}]])&&!st.querySelector(".call")}),"missing placeholder or kind: nothing");
 await T.click("#set");await T.click("#cal");
 ok(await ev(()=>{stage("<h2>x</h2>");return $("cal").textContent==="Callouts: off"&&localStorage.getItem("party-callouts")==="off"&&!callout([["burned",{n:"Sam"}]])&&!st.querySelector(".call")}),"toggle off: none");

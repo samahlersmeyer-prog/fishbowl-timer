@@ -19,7 +19,7 @@ http.createServer((q,s)=>{try{const u=q.url.split("?")[0];s.setHeader("content-t
 const b=await chromium.launch({executablePath:"/usr/bin/google-chrome",args:["--disable-dev-shm-usage","--disable-gpu"]});
 const errs=[];const ok=(c,m)=>{console.log(c?"PASS":"FAIL",m);if(!c)process.exitCode=1};
 const pg=async(n,o)=>{const c=await b.newContext(o);await c.route(/fonts\.g/,r=>/googleapis/.test(r.request().url())?r.fulfill({contentType:"text/css",body:CSS}):r.abort());const p=await c.newPage();p.on("pageerror",e=>errs.push(n+": "+e.message));p.on("console",m=>m.type()==="error"&&!/ERR_FAILED|404/.test(m.text())&&errs.push(n+": "+m.text()));return p};
-const stub=()=>{window.said=[];window.wakes=0;Object.defineProperty(window,"speechSynthesis",{value:{speaking:false,pending:false,speak(u){said.push(u.text)},cancel(){},getVoices:()=>[]}});
+const stub=()=>{window.spokenLog=[];window.wakes=0;Object.defineProperty(window,"speechSynthesis",{value:{speaking:false,pending:false,speak(u){spokenLog.push(u.text)},cancel(){},getVoices:()=>[]}});
   Object.defineProperty(navigator,"wakeLock",{value:{request(){wakes++;return Promise.resolve()}}})};
 const T=await pg("TV",{viewport:{width:1280,height:720}});await T.addInitScript(stub);
 await T.goto("http://localhost:8000/party.html");await T.click("#go");await T.waitForFunction(()=>room&&room.ready);const code=await T.evaluate(()=>room.code);
@@ -40,9 +40,9 @@ for(let i=4;i<12;i++)P.push(await join(N[i]));
 const O=await join("OldPhone","oldpad.html");await sl(600);
 /* every card, first time */
 for(let i=0;i<8;i++){const[name,lines]=CARD[i];
-  await ev(i=>{said.length=0;play(i)},i);await sl(900);const c=await card();
+  await ev(i=>{spokenLog.length=0;play(i)},i);await sl(900);const c=await card();
   ok(c.h===name&&JSON.stringify(c.li)===JSON.stringify(lines),name+": card text on TV");
-  ok(await ev(l=>l.every(x=>said.includes(x)),lines),name+": read aloud");
+  ok(await ev(l=>l.every(x=>spokenLog.includes(x)),lines),name+": read aloud");
   ok(JSON.stringify(await P[3].locator(".rule").allTextContents())===JSON.stringify(lines),name+": same text on phone");
   ok((await O.locator(".sub").textContent())===lines.join(" "),name+": old phone page shows it too");
   ok(await pfit(P[3]),name+": fits 375x667");
@@ -52,7 +52,7 @@ for(let i=0;i<8;i++){const[name,lines]=CARD[i];
     ok(await ev(()=>/^Act 1/.test(st.querySelector("h2").textContent)&&st.querySelectorAll(".rules li").length===1),"Mix: one Skip clears the card, act 1 has a one-line rule")}
   await end();}
 /* second time */
-await ev(()=>{said.length=0;play(4)});await sl(600);
+await ev(()=>{spokenLog.length=0;play(4)});await sl(600);
 ok(await ev(()=>!st.querySelector(".rules")&&!!st.querySelector(".count")&&st.querySelector("p").textContent==="Make up a fake fact and fool the room"),"second time: short countdown");
 let t=Date.now();await T.waitForFunction(()=>!st.querySelector(".count"),null,{timeout:9000});ok(Date.now()-t<5000,"short countdown length unchanged");await end();
 ok(await T.locator("#rr").isVisible(),"TV shows Rules again in the lobby");

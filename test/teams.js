@@ -64,7 +64,7 @@ await buzz(2);await btn(P[0],"Got the song");await has("got it!");await sl(400);
 await has("Song 2 of 8");await btn(P[0],"playing");await buzz(3);await btn(P[0],"Song and artist");await has("got it!");ok(JSON.stringify(await pts())==="[200,0,500,1000]","1,000 for song and artist "+await pts());
 await has("Song 3 of 8");await btn(P[0],"playing");await btn(P[0],"Nobody knows it");await has("Nobody got that one");ok(true,"nobody knows it ends the round");
 await has("Song 4 of 8");await btn(P[0],"playing");for(const i of[1,2,3]){await buzz(i);await btn(P[0],"Wrong")}await has("Nobody got that one");ok(true,"everyone out ends the round");
-await has("Song 5 of 8");await btn(P[0],"playing");await buzz(1);const t0=Date.now();await P[1].waitForSelector("#buzz.out",{timeout:30000});const s=(Date.now()-t0)/1000;ok(s>23&&s<28,"no DJ tap counts as wrong after "+s+"s");
+await has("Song 5 of 8");await btn(P[0],"playing");await buzz(1);const t0=Date.now();await P[1].waitForSelector("#buzz.out",{timeout:50000});const s=(Date.now()-t0)/1000;ok(s>43&&s<48,"no DJ tap counts as wrong after "+s+"s");
 await buzz(2);await P[0].click("#ctl [data-id=skip]");await has("Nobody got that one");ok(true,"Skip while judging");
 await has("Song 6 of 8");await sl(1600);await P[0].click("#ctl [data-id=skip]");await has("Song 7 of 8");ok(true,"Skip while picking");
 await btn(P[0],"playing");await has("Listen");await ev(()=>{room.boss=room.players[1].id;changed()});await sl(500);ok(await P[0].locator(".opts button",{hasText:"Nobody"}).count()===1,"host change keeps the DJ");await sl(1200);await P[1].click("#ctl [data-id=skip]");await has("Nobody got that one");ok(true,"Skip while buzzers are open");

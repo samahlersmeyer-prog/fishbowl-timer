@@ -13,7 +13,7 @@
 html,body{height:100%}
 body{margin:0;background:radial-gradient(700px 400px at 50% -10%,#5a1428,var(--bg)) fixed var(--bg);color:var(--ink);font:17px/1.4 Archivo,system-ui,sans-serif;display:flex;flex-direction:column;height:100vh;height:100dvh;overscroll-behavior:none;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
 [hidden]{display:none!important}
-#top{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 16px;font-weight:800;min-height:46px}
+#top{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:3px 16px;font-weight:800;min-height:46px}
 #net{color:#ff9d8e}
 main{flex:1;min-height:0;display:flex;flex-direction:column;gap:14px;padding:6px 16px 14px;overflow:auto;width:100%;max-width:620px;margin:0 auto}
 main>.mid{margin:auto;text-align:center;width:100%}
@@ -69,6 +69,7 @@ canvas{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;back
 .pal{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}.pal button{width:46px;min-height:46px;padding:0;border:3px solid #ffffff50}.pal button[aria-pressed=true]{border-color:var(--gold);transform:scale(1.12)}.pal .w{width:auto;padding:0 14px}
 #react{display:flex;gap:6px;justify-content:center;padding:4px 12px 2px}#react button{flex:1;max-width:58px;min-height:48px;padding:0;font-size:26px;border-radius:99px}
 #react button.hit{animation:hit .25s ease-out}@keyframes hit{40%{transform:translateY(-10px) scale(1.25)}}
+#hb{flex:none;min-height:40px;padding:6px 14px;font-size:14px;border-radius:99px}#hb[hidden],#how[hidden]{display:none}#how{position:fixed;inset:0;z-index:20;overflow:auto;background:var(--bg);padding:max(18px,env(safe-area-inset-top)) 18px max(18px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}#how .em .ic{width:76px;height:76px}#how ol{list-style:none;margin:0;padding:0;display:grid;gap:9px;width:100%}#how li{background:#ffffff14;border-radius:12px;padding:10px 14px;font-weight:700;font-size:17px;line-height:1.3}#how small{display:block;color:var(--gold);font-size:15px;margin-top:3px}#how .go{margin-top:auto;width:100%;flex:none}
 #ctl{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:8px 16px 12px}
 .pal .w{margin-left:14px}.pal .w.hot{background:var(--gold);color:#2a0a14}
 #ctl button{min-height:46px;font-size:14px;padding:6px 10px}#ctl button.hot{background:var(--gold);color:#2a0a14}
@@ -77,12 +78,13 @@ canvas{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;back
 </style>
 </head>
 <body>
-<div id="top" hidden><span id="who"></span><span id="net" role="status"></span></div>
+<div id="top" hidden><span id="who"></span><span id="net" role="status"></span><button id="hb" hidden>How to play</button></div>
+<div id="how" role="dialog" aria-label="How to play" hidden></div>
 <div id="tm" hidden aria-hidden="true"><i></i></div>
 <main id="m"></main>
 <div id="react" hidden role="group" aria-label="Send a reaction to the TV"></div>
 <div id="ctl"></div>
-<script src="party.js?v=21"></script>
+<script src="party.js?v=22"></script>
 <script>
 const $=id=>document.getElementById(id),m=$("m"),esc=Party.esc;
 document.addEventListener("touchstart",()=>{},{passive:true}); /* makes :active press states fire in iPhone Safari */
@@ -134,12 +136,18 @@ $("react").onclick=e=>{const b=e.target.closest("button");if(!b||!link)return;li
 /* Quit takes a second tap. "Keep playing" sits where "Quit game" was, so a double tap is safe. */
 function paintCtl(){
   if(sure&&!ctl.some(x=>x.id==="quit")){clearTimeout(sure);sure=0}
-  $("ctl").innerHTML=(sure?[{id:"yes",t:"Yes, quit",hot:1},{id:"keep",t:"Keep playing"}]:ctl).map(x=>`<button data-id="${esc(x.id)}" class="${x.hot?"hot":""}">${esc(x.t)}</button>`).join("");
+  $("hb").hidden=!ctl.some(x=>x.id==="how");if($("hb").hidden)showHow(false);
+  $("ctl").innerHTML=(sure?[{id:"yes",t:"Yes, quit",hot:1},{id:"keep",t:"Keep playing"}]:ctl.filter(x=>x.id!=="how")).map(x=>`<button data-id="${esc(x.id)}" class="${x.hot?"hot":""}">${esc(x.t)}</button>`).join("");
 }
 $("ctl").onclick=e=>{const b=e.target.closest("button");if(!b||!link)return;const id=b.dataset.id;
   if(id==="quit"){sure=setTimeout(()=>{sure=0;paintCtl()},5000);paintCtl();return}
   if(id==="yes"||id==="keep"){clearTimeout(sure);sure=0;paintCtl();if(id==="yes")link.ctl("quit");return}
   link.ctl(id)};
+/* How to play: the TV sends it with the controls. Opening it leaves the screen underneath alone, so nothing typed is lost. */
+const showHow=on=>{const g=ctl.find(x=>x.id==="how"),b=$("how");if(!on||!g){if(!b.hidden){b.hidden=true;b.innerHTML=""}return}
+  b.innerHTML=`<div class="em">${Party.deco((String(g.name).match(Party.RX)||["📺"])[0])}</div><h2>${esc(String(g.name).replace(Party.RX,"").trim())}</h2><ol>${g.how.map(([s,e])=>`<li>${esc(s)}${e?`<small>${esc(e)}</small>`:""}</li>`).join("")}</ol>${g.pts?`<p class="sub">${esc(g.pts)}</p>`:""}<button class="go">Got it</button>`;
+  b.hidden=false;b.scrollTop=0;b.querySelector(".go").onclick=()=>showHow(false);b.querySelector(".go").focus({preventScroll:true})};
+$("hb").onclick=()=>showHow(true);
 const wait=v=>{m.innerHTML=`<div class="mid${v.rules?" how":""}"><div class="em">${Party.deco(v.emoji||"📺")}</div><h2>${esc(v.msg)}</h2>${v.rules?v.rules.map(r=>`<p class="rule">${esc(r)}</p>`).join(""):v.sub?`<p class="sub${/^\+\d/.test(v.sub)?" pts":""}">${esc(v.sub)}</p>`:""}</div>`};
 const head=v=>`${v.q?`<h2>${esc(v.q)}</h2>`:""}${v.sub?`<p class="sub">${esc(v.sub)}</p>`:""}`;
 /* The relay can drop a message, and a phone can be mid-reconnect. An answer is sent again every few seconds
@@ -160,6 +168,7 @@ function draw(v){
   $("react").hidden=["mash","draw","hot","list","veto"].includes(v.v); /* no stray taps while racing or drawing */
   if(bye){const b=bye;bye=null;try{b()}catch(e){}} /* hand in the rest of a drawing */
   clearInterval(flush);flush=null;clearInterval(again);m.scrollTop=0;clock(v);
+  if(v.v!=="wait")showHow(false); /* their turn: get out of the way */
   if(v.v==="wait")wait(v);
   if(v.v==="pick"){
     const groups=v.opts.some(o=>o.g);
@@ -171,7 +180,8 @@ function draw(v){
       const many=v.two||v.opts.length>5&&v.opts.every(o=>String(o.t).length<=24);/* long lists go two across so nothing hides below the fold */
       m.innerHTML=head(v)+`<div class="opts${many?" many":""}${many&&v.opts.length>8?" tight":""}${many&&v.opts.length>10?" most":""}">${v.opts.map((o,i)=>btn(o,i,v.col?"c"+i%4:"",o.s)).join("")}</div>`;
     }
-    const o=m.querySelector(".opts");o.onclick=e=>{const b=e.target.closest("button");if(!b||o.classList.contains("done"))return;o.classList.add("done");b.classList.add("sel");b.setAttribute("aria-pressed","true");answer(+b.dataset.i)};
+    const o=m.querySelector(".opts");o.onclick=e=>{const b=e.target.closest("button");if(!b||o.classList.contains("done"))return;o.classList.add("done");b.classList.add("sel");b.setAttribute("aria-pressed","true");answer(+b.dataset.i);
+      if(v.secs)o.insertAdjacentHTML("afterend",`<p class="sub">Got it. Look at the TV</p>`)};
   }
   if(v.v==="text"){
     const img=typeof v.img==="string"&&v.img.startsWith("data:image/")?`<img class="pic" src="${esc(v.img)}" alt="The drawing">`:"";
@@ -186,6 +196,8 @@ function draw(v){
     m.innerHTML=head(v)+`<div class="mid"><div class="ends"><b>${esc(v.a)}</b><b>${esc(v.b)}</b></div>${ro?`<div class="line"><i style="left:${+v.mark}%"></i></div>`:`<input type="range" min="0" max="100" value="50" aria-label="From ${esc(v.a)} to ${esc(v.b)}">`}<p><button class="go">${esc(v.btn)}</button></p></div>`;
     const b=m.querySelector(".go"),r=m.querySelector("input");
     b.onclick=()=>{b.disabled=true;b.textContent=ro?"Sent ✓":"Locked in ✓";if(r)r.disabled=true;answer(ro?"ok":+r.value)};
+    /* moved it but never locked it in: count it anyway */
+    if(r&&v.left>0){let moved=false;r.oninput=()=>{moved=true};const t=setTimeout(()=>{if(moved&&!b.disabled)b.click()},Math.max(0,v.left-1300));bye=()=>clearTimeout(t)}
   }
   if(v.v==="match")match(v);
   if(v.v==="list")list(v);
@@ -230,9 +242,9 @@ function list(v){
 }
 /* Letter Rip: flag the answers that shouldn't count. Doing nothing is fine too. */
 function veto(v){
-  m.innerHTML=`<p class="sub">${esc(v.letter)}: ${esc(v.q)}</p><h2 class="ask">Tap any that shouldn't count</h2><div class="opts${v.list.length>4?" many":""}">${v.list.map((t,i)=>`<button data-i="${i}" aria-pressed="false"><span>${esc(t)}</span></button>`).join("")}</div><button class="go" id="ok">All good</button>`;
+  m.innerHTML=`<p class="sub">${esc(v.letter)}: ${esc(v.q)}</p><h2 class="ask">Tap any that don't fit</h2><div class="opts${v.list.length>4?" many":""}">${v.list.map((t,i)=>`<button data-i="${i}" aria-pressed="false"><span>${esc(t)}</span></button>`).join("")}</div><button class="go" id="ok">They all count</button>`;
   const x=new Set(),o=m.querySelector(".opts"),b=$("ok"),t0=Date.now();
-  o.onclick=e=>{const k=e.target.closest("button");if(!k||b.disabled)return;const i=+k.dataset.i,on=!x.has(i);on?x.add(i):x.delete(i);k.setAttribute("aria-pressed",on);k.classList.toggle("toss",on);b.textContent=x.size?`Throw out ${x.size}`:"All good"};
+  o.onclick=e=>{const k=e.target.closest("button");if(!k||b.disabled)return;const i=+k.dataset.i,on=!x.has(i);on?x.add(i):x.delete(i);k.setAttribute("aria-pressed",on);k.classList.toggle("toss",on);b.textContent=x.size?`Throw out ${x.size}`:"They all count"};
   b.onclick=()=>{if(b.disabled||Date.now()-t0<300)return;b.disabled=true;b.textContent="Sent ✓";answer({x:[...x]})};
 }
 /* Who Said It?: one answer at a time, tap who wrote it. A person can only be used once, so the last one fills itself in.
@@ -252,9 +264,10 @@ function match(v){
     if(i)$("undo").onclick=()=>{if(o.classList.contains("done"))return;pick.pop();if(last&&n>1&&v.who.length===n)pick.pop();step()};
   };
   step();
+  if(v.left>0){const t=setTimeout(()=>{if(pick.length===n&&!m.querySelector(".opts.done"))answer({m:pick,f:-1})},Math.max(0,v.left-1300));bye=()=>clearTimeout(t)}
 }
 function sketch(v){
-  m.innerHTML=`<h2>Draw: ${esc(v.word)}</h2><canvas width="1000" height="750" aria-label="Drawing area"></canvas><div class="pal">${COL.map((c,i)=>`<button style="background:${c}" data-c="${i}" aria-label="${CN[i]}" aria-pressed="${!i}">${i===6?"🧽":""}</button>`).join("")}<button class="w" data-x>Clear</button></div>`;
+  m.innerHTML=`<h2>Draw: ${esc(v.word)}</h2><canvas width="1000" height="750" aria-label="Drawing area"></canvas><div class="pal">${COL.map((c,i)=>`<button style="background:${c}" data-c="${i}" aria-label="${CN[i]}" aria-pressed="${!i}">${i===6?"🧽":""}</button>`).join("")}<button class="w" data-x>Clear</button></div>${v.solo?'<p class="sub">Keep drawing. It sends itself when time is up.</p>':""}`;
   const cv=m.querySelector("canvas"),x=cv.getContext("2d");let col=0,pts=[],on=false;
   const at=e=>{const r=cv.getBoundingClientRect();return[Math.round((e.clientX-r.left)/r.width*1000),Math.round((e.clientY-r.top)/r.height*750)]};
   /* The relay drops anything past about 10 messages a second, so lines go out at most every 130ms.
