@@ -54,7 +54,7 @@ ol{list-style:none;margin:0;padding:0;display:grid;gap:1vh;width:min(900px,90vw)
 #go{position:fixed;inset:0;z-index:9;background:#2a0a14f5;display:grid;place-content:center;justify-items:center;gap:20px;text-align:center;padding:20px;border:0;border-radius:0;width:100%;font:400 clamp(30px,6vw,80px)/1.1 var(--slab);color:var(--gold)}#go small{font:600 clamp(16px,2vw,26px)/1.4 Archivo,sans-serif;color:var(--ink);max-width:30em}
 .in{animation:in .32s cubic-bezier(.2,.8,.2,1)}@keyframes in{from{opacity:0;transform:translateY(14px)}}
 .tools button,.tools a.b{padding:0 12px;font-size:15px;white-space:nowrap}
-.rules{list-style:none;margin:0;padding:0;display:grid;gap:1vh;width:min(1100px,100%);font-size:clamp(18px,3.3vh,34px)}.rules li{background:#1c060ecc;border-radius:14px;padding:.7vh 1.6vw;text-wrap:balance}
+.rules{list-style:none;margin:0;padding:0;display:grid;gap:1vh;width:min(1100px,100%);font-size:clamp(18px,3.3vh,34px)}.rules.ex{gap:1.1vh}.rules.ex li{display:grid;gap:.2vh;padding:1vh 1.6vw;animation:step .4s calc(var(--i)*3s) cubic-bezier(.2,.8,.2,1) backwards}.rules.ex span{color:var(--gold);font-size:.9em}.pays{margin-top:.4vh;animation:step .4s 9s backwards}.card:has(~.rules.ex) .ic{width:9vh;height:9vh}.rules.ex~.count{font-size:11vh}@keyframes step{from{opacity:0;transform:translateY(10px)}}.rules li{background:#1c060ecc;border-radius:14px;padding:.7vh 1.6vw;text-wrap:balance}
 .count{height:1.2em;font:400 clamp(60px,15vh,150px)/1.2 var(--slab);color:var(--gold)}.count span{display:block;animation:pop .35s cubic-bezier(.2,.8,.2,1)}@keyframes pop{from{opacity:0;transform:scale(1.5)}}
 .sus .tiles div{animation:sus .45s ease-in-out infinite alternate}@keyframes sus{to{transform:scale(.97)}}
 .podium{display:flex;align-items:flex-end;justify-content:center;gap:1.4vw;width:min(1100px,94vw)}
@@ -86,7 +86,7 @@ body.live main,body.live #bar{padding-right:max(7vw,56px)}body.live :is(.tiles,.
 .tiles small.tight{font-size:clamp(13px,1.8vh,20px)}.tiles small.tight .ic{width:1.3em;height:1.3em}
 h2.long{font-size:clamp(20px,3.6vh,44px);max-width:32em}
 body.crowd .menu{margin-top:.6vh}body.crowd .menu section{gap:4px}body.crowd .menu .ic{width:clamp(38px,5.8vh,72px);height:clamp(38px,5.8vh,72px)}body.crowd canvas{height:min(50vh,66vw)}body.crowd .r1 .blk{height:18vh}
-body.crowd .card .ic{width:11vh;height:11vh}body.crowd .card:has(~.rules~ol.stand) .ic{width:9vh;height:9vh}body.crowd .count{font-size:11vh}body.crowd ol.stand{gap:.5vh}body.crowd ol.stand li{padding:.2vh 2vw;font-size:2.5vh}
+body.crowd .card .ic{width:11vh;height:11vh}body.crowd .card:has(~.rules~ol.stand) .ic{width:9vh;height:9vh}body.crowd .card:has(~.rules.ex) .ic{width:7vh;height:7vh}body.crowd .rules.ex{font-size:clamp(16px,2.8vh,30px);gap:.7vh}body.crowd .rules.ex~.count{font-size:9vh}body.crowd .count{font-size:11vh}body.crowd ol.stand{gap:.5vh}body.crowd ol.stand li{padding:.2vh 2vw;font-size:2.5vh}
 
 /* Hot Potato, Dragon's Cave, Undercover */
 .big .ic{width:min(30vh,40vw);height:min(30vh,40vw);box-shadow:0 14px 50px #000a}body.crowd .big .ic{width:24vh;height:24vh}
@@ -129,8 +129,8 @@ body.crowd .card .ic{width:11vh;height:11vh}body.crowd .card:has(~.rules~ol.stan
 <div id="pm" role="dialog" aria-labelledby="pmn" hidden><b id="pmn"></b><button data-m="host">Make host</button><button data-m="remove">Remove player</button><button data-m="close">Close</button></div>
 <button id="go">Tap to start the party<small>Put this page on the TV. Everyone plays on their own phone, no app needed.</small></button>
 <script src="vendor/qrcode.js"></script>
-<script src="party.js?v=21"></script>
-<script src="party-content.js?v=21"></script>
+<script src="party.js?v=22"></script>
+<script src="party-content.js?v=22"></script>
 <script>
 const $=id=>document.getElementById(id),st=$("st"),esc=Party.esc;
 const COL=["#111111","#d32f2f","#1565c0","#2e7d32","#f9a825","#8d5524","#ffffff"];
@@ -276,7 +276,7 @@ async function ask(ps,view,secs,accept=d=>d,star){
   bed=true;
   const pr=hold(secs,{input(p,d){
     if(!w.has(p)||got.has(p))return;const a=accept(d,p);if(a===undefined)return;
-    got.set(p,a);got.set(p,{a,left:W.left()});sfx("in");bar();if(["text","match","list","veto"].includes(p.view.v))say(p,"✅","Got it");
+    got.set(p,a);got.set(p,{a,left:W.left()});sfx("in");bar();if(["text","match","list","veto"].includes(p.view.v))say(p,"✅","Got it","Waiting for the others");
   }});
   if(W)W.check=()=>{const k=[...w.keys()],need=k.filter(p=>p.on&&!p.away);
     if(star&&!inRoom(star)||k.length&&!k.some(inRoom)||k.some(p=>p.on)&&(need.length||got.size)&&need.every(p=>got.has(p)))W.finish()};
@@ -577,7 +577,7 @@ async function potato(rounds=6){
     if(ready().length<2)return;
     stage(`<p>Round ${i+1} of ${qs.length}</p><h2>Name <em>${esc(q)}</em></h2><div class="big">${Party.deco("🥔")}</div><div class="has" id="hp">Get ready…</div><p class="next">Say one out loud, then pass. No repeats!</p>`);
     speak("Name "+q+".");sayAll("🥔","Name "+q,"Get ready…");
-    await hold(4,{show:false});hush();
+    await hold(4,{show:false});hush();ready().forEach(p=>say(p,"🥔","Not you yet","Think of one: "+q));
     let h=null,last=null,since=0,burned=null,slow=false,beat=0;
     const t0=Date.now(),len=18000+Math.random()*24000;
     st.querySelector(".big").classList.add("spud");
@@ -586,9 +586,9 @@ async function potato(rounds=6){
       if(!c.length){W.finish();return}
       const few=Math.min(...c.map(p=>held.get(p)||0));c=c.filter(p=>(held.get(p)||0)<=few+1); /* random, but nobody gets forgotten */
       const n=c[Math.floor(Math.random()*c.length)];
-      if(h&&inRoom(h))say(h,"😅","Phew!","It can come back to you");
+      if(h&&inRoom(h))say(h,"😅","Phew!","Think of another one. It can come back!");
       last=h;h=n;since=Date.now();held.set(n,(held.get(n)||0)+1);
-      $("hp").innerHTML=`<span>${who(n)}</span>`;sfx("in");room.view(n,{v:"hot",q:"Name "+q});
+      $("hp").innerHTML=`<span>${who(n)}</span>`;sfx("in");room.view(n,{v:"hot",q:"You've got it! Name "+q,end:since+MAX,secs:MAX/1000});
     };
     const pr=hold(60,{show:false,input(p,d){if(p===h&&d==="pass")toss()}});
     W.check=()=>{
@@ -633,12 +633,12 @@ async function cave(n=3){
       }
       stage(`<p>Cave ${c} of ${n}</p><div class="big">${Party.deco("💰")}</div><h2>Everyone inside is carrying <em>${pile}</em></h2>${meter}${list(inn,"")}`);
       speak(k?"You found more. Run, or go deeper?":"Cave "+c+". You found treasure. Run, or go deeper?");
-      const got=await ask(inn,()=>({v:"pick",q:"You're carrying "+pile,sub:"Dragon: "+MOOD[k].toLowerCase()+". No pick means you run.",opts:[{t:"🏃 Run out with "+pile},{t:"💰 Go deeper",s:"More treasure, but the dragon might wake up"}]}),15,pickOne(2));
+      const got=await ask(inn,()=>({v:"pick",q:"Run, or go deeper?",sub:"You're carrying "+pile+". Dragon: "+MOOD[k].toLowerCase()+". If you don't tap, you run.",opts:[{t:"🏃 Run out with "+pile},{t:"💰 Go deeper",s:"More treasure, but the dragon might wake up"}]}),15,pickOne(2));
       inn=inn.filter(inRoom);
-      const stay=inn.filter(p=>got.has(p)&&got.get(p).a===1),run=inn.filter(p=>!stay.includes(p)),extra=run.length===1&&stay.length?200:0;
-      run.forEach(p=>{give(p,pile+extra);say(p,"🏃",extra?"Lone escape!":"You got out!","+"+(pile+extra))});
+      const stay=inn.filter(p=>got.has(p)&&got.get(p).a===1),run=inn.filter(p=>!stay.includes(p)),bonus=run.length===1&&stay.length?200:0;
+      run.forEach(p=>{give(p,pile+bonus);say(p,"🏃",bonus?"Lone escape!":"You got out!","+"+(pile+bonus))});
       stay.forEach(p=>say(p,"🤫","You stayed in","Look at the TV"));
-      stage(`<h2>${!run.length?"Nobody ran!":!stay.length?"Everybody got out!":"Running for it"}</h2>${list(run,"All in. Here we go…")}${extra?`<p class="gold">Only one to run: 200 bonus!</p>`:""}${stay.length&&run.length?`<h2 class="long">Going deeper</h2>${list(stay,"")}`:""}`);
+      stage(`<h2>${!run.length?"Nobody ran!":!stay.length?"Everybody got out!":"Running for it"}</h2>${list(run,"All in. Here we go…")}${bonus?`<p class="gold">Only one to run: 200 bonus!</p>`:""}${stay.length&&run.length?`<h2 class="long">Going deeper</h2>${list(stay,"")}`:""}`);
       if(run.length)sfx("good");await hold(3.5,{show:false});inn=stay;
     }
   }
@@ -654,7 +654,7 @@ async function undercover(rounds=room.live().length>5?3:4){
     const[cat,...w]=qs[i],word=w[Math.floor(Math.random()*w.length)];
     const grid=hit=>`<div class="words">${w.map(t=>`<div class="${t===hit?"hit":""}">${esc(t)}</div>`).join("")}</div>`;
     /* same picture on every phone, so a glance at the next seat gives nothing away */
-    const card=p=>p===spy?say(p,"🕵️","You're the spy!","Listen to the clues, blend in and work out the word"):say(p,"🕵️",word,"That's the secret word. Don't show anyone!");
+    const card=p=>p===spy?say(p,"🕵️","You're the spy!","The word is one of the "+w.length+" on the TV. Listen, and blend in"):say(p,"🕵️",word,"That's the secret word. Don't show anyone!");
     room.live().forEach(p=>ps.includes(p)?card(p):say(p,"👀","You're in on the next one"));
     const top=`<p>Round ${i+1} of ${qs.length}: ${esc(cat)}</p>`;
     stage(`${top}<h2>One of you is <em>the spy</em></h2>${grid()}<p class="next">Check your phone. Everyone but the spy can see which word it is.</p>`);
@@ -662,9 +662,9 @@ async function undercover(rounds=room.live().length>5?3:4){
     await hold(9);
     for(let lap=ps.length<5?2:1;lap>0;lap--)for(let k=0;k<ps.length;k++){
       const d=ps[k];if(!d.on||d.away||!inRoom(d))continue;
-      stage(`${top}<h2 class="turn"><em>${who(d)}</em>, say one word about it</h2>${grid()}<div class="who">${ps.map((p,j)=>`<span class="${j===k?"now":j<k?"did":""}">${who(p)}</span>`).join("")}</div>`);
+      stage(`${ps.length<5?top.replace("</p>",lap>1?". Lap 1 of 2</p>":". Last lap, then vote</p>"):top}<h2 class="turn"><em>${who(d)}</em>, say one word about it</h2>${grid()}<div class="who">${ps.map((p,j)=>`<span class="${j===k?"now":j<k?"did":""}">${who(p)}</span>`).join("")}</div>`);
       speak(d.name+", your clue.");
-      room.view(d,{v:"pick",q:"Your turn!",sub:d===spy?"You're the spy! Say one word out loud and blend in.":"The word is "+word+". Say one word about it out loud, but not too easy.",opts:[{t:"✅ I said it"}]});
+      room.view(d,{v:"pick",q:"Your turn!",sub:d===spy?"You're the spy! Say one word out loud that could fit, and blend in.":"The word is "+word+". Say one word about it out loud, but not too easy.",opts:[{t:"✅ I said it"}]});
       const pr=hold(30,{input(p){if(p===d)W.finish()}});
       if(W)W.check=()=>{if(!d.on||!inRoom(d))W.finish()};
       await pr;if(inRoom(d))card(d);
@@ -679,22 +679,22 @@ async function undercover(rounds=room.live().length>5?3:4){
     const tally=`<div class="who">${jury.filter(p=>votes(p)).sort((a,b)=>votes(b)-votes(a)).map(p=>`<span class="${p===spy?"now":""}">${who(p)} ${votes(p)} vote${votes(p)===1?"":"s"}</span>`).join("")}</div>`;
     let stole=false;
     if(caught&&inRoom(spy)){
-      stage(`${top}<h2>You caught the spy! It's <em>${who(spy)}</em></h2>${tally}${grid()}<p class="next">Last chance: ${esc(spy.name)} can steal the points by picking the secret word.</p>`);
+      stage(`${top}<h2>You caught the spy! It's <em>${who(spy)}</em></h2>${tally}${grid()}<p class="next">Last chance: ${esc(spy.name)} can name the word for 400 points.</p>`);
       sfx("good");speak("You caught "+spy.name+"! Can the spy name the word?");
       jury.filter(p=>p!==spy).forEach(p=>say(p,"🤐","You caught the spy!","Don't give the word away"));
-      const g=await ask([spy],()=>({v:"pick",q:"What's the secret word?",sub:"Get it right and you steal the points.",opts:w.map(t=>({t}))}),25,pickOne(w.length));
+      const g=await ask([spy],()=>({v:"pick",q:"What's the secret word?",sub:"Name it for 400 points.",opts:w.map(t=>({t}))}),25,pickOne(w.length));
       stole=g.has(spy)&&w[g.get(spy).a]===word;await suspense();
     }
     const gain=new Map(jury.map(p=>[p,0]));
     right.forEach(p=>gain.set(p,300));
     if(caught&&!stole)jury.forEach(p=>p!==spy&&gain.set(p,gain.get(p)+200));
     if(!caught)gain.set(spy,600);else if(stole)gain.set(spy,400);
-    stage(`${top}<h2 class="long">${!caught?`<em>${who(spy)}</em> was the spy and got away!`:stole?`<em>${who(spy)}</em> knew the word and stole it!`:`<em>${who(spy)}</em> didn't know the word!`}</h2>${grid(word)}${tally}`);
+    stage(`${top}<h2 class="long">${!caught?`<em>${who(spy)}</em> was the spy and got away!`:stole?`<em>${who(spy)}</em> knew the word and stole it!`:`<em>${who(spy)}</em> didn't know the word!`}</h2>${!caught&&most.length>1&&most.includes(spy)?"<p>The vote was tied, so the spy slips away.</p>":""}${grid(word)}${tally}`);
     sfx(caught&&!stole?"good":"win");speak(!caught?spy.name+" was the spy, and got away!":stole?"The spy knew the word!":"The spy got it wrong!","The word was "+word+".");
     concerned(gain).forEach(p=>{const n=gain.get(p)||0;if(n)give(p,n);
       if(p===spy)say(p,n?"🕵️":"🙈",!caught?"You got away!":stole?"You stole it!":"Busted!",n?"+"+n:"The word was "+word);
       else if(n)say(p,"🎉",right.includes(p)?"You spotted the spy!":"The spy was caught!","+"+n);
-      else say(p,"🤔","Fooled!",spy.name+" was the spy")});
+      else say(p,"🤔",caught?"The spy stole it!":"Fooled!",spy.name+" was the spy")});
     await hold(8+(caught&&stole?0:extra([[caught?"spycaught":"spyaway",{n:spy.name}]])),{show:false});
   }
 }
@@ -713,7 +713,7 @@ async function punchline(){
     stage(`<p>Round ${r}${r>1?". Double points!":""}</p><h2>Write something <em>funny</em></h2><p class="next">Your setups are on your phone.</p>`);
     speak(r>1?"Round two, double points.":"Check your phone and write something funny.");
     room.live().filter(p=>!mine.has(p)).forEach(p=>say(p,"🎤","Everyone is writing","You're in on the next one"));
-    const got=await askMany(ps,p=>mine.get(p).map((j,i,l)=>({v:"text",q:j.q,sub:l.length>1?`${i+1} of ${l.length}`:"Make them laugh",max:60,btn:"Send"})),[...mine.values()].some(l=>l.length>1)?100:60,line(60));
+    const got=await askMany(ps,p=>mine.get(p).map((j,i,l)=>({v:"text",q:j.q,sub:l.length>1?`Write a funny answer (${i+1} of ${l.length})`:"Write a funny answer",max:60,btn:"Send"})),[...mine.values()].some(l=>l.length>1)?100:60,line(60));
     mine.forEach((l,p)=>l.forEach((j,i)=>j.a[j.pair.indexOf(p)]=got.get(p)[i]));
     for(const j of shuffle(jokes))await faceOff(j,r);
   }
@@ -736,7 +736,7 @@ async function faceOff({q,pair,a},mult){
   speak(q,...spoken(o.map(x=>x.t)));
   pair.filter(inRoom).forEach(p=>say(p,"🎤","Your joke is up!","You don't vote on this one"));
   const voters=room.live().filter(p=>!pair.includes(p));
-  const v=voters.length?await ask(voters,()=>({v:"pick",q,col:1,opts:o.map(x=>({t:x.t}))}),20,pickOne(2)):new Map();
+  const v=voters.length?await ask(voters,()=>({v:"pick",q:"Which is funnier?",sub:q,col:1,opts:o.map(x=>({t:x.t}))}),20,pickOne(2)):new Map();
   await suspense();
   const by=o.map((x,k)=>[...v].filter(([p,g])=>g.a===k&&inRoom(p)).map(([p])=>p)),n=by.map(l=>l.length),total=n[0]+n[1];
   const pts=n.map(c=>(total?Math.round(1000*mult*c/total/10)*10:0)+(c===total&&total>=2?250*mult:0));
@@ -781,7 +781,7 @@ async function passOn(){
   const pool=deal("pass",PROMPTS.concat(PASS_ON),3*N),picks=p=>pool.slice(3*ps.indexOf(p),3*ps.indexOf(p)+3);
   stage(`<p>Every player starts a book</p><h2>Pick a phrase on your phone</h2>`);speak("Pick a phrase on your phone.");
   room.live().filter(p=>!ps.includes(p)).forEach(p=>say(p,"📞","The books are starting","You're in on the next game"));
-  const first=await ask(ps,p=>({v:"pick",q:"Pick one to pass on",opts:picks(p).map(t=>({t}))}),20,pickOne(3));
+  const first=await ask(ps,p=>({v:"pick",q:"Pick one for someone else to draw",opts:picks(p).map(t=>({t}))}),20,pickOne(3));
   const books=ps.map(p=>({by:p,start:picks(p)[first.has(p)?first.get(p).a:0],items:[]}));
   const steps=N<5?2:4;
   for(let s=1;s<=steps;s++){
@@ -848,14 +848,14 @@ async function meld(max=6){
     stage(`${top}<h2>Listen for the clue</h2>${scale}`);speak(d.name+", give us a clue.");
     others.forEach(p=>say(p,"🤔",d.name+" is thinking of a clue","Listen up"));
     const start=Date.now();
-    room.view(d,{v:"dial",a,b,mark:target,btn:"I said it",q:"Give one clue",sub:"Say something out loud that belongs right at the mark",end:start+60000,secs:60});
+    room.view(d,{v:"dial",a,b,mark:target,btn:"I said it",q:"Say one thing that belongs at the mark",sub:"Out loud, just one. Then tap the button.",end:start+60000,secs:60});
     const pr=hold(60,{input(p,x){if(p===d&&x==="ok")W.finish()}});
     if(W)W.check=()=>{if(!here())W.finish()};
     await pr;
     if(!here()){await gone();continue}
     say(d,"🤐","Poker face!","No more clues");
     stage(`${top}<h2>Where does it land?</h2>${scale}`);speak("Where does it land?");
-    const got=await ask(others.filter(inRoom),()=>({v:"dial",a,b,btn:"Lock it in",q:"Where does the clue land?"}),45,x=>Number.isInteger(x)&&x>=0&&x<=100?x:undefined,d);
+    const got=await ask(others.filter(inRoom),()=>({v:"dial",a,b,btn:"Lock it in",q:"Slide to where the clue fits"}),45,x=>Number.isInteger(x)&&x>=0&&x<=100?x:undefined,d);
     if(!here()){await gone();continue}
     await suspense();
     const list=[...got].filter(([p])=>inRoom(p)).map(([p,g])=>({p,v:g.a,n:Math.abs(g.a-target)<=4?500:Math.abs(g.a-target)<=10?300:Math.abs(g.a-target)<=18?100:0})).sort((x,y)=>x.v-y.v);
@@ -867,7 +867,7 @@ async function meld(max=6){
     const spots=st.querySelector(".spots"),R=Math.max(1,rows.length);spots.style.cssText=`--n:${R};--h:min(6.4vh,${42/R}vh)`;
     spots.innerHTML=list.map(x=>`<span class="in" style="left:${x.v}%;top:calc(${x.r} * var(--h))">${Party.deco(x.p.av)}<b${x.p.name.includes(" & ")?' style="font-size:.7em"':""}>${esc(x.p.name)}</b></span>`).join("");
     sfx("good");
-    list.forEach(x=>{if(x.n)give(x.p,x.n);say(x.p,x.n===500?"🎯":x.n?"👍":"🙈",x.n===500?"Dead on!":x.n?"Close!":"Way off",x.n?"+"+x.n:"Look at the TV")});
+    list.forEach(x=>{if(x.n)give(x.p,x.n);say(x.p,x.n===500?"🎯":x.n?"👍":"🙈",x.n===500?"Dead on!":x.n===300?"So close!":x.n?"Not bad!":"Way off",x.n?"+"+x.n:"Look at the TV")});
     others.filter(p=>inRoom(p)&&!got.has(p)).forEach(p=>say(p,"⏰","Too slow"));
     if(own)give(d,own);say(d,"🎯",own?"They got you!":"Lost in translation","+"+own);
     const near=(k,f)=>shuffle(list.filter(x=>f(Math.abs(x.v-target)))).map(x=>[k,{n:x.p.name}]);
@@ -884,10 +884,10 @@ async function closest(count=8){
     await suspense();speak("The answer is "+fmt(ans)+".");
     const list=[...got].filter(([p])=>inRoom(p)).map(([p,g])=>({p,v:g.a,off:Math.abs(g.a-ans)})).sort((x,y)=>x.off-y.off);
     list.forEach(x=>{const r=list.filter(y=>y.off<x.off).length;x.n=!x.off?1000:[500,300,100][r]||0});
-    stage(`${top}<p>${esc(q)}</p><h2><em>${fmt(ans)}</em>${unit==="year"?"":" "+esc(unit)}</h2>${list.length?`<ol class="stand">${list.slice(0,6).map(x=>`<li><span>${who(x.p)}</span><span>${fmt(x.v)} · ${x.off?"off by "+x.off.toLocaleString("en-US"):"exact!"}</span></li>`).join("")}</ol>`:"<p>No guesses that time</p>"}`);
+    stage(`${top}<p>${esc(q)}</p><h2><em>${fmt(ans)}</em>${unit==="year"?"":" "+esc(unit)}</h2>${list.length?`<ol class="stand">${list.slice(0,6).map(x=>`<li><span>${who(x.p)}</span><span>${fmt(x.v)} · ${x.off?"off by "+x.off.toLocaleString("en-US"):"exact!"}${x.n?" · +"+x.n:""}</span></li>`).join("")}</ol>`:"<p>No guesses that time</p>"}`);
     sfx("good");
     concerned(got).forEach(p=>{const x=list.find(y=>y.p===p);
-      if(x&&x.n){give(p,x.n);say(p,x.off?"🎉":"🎯",x.off?"Close one!":"Exactly right!","+"+x.n)}
+      if(x&&x.n){give(p,x.n);say(p,x.off?"🎉":"🎯",x.off?({500:"Closest!",300:"2nd closest",100:"3rd closest"})[x.n]:"Exactly right!","+"+x.n)}
       else say(p,x?"🙈":"⏰",x?"Not this time":"Too slow","It was "+fmt(ans))});
     const far=list[list.length-1];
     await hold(7+extra([...list.filter(x=>!x.off).map(x=>["exact",{n:x.p.name}]),
@@ -901,7 +901,7 @@ async function truths(){
   stage(`<p>Two true things and one lie</p><h2>Write yours on your phone</h2><p class="next">Make the lie sound real.</p>`);speak("Write two true things and one lie.");
   room.live().filter(p=>!ps.includes(p)).forEach(p=>say(p,"🤞","Everyone is writing","You can still vote"));
   const got=await askMany(ps,()=>["Type something true about you","Another true thing","Now a lie that sounds true"].map((q,i)=>({v:"text",q,sub:`${i+1} of 3`,max:70,btn:"Send"})),150,line(70));
-  const done=shuffle(ps.filter(p=>got.get(p).length===3&&inRoom(p))).slice(0,10);
+  const done=shuffle(ps.filter(p=>got.get(p).length===3&&inRoom(p))).slice(0,12);
   if(done.length<2){stage(`<h2>Not enough answers</h2><p>At least two people need to finish all three.</p>`);speak("Not enough answers this time.");await hold(5,{show:false});return}
   for(let i=0;i<done.length;i++){
     const a=done[i];if(!inRoom(a))continue;
@@ -909,7 +909,7 @@ async function truths(){
     stage(`<p>${i+1} of ${done.length}</p>${head}${tiles(text)}`);speak("Which one is "+a.name+"'s lie?",...spoken(text));
     say(a,"🤫","Poker face!","They're hunting your lie");
     const voters=room.live().filter(p=>p!==a);
-    const v=voters.length?await ask(voters,()=>({v:"pick",q:"Which one is the lie?",col:1,opts:text.map(t=>({t}))}),25,pickOne(3),a):new Map();
+    const v=voters.length?await ask(voters,()=>({v:"pick",q:"Which one is "+a.name+"'s lie?",col:1,opts:text.map(t=>({t}))}),25,pickOne(3),a):new Map();
     if(!inRoom(a))continue;
     await suspense();speak("The lie was: "+text[lie]+".");
     const votes=[...v].filter(([p])=>inRoom(p)),fooled=votes.filter(([,g])=>g.a!==lie).length;
@@ -943,7 +943,7 @@ async function whoSaid(q,A,note){
   /* the phone sends everything at once: a person for each answer, then the funniest */
   const v=await ask(everyone(),p=>({v:"match",q,list:mine(p).map(a=>a.t),who:others(p).map(who2)}),slow(20+9*A.length),(d,p)=>{
     const L=mine(p),N=others(p);
-    if(!d||!Array.isArray(d.m)||d.m.length!==L.length||new Set(d.m).size!==L.length||!d.m.every(k=>N[k])||!L[d.f])return;
+    if(!d||!Array.isArray(d.m)||d.m.length!==L.length||new Set(d.m).size!==L.length||!d.m.every(k=>N[k])||!L[d.f]&&d.f!==-1)return; /* -1: time ran out before the funniest pick */
     return{m:new Map(L.map((a,k)=>[a,N[d.m[k]]])),f:L[d.f]}});
   await suspense();
   const pts=new Map(),add=(p,k,w)=>{const x=pts.get(p)||{n:0,w:[]};x.n+=k;x.w.push(w);pts.set(p,x)},votes=[...v].filter(([p])=>inRoom(p));
@@ -954,9 +954,9 @@ async function whoSaid(q,A,note){
   /* names go up one at a time; the funniest answer is saved for last */
   const order=[...R.filter(r=>!best.includes(r)),...best];
   const show=()=>{const r=order.shift(),e=el[R.indexOf(r)];e.classList.add("open");
-    e.insertAdjacentHTML("beforeend",`<small><b>${who(r.a.p)}</b><br>${votes.length?(r.right?r.right+" got it":"Nobody got it")+(r.laughs?" · 😂 "+r.laughs:""):""}</small>`);
+    e.insertAdjacentHTML("beforeend",`<small><b>${who(r.a.p)}</b><br>${votes.length?(r.right?r.right+" guessed right":"Nobody guessed it")+(r.laughs?" · 😂 "+r.laughs:""):""}</small>`);
     if(best.includes(r))e.classList.add("top");sfx(best.includes(r)?"good":"in");utter(r.a.p.name+"!")};
-  hush();const T=1.7*order.length+.4,pr=hold(T,{show:false});let next=.2;
+  sayAll("👀","Look at the TV","See who wrote what");hush();const T=1.7*order.length+.4,pr=hold(T,{show:false});let next=.2;
   if(W)W.check=()=>{if(order.length&&T-W.left()/1000>=next){next+=1.7;show()}};
   await pr;while(order.length)show(); /* Skip shows the rest at once */
   concerned(v,pts,new Map(A.map(a=>[a.p,1]))).forEach(p=>{const x=pts.get(p);if(x){give(p,x.n);say(p,"🎉","+"+x.n,x.w.join(". "))}else say(p,"🙈","No points this time","Look at the TV")});
@@ -995,13 +995,13 @@ async function judge(cat,L,A,note){
   stage(head+`<div class="tiles said${G.length>9?" lots":G.length>4?" many":""}">${G.map((g,k)=>`<div class="${solo.includes(g)?"c"+k%4:"cx"}">${esc(g.t)}</div>`).join("")}</div>`);
   const el=[...st.querySelectorAll(".tiles>div")],mark=(g,s)=>el[G.indexOf(g)].insertAdjacentHTML("beforeend",`<small${g.by.length>4?' class="tight"':""}><b>${g.by.map(who).join(", ")}</b><br>${s}</small>`);
   G.filter(g=>!solo.includes(g)).forEach(g=>mark(g,g.bad?"Wrong letter":"Same answer, no points"));
-  speak(cat+".");
+  speak(cat+".");if(solo.length)st.insertAdjacentHTML("beforeend",`<p class="next hint">Doesn't fit? Tap it on your phone.</p>`);
   /* everyone can flag an answer that isn't theirs; more than half of the others throws it out */
   const list=p=>solo.filter(g=>g.by[0]!==p),voters=room.live().filter(p=>list(p).length);
   room.live().filter(p=>!voters.includes(p)).forEach(p=>say(p,"👀","Look at the TV",cat));
   const v=voters.length?await ask(voters,p=>({v:"veto",q:cat,letter:L,list:list(p).map(g=>g.t)}),slow(10+Math.min(8,solo.length)),(d,p)=>{
     const l=list(p);if(!d||!Array.isArray(d.x)||new Set(d.x).size!==d.x.length||!d.x.every(k=>l[k]))return;return d.x.map(k=>l[k])}):new Map;
-  const pts=new Map(),calls=[];
+  const pts=new Map(),calls=[],hint=st.querySelector(".hint");if(hint)hint.remove();
   solo.forEach(g=>{const p=g.by[0],no=[...v].filter(([q,x])=>inRoom(q)&&q!==p&&x.a.includes(g)).length,out=no*2>voters.filter(q=>q!==p&&inRoom(q)).length,two=twice(g.t,L),n=out?0:two?200:100;
     mark(g,out?"Thrown out":two?"+200, double letter":"+100");el[G.indexOf(g)].classList.add(out?"cx":"open");
     if(n)pts.set(p,n);else pts.set(p,-1);
@@ -1009,7 +1009,7 @@ async function judge(cat,L,A,note){
   G.filter(g=>g.by.length===2&&!g.bad).forEach(g=>calls.push(["jinx",{n:g.by[0].name,o:g.by[1].name}]));
   sfx([...pts.values()].some(x=>x>0)?"good":"stop");
   concerned(v,pts,new Map(A.map(a=>[a.p,1]))).forEach(p=>{const n=pts.get(p),g=G.find(g=>g.by.includes(p));
-    if(n>0){give(p,n);say(p,"🎉","+"+n,g.t+(n>100?". Double letter!":""))}
+    if(n>0){give(p,n);say(p,"🎉","+"+n,"Only you had "+g.t+(n>100?". Double letter!":""))}
     else say(p,"😬","No points",!g?"You left this one blank":n===-1?"The room threw out "+g.t:g.bad?g.t+" doesn't start with "+L:"Someone else had "+g.t)});
   await hold(3.5+extra([...calls.filter(c=>c[0]==="tossed"),...typedAll(A.map(a=>[a.p,a.t,30])),...shuffle(calls.filter(c=>c[0]!=="tossed"))]),{show:false});
 }
@@ -1025,12 +1025,12 @@ async function tune(rounds=8){
     if(gone())return over();
     let idea=ideas[i],playing=false;
     const ask=()=>{stage(`<p>Song ${i+1} of ${rounds}</p><div class="big">${Party.deco("🎵")}</div><h2>DJ <em>${who(dj)}</em>, play ${esc(idea)}</h2>`);speak("DJ "+dj.name+", play "+idea+".");
-      djPick("Play "+idea,"Or any song you like. Start it, then tap.",["▶ It's playing","Different idea"])};
+      djPick("Play "+idea,"Or any song you like. Start it in your music app, out loud, then come back here and tap.",["▶ My song is playing","Different idea"])};
     ask();others().forEach(p=>say(p,"🎵","Get ready","The DJ is picking a song"));
     const pick=hold(180,{show:false,input(p,d){if(p!==dj)return;if(d===0){playing=true;W.finish()}else if(d===1){idea=deal("tunes",TUNES,1)[0];ask()}}});
-    if(W)W.check=()=>{if(gone(60000))W.finish()};
+    if(W)W.check=()=>{if(gone(180000))W.finish()};
     await pick;
-    if(gone(playing?8000:60000))return over();
+    if(gone(playing?8000:180000))return over();
     if(!playing)continue;
     const out=new Set(),hunters=()=>others().filter(p=>!out.has(p));
     let got=null,pts=0,left=60000;
@@ -1038,7 +1038,7 @@ async function tune(rounds=8){
       let win=null;
       const buzz=p=>room.view(p,{v:"buzz",st:out.has(p)?"out":"open",team:"Know it? Tap!",sub:"You already guessed"});
       stage(`<p>Song ${i+1} of ${rounds}</p><div class="big">${Party.deco("🎵")}</div><h2>Listen…</h2><div class="who">${others().map(p=>`<span class="${out.has(p)?"did":""}">${who(p)}</span>`).join("")}</div><p class="next">First to buzz gets to guess.</p>`);
-      others().forEach(buzz);djPick("Buzzers are open","Keep the music going.",["Nobody knows it"]);
+      others().forEach(buzz);djPick("Buzzers are open","Keep it playing. Only tap this if everyone gives up.",["Nobody knows it"]);
       let stop=false;
       const open=hold(left/1000,{show:false,input(p,d){
         if(p===dj){if(d===0){stop=true;W.finish()}}else if(d==="buzz"&&!out.has(p)&&!win){win=p;W.finish()}}});
@@ -1051,10 +1051,11 @@ async function tune(rounds=8){
       stage(`<p>Say it out loud!</p><div class="has"><span>${who(win)}</span></div>`);speak(win.name+"!");
       djPick(win.name+" buzzed","Did they get it?",["✅ Got the song +500","🌟 Song and artist +1000","❌ Wrong"]);
       let verdict=2; /* no tap counts as wrong; Skip ends the song */
-      const t1=Date.now(),judge=hold(25,{show:false,input(p,d){if(p===dj&&[0,1,2].includes(d)){verdict=d;W.finish()}}});
-      let timedOut=false;
+      const t1=Date.now(),judge=hold(45,{show:false,input(p,d){if(p===dj&&[0,1,2].includes(d)){verdict=d;W.finish()}}});
+      let timedOut=false,nagged=false;
       if(W){W.late=p=>{if(p!==dj)room.view(p,{v:"buzz",st:"lock",who:win.name})};
-        W.check=()=>{$("clk").textContent=Math.max(0,Math.ceil(12-(Date.now()-t1)/1000));timedOut=W.left()<200;if(gone()||!inRoom(win))W.finish()};}
+        W.check=()=>{{const s=Math.ceil(12-(Date.now()-t1)/1000);$("clk").textContent=s>0?s:"";
+          if(s<=0&&!nagged){nagged=true;stage(`<p>DJ ${who(dj)}, was that right?</p><div class="has"><span>${who(win)}</span></div><p class="next">Tap right or wrong on your phone.</p>`)}}timedOut=W.left()<200;if(gone()||!inRoom(win))W.finish()};}
       const skips=skipped;await judge;
       if(gone())return over();
       if(skipped!==skips&&!timedOut)break;
@@ -1078,7 +1079,7 @@ async function mine(max=10){
     inn=inn.filter(inRoom);
     if(inn.length<2||!inn.some(p=>p.on))break;
     const[q,...all]=qs[i],opts=shuffle(all).slice(0,sizes[i]||2),secret=Math.floor(Math.random()*opts.length);
-    stage(`<p>Round ${i+1}, ${inn.length} still in</p><h2>${esc(q)}</h2>${tiles(opts)}<div class="who">${inn.map(p=>`<span>${who(p)}</span>`).join("")}</div>`);
+    stage(`<p>Round ${i+1}, ${inn.length} still in</p><h2>${esc(q)}</h2><p class="hint">The TV secretly picked one. Don't match it!</p>${tiles(opts)}<div class="who">${inn.map(p=>`<span>${who(p)}</span>`).join("")}</div>`);
     st.querySelector(".tiles").classList.add("vote");if(opts.length>4)st.querySelector(".tiles").classList.add("many");
     st.querySelectorAll(".tiles>div").forEach((e,k)=>e.className="c"+k%4);
     speak(q+". Don't pick mine.");
@@ -1091,7 +1092,7 @@ async function mine(max=10){
     await suspense();
     const caught=inn.filter(p=>inRoom(p)&&picks.get(p)===secret),safe=inn.filter(p=>inRoom(p)&&picks.get(p)!==secret);
     const news=caught.length?list(caught.map(p=>p.name))+(caught.length>1?" are":" is")+" out!":"Nobody got caught!";
-    st.querySelector(".who").remove();
+    st.querySelector(".who").remove();st.querySelector(".hint").remove();room.live().filter(p=>!picks.has(p)).forEach(watch);
     const h=st.querySelector("h2");h.innerHTML=caught.length?`<em>${list(caught.map(who))}</em> ${caught.length>1?"are":"is"} out!`:news;h.classList.toggle("long",caught.length>2);
     st.querySelectorAll(".tiles>div").forEach((e,k)=>{e.classList.add(k===secret?"yes":"no");const l=[...picks].filter(([p,a])=>a===k&&inRoom(p)).map(([p])=>who(p));
       if(k===secret)e.insertAdjacentHTML("beforeend","<small>The TV's pick</small>");if(l.length)e.insertAdjacentHTML("beforeend",names(l))});
@@ -1131,38 +1132,51 @@ const GAMES=[
   {t:"🎨 Gallery Night",k:"Draw",x:"Everybody draws at once",s:"Everybody draws at once, vote for the best",min:3,run:()=>gallery(),
    r:["Everyone draws the same thing on their phone, all at once.", "Then every picture goes up on the TV and you tap your favorite.", "Each vote for your picture is 300 points. Funny beats fancy."]},
   {t:"🥔 Hot Potato",k:"Out loud",x:"Don't get stuck with it",s:"Say one out loud and pass it, quick",min:3,run:()=>potato(),bg:"kitchen",
-   r:["The TV shows a category. If your phone has the potato, say something that fits, out loud.", "Then tap PASS and it jumps to someone random. No repeats!", "When it blows up, everyone who isn't holding it gets 200."]},
+   r:["The TV names a category, and someone's phone gets the potato.","If it's you, say one out loud, then tap PASS.","Don't get caught holding it, and no repeats!"],
+   e:["Name a pizza topping.","“Pepperoni!” PASS.","“Um…” Boom! Bo's stuck with it."],p:"Everyone who isn't holding it gets 200."},
   {t:"🐉 Dragon's Cave",k:"Quick",x:"Push your luck",s:"Grab the treasure or push your luck",min:2,run:()=>cave(),bg:"cave",
-   r:["Everyone in the cave carries the same pile of treasure.", "Secretly pick: run out and keep it, or go deeper for more.", "If the dragon wakes up, everyone still inside drops it all.", "Be the only one to run that turn and get 200 extra."]},
+   r:["Everyone in the cave carries the same treasure.","Run out, and you keep it.","Go deeper for more. If the dragon wakes up, you drop it all."],
+   e:["You're all carrying 200.","Grandma and Max run. They keep 200 each.","Bo goes deeper. The dragon wakes up. Bo gets nothing."],p:"Be the only one to run while others stay in: 200 extra."},
   {t:"🕵️ Undercover",k:"Out loud",x:"Find the spy",s:"One of you doesn't know the secret word",min:3,run:()=>undercover(),bg:"spy",
-   r:["Every phone shows the secret word, except the spy's.", "Take turns saying one word about it out loud. Not too easy, or the spy will guess it.", "Vote for the spy: 300 if you're right, 600 for a spy who gets away.", "A caught spy can still steal it by picking the word."]},
+   r:["Every phone shows the secret word, except the spy's.","Take turns saying one word about it, out loud.","Vote for the spy. A caught spy gets one try at the word."],
+   e:["The word is Beach. The spy doesn't know.","“Sandy.” “Sunny.” “Um… nice?”","“Nice?” Too vague. Bo might be the spy!"],p:"300 for spotting the spy. 600 for a spy who gets away, and a tie lets the spy go."},
   {t:"🎤 Punchline",k:"Laugh",x:"Funniest answer wins",s:"Write the funniest answer",min:3,run:()=>punchline(),bg:"club",
-   r:["Finish the setups on your phone. Funny wins.","Vote between two answers. More votes, more points.","The second round is double. Then everyone takes one last shot."]},
+   r:["Your phone gives you a prompt. Type something funny.","Two answers go head to head.","Everyone else votes for the funnier one."],
+   e:["The worst thing to hear from a pilot.","“Oops.” or “Anyone know how to fly?”","“Oops” wins, 3 votes to 1!"],p:"More votes, more points. At the end, everyone takes one last shot."},
   {t:"💬 Who Said It?",k:"Laugh",x:"Match answers to people",s:"Everyone answers, then guess who wrote what",min:3,run:()=>said(),bg:"parlor",
-   r:["Everyone secretly answers the same prompt, like \"Things you shouldn't say at a wedding.\"","Match each answer to the person who wrote it, then pick the funniest.","200 for each match, 100 for each person you fool, and 200 for each funniest vote."]},
+   r:["Everyone secretly answers the same prompt.","Match each answer to the person who wrote it.","Then pick the funniest one."],
+   e:["Things you'd never tell Grandma.","“I fed the dog your casserole.” Sounds like Bo!","Three people pick the casserole."],p:"200 for each match, 100 for each person you fool, 200 for each funniest vote."},
   {t:"📞 Pass It On",k:"Draw",x:"Draw, guess, repeat",s:"Phrases turn into drawings and back",min:3,run:()=>passOn(),bg:"studio",
-   r:["Pick a phrase. The next player draws it.","The player after that guesses the drawing, and it keeps going.","A guess that matches is 300 for the guesser and the artist.","At the end, vote for the funniest book."]},
+   r:["Pick a silly phrase. Someone else has to draw it.","The next person sees only the drawing, and guesses.","Then see how they all turned out, and vote for the funniest."],
+   e:["Bo picks “a cow on skates.” Mom draws it.","Dad types “a hippo on ice?”","A cow on skates turned into a hippo on ice!"],p:"A right guess is 300 for the guesser and the artist. Each vote pays that whole team 100."},
   {t:"🎯 Mind Meld",k:"Out loud",x:"One clue, one guess",s:"One clue, find the spot",min:3,run:()=>meld(),bg:"cosmic",
-   r:["One player sees a secret mark on a scale.","They say one clue out loud that fits that spot.","Slide to where you think it is. Closer scores more."]},
+   r:["One player sees a secret mark between two ends.","They say one thing out loud that belongs right there.","Everyone else slides to where they think the mark is."],
+   e:["Cold to Hot. The mark is close to Hot.","“Coffee!”","Coffee is pretty hot, so slide toward Hot."],p:"Closer is better, up to 500. The clue giver scores the room's average."},
   {t:"🔤 Letter Rip",k:"Quick",x:"One letter, no matching",s:"Words that start with one letter",min:2,run:()=>letters(),bg:"abc",
-   r:["Fill in every category with something that starts with the TV's letter.","If someone else has your answer, neither of you scores.","100 for an answer only you have, 200 if two words start with the letter."]},
+   r:["Fill in every category with something that starts with the TV's letter.","Same answer as someone else? Neither of you scores.","If an answer doesn't fit, the room can throw it out."],
+   e:["Letter B, a fruit: “blueberry.”","Mom and Bo both wrote “banana.” Zero!","“Big yellow thing”? Out!"],p:"100 for an answer only you have, 200 if two words start with the letter."},
   {t:"📏 Closest Guess",k:"Quick",x:"Nearest number wins",s:"Number questions, closest wins",min:2,run:()=>closest(),bg:"fair",
-   r:["Type a number for each question.","The three closest guesses score 500, 300 and 100.","Get it exactly right for 1,000."]},
+   r:["The TV asks a number question.","Type your best guess.","The closest guesses score."],
+   e:["How many keys are on a piano?","Mom says 90. Bo says 50.","It's 88. Mom's the closest!"],p:"500, 300 and 100 for the three closest. Exactly right is 1,000."},
   {t:"🤞 Two Truths",k:"Laugh",x:"Spot the lie",s:"Two true things and one lie",min:3,run:()=>truths(),bg:"campfire",
-   r:["Type two true things about you and one lie.","Everyone else picks which one is the lie.","500 for catching it, 200 for each person you fool."]},
+   r:["Type two true things about you, and one lie.","Everyone else picks the lie.","Then the lie is revealed."],
+   e:["“I met a president. I hate cheese. I broke my arm.”","Bo picks “I met a president.”","The lie was cheese. Bo got fooled!"],p:"500 for catching a lie, 200 for each person you fool."},
   {t:"🎵 Name That Tune",k:"Out loud",x:"Buzz in, name the song",s:"A DJ plays songs, first to buzz guesses",min:3,run:()=>tune(),bg:"club",
-   r:["The host (first to join) is the DJ and plays music from their own phone or a speaker.","Know the song? Buzz first, then say it out loud.","500 for the song, 1,000 with the artist.","The DJ gets 100 for every song someone gets."]},
+   r:["The host is the DJ, and plays songs out loud from a music app.","Know it? Be the first to tap BUZZ.","Say the song out loud. The DJ taps right or wrong."],
+   e:["DJ Mom plays “Jingle Bells.”","Bo buzzes first!","“Jingle Bells!” That's right!"],p:"500 for the song, 1,000 with the artist. The DJ gets 100 each time."},
   {t:"🙊 Don't Pick Mine",k:"Out loud",x:"Match the TV, you're out",min:2,run:()=>mine(),bg:"fair",s:"Pick anything but what the TV picked",
-   r:["The TV shows a list and secretly takes one.","Everyone picks one on their phone. Pick the same one as the TV and you're out.","The list gets shorter every round. Last one standing wins."]}];
+   r:["The TV shows a list and secretly picks one.","You pick one too. Try not to match the TV.","Match it and you're out. The list gets shorter every round."],
+   e:["Pizza, tacos or soup?","Bo taps tacos.","The TV picked tacos. Bo's out!"],p:"100 for each round you survive, 500 for the last one standing."}];
 
 /* ---- show pieces ---- */
 const ranked=(k="gs")=>room.players.filter(p=>!p.host&&p[k]>0).sort((a,b)=>b[k]-a[k]);
 /* title card with 3-2-1; one wait, so one Skip ends it.
    With rules it stays up for at least secs, and for as long as the host voice is still reading (20s at most). */
-async function countdown(title,sub,{extra="",secs=4.6,lines=[title,sub],rules}={}){
+async function countdown(title,sub,{extra="",secs=4.6,lines=[title,sub],rules,eg,pts}={}){
   bed=false;const pic=(title.match(Party.RX)||[])[0],name=title.replace(Party.RX,"").replace(/ {2,}/g," ").trim();
-  stage(`${pic?`<div class="card">${Party.deco(pic)}</div>`:""}<h2>${name}</h2>${sub?`<p>${sub}</p>`:""}${rules?`<ul class="rules">${rules.map(r=>`<li>${esc(r)}</li>`).join("")}</ul>`:""}${extra}<div class="count"></div>`);
-  if(rules)sayAll(pic||"📺",name,rules.join(" "),rules); /* sub too, for phones still on the old page */
+  stage(`${pic?`<div class="card">${Party.deco(pic)}</div>`:""}<h2>${name}</h2>${sub?`<p>${sub}</p>`:""}${rules?`<ul class="rules${eg?" ex":""}">${rules.map((r,i)=>eg?`<li style="--i:${i}"><b>${esc(r)}</b><span>${esc(eg[i])}</span></li>`:`<li>${esc(r)}</li>`).join("")}</ul>${pts?`<p class="next pays">${esc(pts)}</p>`:""}`:""}${extra}<div class="count"></div>`);
+  if(eg)sayAll(pic||"📺",name,"Watch the TV to see how it works"); /* one copy to look at. The phone keeps its own under How to play */
+  else if(rules)sayAll(pic||"📺",name,rules.join(" "),rules); /* sub too, for phones still on the old page */
   else sayAll("📺","Watch the TV",sub);
   sfx("go");speak(...lines);
   const max=rules?20:secs,pr=hold(max,{show:false}),el=st.querySelector(".count");let last=0,end=rules?null:0; /* time left when the 3-2-1 is over */
@@ -1202,7 +1216,7 @@ async function mix(first){
   let n=0;
   for(const[t,min,run,rule,bg]of acts){
     if(room.live().length<min)continue;
-    document.body.dataset.bg=bg||"";
+    document.body.dataset.bg=bg||"";game.g=GAMES.find(g=>g.run!==mix&&t.startsWith(g.t))||GAMES[1];roles();
     const r=ranked(),top=r.filter(p=>p.gs===r[0].gs);
     const lead=!r.length?"Everyone starts at zero. Good luck!":top.length>1?(top.length>3?top.length+" players":top.map(p=>p.name).join(" and "))+" are tied for the lead!":top[0].name+" is in the lead!";
     const title=`Act ${++n}: ${t}`;
@@ -1282,8 +1296,12 @@ function roles(){
   const l=room.live();
   if(l.length&&!room.players.some(p=>p.id===room.boss)){room.boss=l[0].id;room.save()}
   const nb=l.find(p=>p.id===room.boss)||l[0]||null;
-  if(nb!==boss){if(boss)room.ctl(boss,[]);boss=nb}
-  if(boss)room.ctl(boss,game&&game.champ?[{id:"skip",t:"Back to the menu",hot:1}]:game&&game.over?[{id:"again",t:"▶ Same again",hot:1},{id:"skip",t:"Pick another game"}]:game?[{id:"skip",t:"⏭ Skip"},{id:"quit",t:"Quit game"}]:[{id:"kids",t:"👶 Kids: "+(kidsOn?"on":"off"),hot:kidsOn?1:0},...(l.length>1?[{id:"pass",t:"Change host"}]:[]),...(ranked("score").length?[{id:"crown",t:"🏆 Champion"}]:[]),...(l.some(p=>p.score)?[{id:"reset",t:"Reset scores"}]:[]),...(seen.size?[{id:"rules",t:"Rules again"}]:[])]);
+  boss=nb;
+  /* everyone gets How to play for the game that is on; the host also gets the controls */
+  const g=game&&!game.over&&game.g,how=g?[{id:"how",t:"How to play",name:g.t,how:g.r.map((s,i)=>[s,g.e?g.e[i]:""]),pts:g.p||""}]:[];
+  const set=(p,c)=>{if(JSON.stringify(p.ctl)!==JSON.stringify(c))room.ctl(p,c)};
+  room.players.forEach(p=>p===boss||set(p,p.on?how:[]));
+  if(boss)set(boss,[...how,...(game&&game.champ?[{id:"skip",t:"Back to the menu",hot:1}]:game&&game.over?[{id:"again",t:"▶ Same again",hot:1},{id:"skip",t:"Pick another game"}]:game?[{id:"skip",t:"⏭ Skip"},{id:"quit",t:"Quit game"}]:[{id:"kids",t:"👶 Kids: "+(kidsOn?"on":"off"),hot:kidsOn?1:0},...(l.length>1?[{id:"pass",t:"Change host"}]:[]),...(ranked("score").length?[{id:"crown",t:"🏆 Champion"}]:[]),...(l.some(p=>p.score)?[{id:"reset",t:"Reset scores"}]:[]),...(seen.size?[{id:"rules",t:"Rules again"}]:[])])]);
 }
 /* Sending the lobby screen again when nothing on it changed would redraw the phone mid-tap and lose the tap */
 const same=(p,v)=>{if(p.away){if(!(p.view&&p.view.back))stillThere(p)}else if(JSON.stringify(p.view)!==JSON.stringify(v))room.view(p,v)};
@@ -1305,8 +1323,8 @@ async function play(i){
   const g=GAMES[i];if(!g||game||room.live().length<g.min)return;
   const first=!seen.has(g.t);seen.add(g.t);keep();
   room.players.forEach(p=>p.gs=0);
-  const again=await takeOver({quit:false},g.bg||"",async()=>{
-    if(first)await countdown(g.t,"",{rules:g.r,secs:12,lines:[g.t,...g.r]});
+  const again=await takeOver({quit:false,g},g.bg||"",async()=>{
+    if(first)await countdown(g.t,"",{rules:g.r,eg:g.e,pts:g.p,secs:g.e?14:12,lines:[g.t,...g.r]});
     else if(!g.card)await countdown(g.t,g.s);
     await g.run(first);
     await ceremony();
@@ -1336,7 +1354,7 @@ document.addEventListener("click",e=>{if(menu&&!e.target.closest("#pm,[data-pl]"
 addEventListener("keydown",e=>{if(e.key!=="Escape")return;closeMenu();if(!$("sp").hidden){shutSet();$("set").focus()}});
 const skip=()=>{hush();W&&W.finish()},quit=()=>{if(game){hush();game.quit=true;W&&W.quit()}};
 $("rc").onclick=()=>{qrUntil=Date.now()<qrUntil?0:Date.now()+30000;$("back").dataset.k="";backCard()};$("rc").title="Show the QR code";
-$("skip").onclick=skip;
+$("skip").onclick=()=>{skipped=Date.now();skip()};
 /* Quit takes a second click, like on the phone */
 {let t=0;const q=$("quit"),back=()=>{clearTimeout(t);t=0;q.textContent="Quit game";q.classList.remove("hot")};
  q.onclick=()=>{if(t){back();quit()}else{q.textContent="Quit? Click again";q.classList.add("hot");t=setTimeout(back,4000)}}}
