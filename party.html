@@ -126,8 +126,8 @@ body.crowd .card .ic{width:11vh;height:11vh}body.crowd .card:has(~.rules~ol.stan
 <div id="pm" role="dialog" aria-labelledby="pmn" hidden><b id="pmn"></b><button data-m="host">Make host</button><button data-m="remove">Remove player</button><button data-m="close">Close</button></div>
 <button id="go">Tap to start the party<small>Put this page on the TV. Everyone plays on their own phone, no app needed.</small></button>
 <script src="vendor/qrcode.js"></script>
-<script src="party.js?v=15"></script>
-<script src="party-content.js?v=15"></script>
+<script src="party.js?v=16"></script>
+<script src="party-content.js?v=16"></script>
 <script>
 const $=id=>document.getElementById(id),st=$("st"),esc=Party.esc;
 const COL=["#111111","#d32f2f","#1565c0","#2e7d32","#f9a825","#8d5524","#ffffff"];
@@ -328,6 +328,7 @@ const TYPED=[
   ["chicken",c=>/\bchickens?\b/.test(c.t)],
   ["dad",c=>["dad","daddy","father"].some(x=>has(c,x)&&nobody(c,x))],
   ["mom",c=>["mom","mama","mother"].some(x=>has(c,x)&&nobody(c,x))],
+  ...TOPICS.map(([w])=>{const l=w.split(",");return["about "+l[0],c=>l.some(x=>has(c,x)&&nobody(c,x))]}),
   ["idk",c=>/^(idk|i dont know|dunno|nothing|pass|no idea)$/.test(c.t)||/^\?+$/.test(c.a)],
   ["again",c=>c.again],
   ["caps",c=>c.a.replace(/[^a-z]/gi,"").length>=5&&c.a===c.a.toUpperCase()],
