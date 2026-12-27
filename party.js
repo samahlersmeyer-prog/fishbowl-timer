@@ -7,8 +7,8 @@ const Party=(()=>{
 const RELAYS=location.hostname==="localhost"?["ws://localhost:9000","ws://localhost:9000"]:["wss://broker.emqx.io:8084/mqtt","wss://broker.emqx.io:8084/mqtt","wss://broker.hivemq.com:8884/mqtt"];
 const AB="BCDFGHJKLMNPQRSTVWXZ";
 /* Player faces. The phone picks one, the TV only accepts one from this list. */
-const AV=[["🦊","Fox"],["🐻","Bear"],["🐧","Penguin"],["🐸","Frog"],["🐯","Tiger"],["🐼","Panda"],["🦉","Owl"],["🐰","Rabbit"],["🦖","Dinosaur"],["🦄","Unicorn"],["🤖","Robot"],["🐙","Octopus"],["🦝","Raccoon"],["🐶","Dog"],["🐱","Cat"],["🐥","Chick"]];
-/* Emoji are the ids; art/ has the picture for each (a0-a15 faces in AV order, g0-g23 games). deco() escapes text, then swaps them in. */
+const AV=[["🦊","Fox"],["🐻","Bear"],["🐧","Penguin"],["🐸","Frog"],["🐯","Tiger"],["🐼","Panda"],["🦉","Owl"],["🐰","Rabbit"],["🦖","Dinosaur"],["🦄","Unicorn"],["🤖","Robot"],["🐙","Octopus"],["🦝","Raccoon"],["🐶","Dog"],["🐱","Cat"],["🐥","Chick"],["🦫","Capybara"],["🐢","Turtle"],["🦥","Sloth"],["🦈","Shark"]];
+/* Emoji are the ids; art/ has the picture for each (a0-a19 faces in AV order, g0-g23 games; 🦫 stands in for a capybara, which has no emoji). deco() escapes text, then swaps them in. */
 const ART=new Map([...AV.map(([e],i)=>[e,"a"+i]),["🎬","g0"],["🏆","g0"],["🧠","g1"],["🐣","g2"],["✏️","g3"],["🤥","g4"],["👉","g5"],["🚦","g6"],["🌟","g7"],["🎨","g8"],["🥔","g9"],["🕵️","g10"],["🐉","g11"],["💥","g12"],["💰","g13"],["🐲","g14"],["🎤","g15"],["📞","g16"],["🎯","g17"],["📏","g18"],["🤞","g19"],["🎵","g20"],["🙊","g21"],["💬","g22"],["🔤","g23"]]);
 const RX=new RegExp([...ART.keys()].join("|"),"g");
 const REACT=["❤️","😂","👏","😮","🔥","🎉"];

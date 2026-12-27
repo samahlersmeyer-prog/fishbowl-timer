@@ -33,7 +33,7 @@ form{display:grid;gap:14px}
 fieldset{border:0;margin:0;padding:0;min-width:0}legend{font-weight:800;padding:0;margin-bottom:6px}
 .ic{width:1.35em;height:1.35em;vertical-align:-.32em;border-radius:22%;object-fit:cover}.ic[src*="/a"]{border-radius:50%}
 .em .ic{width:132px;height:132px}.opts .ic{width:44px;height:44px;vertical-align:middle;margin-right:6px}.avs .ic{width:100%;height:auto;aspect-ratio:1;display:block}
-.avs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:290px;margin:0 auto}
+.avs{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;max-width:340px;margin:0 auto}
 .avs button{position:relative;min-height:48px;padding:0;font-size:28px;border:4px solid transparent;border-radius:50%}
 .avs button[aria-pressed=true]{border-color:var(--gold);background:#ffffff33}
 .avs button[aria-pressed=true]::after{content:"✓";position:absolute;top:-6px;right:-4px;width:19px;height:19px;border-radius:50%;background:var(--gold);color:#2a0a14;font:800 13px/19px Archivo,sans-serif}
@@ -84,7 +84,7 @@ canvas{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;back
 <main id="m"></main>
 <div id="react" hidden role="group" aria-label="Send a reaction to the TV"></div>
 <div id="ctl"></div>
-<script src="party.js?v=22"></script>
+<script src="party.js?v=23"></script>
 <script>
 const $=id=>document.getElementById(id),m=$("m"),esc=Party.esc;
 document.addEventListener("touchstart",()=>{},{passive:true}); /* makes :active press states fire in iPhone Safari */
