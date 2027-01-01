@@ -37,6 +37,7 @@ p{margin:0;color:var(--mute)}
 .tiles small{display:block;font:800 clamp(14px,2.1vh,24px)/1.3 Archivo,sans-serif;margin-top:6px}
 .tiles .no{opacity:.55}.tiles.vote .no{opacity:.85}.tiles .yes{outline:6px solid #fff;animation:yes .28s cubic-bezier(.34,1.56,.64,1)}.tiles>div{position:relative}.tiles .yes{padding-right:2em}.tiles .yes::after{content:"✓";position:absolute;top:.35em;right:.6em;font-family:Archivo,sans-serif;font-weight:800}@keyframes yes{50%{transform:scale(1.05)}}
 .tiles:not(.many)>div::before{margin-right:.45em;opacity:.9;font-family:Archivo,sans-serif;font-weight:800}.tiles:not(.many)>.c0::before{content:"▲"}.tiles:not(.many)>.c1::before{content:"◆"}.tiles:not(.many)>.c2::before{content:"●"}.tiles:not(.many)>.c3::before{content:"■"}
+.duo{margin:1.4vh 0}.duo>div::before{content:none!important}.duo .n{font-size:1.5em;margin-left:.3em}.duo .up{outline:6px solid var(--gold)}
 .next{color:var(--mute);margin-top:1.6vh}
 .wall{display:grid;grid-template-columns:repeat(var(--c),1fr);gap:1.6vh 1.1vw;width:min(94vw,calc(var(--c)*var(--w)));margin-top:1vh}
 .wall figure{margin:0;position:relative;animation:hang .35s cubic-bezier(.2,.8,.2,1) both}@keyframes hang{from{opacity:0;transform:translateY(-18px) rotate(-2deg)}}
@@ -71,7 +72,7 @@ ol.stand li{font-size:clamp(16px,2.8vh,34px);padding:.6vh 2vw}
 .card:has(~.rules>li:nth-child(4)) .ic{width:19vh;height:19vh}
 .card:has(~.rules~ol.stand) .ic{width:9vh;height:9vh}.rules~ol.stand li{padding:.2vh 2vw}.rules~.stand~.count{font-size:clamp(50px,11vh,120px)}
 body::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(#1a050db3,#1a050dcc),url(art/stage.webp) center/cover;transition:opacity .4s}body.xmas::before{background-image:linear-gradient(#1a050d8c,#1a050db3),url(art/stage-xmas.webp)}
-body[data-bg=cave]::before{background-image:linear-gradient(#1a050d59,#1a050d8c),url(art/bg-cave.webp)}body[data-bg=spy]::before{background-image:linear-gradient(#0d051a59,#0d051a8c),url(art/bg-spy.webp)}body[data-bg=kitchen]::before{background-image:linear-gradient(#1a050d40,#1a050d80),url(art/bg-kitchen.webp)}
+body[data-bg=bowl]::before{background-image:linear-gradient(#1a050da6,#1a050db8),url(art/bg-bowl.webp)}body[data-bg=cave]::before{background-image:linear-gradient(#1a050d59,#1a050d8c),url(art/bg-cave.webp)}body[data-bg=spy]::before{background-image:linear-gradient(#0d051a59,#0d051a8c),url(art/bg-spy.webp)}body[data-bg=kitchen]::before{background-image:linear-gradient(#1a050d40,#1a050d80),url(art/bg-kitchen.webp)}
 body[data-bg=club]::before{background-image:linear-gradient(#1a050d59,#1a050d8c),url(art/bg-club.webp)}body[data-bg=studio]::before{background-image:linear-gradient(#1a050d59,#1a050d8c),url(art/bg-studio.webp)}body[data-bg=cosmic]::before{background-image:linear-gradient(#0d051a59,#0d051a8c),url(art/bg-cosmic.webp)}body[data-bg=fair]::before{background-image:linear-gradient(#1a050d59,#1a050d8c),url(art/bg-fair.webp)}body[data-bg=campfire]::before{background-image:linear-gradient(#1a050d40,#1a050d80),url(art/bg-campfire.webp)}
 body.live::after{content:"";position:fixed;inset:0;z-index:-1;background:#1a050d4d}
 .podium .ic{width:1.7em;height:1.7em}
@@ -129,8 +130,8 @@ body.crowd .card .ic{width:11vh;height:11vh}body.crowd .card:has(~.rules~ol.stan
 <div id="pm" role="dialog" aria-labelledby="pmn" hidden><b id="pmn"></b><button data-m="host">Make host</button><button data-m="remove">Remove player</button><button data-m="close">Close</button></div>
 <button id="go">Tap to start the party<small>Put this page on the TV. Everyone plays on their own phone, no app needed.</small></button>
 <script src="vendor/qrcode.js"></script>
-<script src="party.js?v=27"></script>
-<script src="party-content.js?v=27"></script>
+<script src="party.js?v=28"></script>
+<script src="party-content.js?v=28"></script>
 <script>
 const $=id=>document.getElementById(id),st=$("st"),esc=Party.esc;
 const COL=["#111111","#d32f2f","#1565c0","#2e7d32","#f9a825","#8d5524","#ffffff"];
@@ -276,7 +277,7 @@ async function ask(ps,view,secs,accept=d=>d,star){
   bed=true;
   const pr=hold(secs,{input(p,d){
     if(!w.has(p)||got.has(p))return;const a=accept(d,p);if(a===undefined)return;
-    got.set(p,a);got.set(p,{a,left:W.left()});sfx("in");bar();if(["text","match","list","veto"].includes(p.view.v))say(p,"✅","Got it","Waiting for the others");
+    got.set(p,a);got.set(p,{a,left:W.left()});sfx("in");bar();if(["text","match","list","veto","bowl","choose"].includes(p.view.v))say(p,"✅","Got it","Waiting for the others");
   }});
   if(W)W.check=()=>{const k=[...w.keys()],need=k.filter(p=>p.on&&!p.away);
     if(star&&!inRoom(star)||k.length&&!k.some(inRoom)||k.some(p=>p.on)&&(need.length||got.size)&&need.every(p=>got.has(p)))W.finish()};
@@ -1117,6 +1118,92 @@ async function mine(max=10){
   end.forEach(p=>{give(p,n);say(p,"🏆",solo?"You win!":"You made it the furthest","+"+n)});
   await hold(5,{show:false});
 }
+/* Fishbowl: two teams, one bowl of names, three rounds over the same names. */
+const TEAM=["Red","Blue"],BOWL=[["Say anything","Say anything except the name itself."],["One word","Say exactly one word. That's it!"],["Charades","Act it out. No talking, no sounds."]];
+async function fishbowl(){
+  const teams=[[],[]],turns=new Map(),S=BOWL.map(()=>[0,0]),sum=k=>S.reduce((t,r)=>t+r[k],0),on=p=>inRoom(p)&&p.on&&!p.away;
+  const roster=()=>`<div class="tiles duo">${teams.map((t,k)=>`<div class="c${k}">${TEAM[k]}<small${t.length>5?' class="tight"':""}>${t.filter(inRoom).map(who).join(", ")||"&nbsp;"}</small></div>`).join("")}</div>`;
+  /* teams: pick one, or be put where they need you */
+  const pickT=`<h2>Pick a team on your phone</h2>`;stage(pickT+roster());speak("Pick a team on your phone.");
+  const picked=await ask(everyone(),()=>({v:"pick",q:"Which team are you on?",col:1,opts:[{t:"Red team"},{t:"Blue team"},{t:"🎲 Surprise me"}]}),25,(d,p)=>{
+    if(pickOne(3)(d)===undefined)return;if(d<2&&!teams.some(t=>t.includes(p))){teams[d].push(p);st.querySelector(".duo").outerHTML=roster()}return d});
+  const small=()=>teams[0].filter(inRoom).length<=teams[1].filter(inRoom).length?0:1;
+  const seat=()=>shuffle(room.live()).forEach(p=>{if(teams.some(t=>t.includes(p)))return;const t=teams[small()];turns.set(p,Math.min(99,...t.filter(on).map(x=>turns.get(x)||0))%99);t.push(p)});
+  seat();for(let k=0;k<2;k++)teams[k]=teams[k].filter(inRoom);
+  for(;;){const s=small(),b=1-s;if(teams[b].length-teams[s].length<2)break;teams[s].push(teams[b].pop())}
+  const mine=p=>teams[0].includes(p)?0:1;
+  /* categories */
+  const all=shuffle(FISH),want=room.live().length>7?3:4;let cats=null;
+  stage(`<h2>Here are the teams</h2>${roster()}<p class="next">${boss?who(boss)+" is picking the categories":""}</p>`);speak("Here are the teams.");
+  room.live().filter(p=>p!==boss).forEach(p=>say(p,"🐠","You're on the "+TEAM[mine(p)]+" team",boss?boss.name+" is picking the categories":""));
+  if(boss){const h=boss,c=await ask([h],()=>({v:"choose",q:"Pick 3 to 5 categories",sub:`You're on the ${TEAM[mine(h)]} team. More categories makes a longer game.`,list:FISH.map(f=>f[0]),min:3,max:5}),60,d=>{
+    const x=d&&d.x;return Array.isArray(x)&&new Set(x).size===x.length&&x.every(i=>FISH[i])&&(!x.length||x.length>=3&&x.length<=5)?x:undefined});
+    if(c.has(h)&&c.get(h).a.length)cats=c.get(h).a.map(i=>FISH[i])}
+  else await hold(4,{show:false});
+  cats=cats||all.slice(0,want);
+  /* everybody fills the bowl; phones send what they have as they type */
+  const C=cats.map(c=>c[0]),n=C.length,draft=new Map(),pool=cats.map(c=>shuffle(c.slice(1)));
+  const hint=new Map(),ideas=p=>{if(!hint.has(p)){const k=hint.size;hint.set(p,pool.map(l=>[0,1,2].map(j=>l[(k*3+j)%l.length])))}return hint.get(p)};
+  stage(`<p>One name for each category, on your phone</p><h2>Fill the <em>bowl!</em></h2><ul class="cats">${C.map(c=>`<li>${esc(c)}</li>`).join("")}</ul><p class="next">Keep it secret. Pick ones people here will know.</p>`);speak("Fill the bowl! Type one name for each category.");
+  const tidy=d=>d&&Array.isArray(d.a)&&d.a.length===n?d.a.map(t=>typeof t==="string"?Party.clean(t,30):""):null;
+  const wrote=await ask(everyone(),p=>({v:"bowl",cats:C,ideas:ideas(p),had:draft.get(p)}),30+25*n,(d,p)=>{
+    const a=tidy(d);if(!a)return;draft.set(p,a);if(p.view.v==="bowl")p.view.had=a;return d.done?a:undefined});
+  wrote.forEach((x,p)=>draft.set(p,x.a));
+  const cards=[],key=t=>norm(t).replace(/ /g,""),put=(t,k)=>{const q=key(t);if(t&&q&&!cards.some(c=>c.k===q)){cards.push({k:q,v:[cards.length,t,C[k]]});return true}return false};
+  let typed=0;draft.forEach(a=>a.forEach((t,k)=>{if(t){typed++;put(t,k)}}));const twins=typed-cards.length;
+  for(let i=0;cards.length<8&&i<8;i++)pool.forEach((l,k)=>cards.length<8&&put(l[l.length-1-i],k)); /* a nearly empty bowl gets topped up */
+  seat();
+  const board=(r,live,t)=>`<div class="tiles duo">${[0,1].map(k=>`<div class="c${k}${live?k===t?" up":" no":""}">${TEAM[k]} <span class="n">${sum(k)}</span><small>${S.slice(0,r+1).map((x,i)=>`Round ${i+1}: ${x[k]}`).join(" · ")}</small></div>`).join("")}</div>`;
+  const score=(t,k,r)=>{S[r][t]+=k;if(k)teams[t].filter(inRoom).forEach(p=>give(p,50*k))};
+  const next=t=>{const l=teams[t].filter(on);return l.length?l.reduce((a,b)=>(turns.get(b)||0)<(turns.get(a)||0)?b:a):null};
+  let t=Math.random()<.5?0:1,idle=0;
+  for(let r=0;r<3&&idle<6;r++){
+    const[name,rule]=BOWL[r];let bowl=shuffle(cards);
+    await countdown(`Round ${r+1}: <em>${name}</em>`,rule,{secs:7,extra:`<p class="next">${r?"Same names, all back in the bowl.":`${cards.length} names in the bowl${twins>0?`. ${twins} ${twins===1?"was a repeat":"were repeats"}`:""}.`}</p>`,lines:[`Round ${r+1}. ${name}.`,rule]});
+    while(bowl.length&&idle<6){
+      seat();let p=next(t);if(!p){t=1-t;p=next(t)}
+      if(!p){idle++;await hold(5,{show:false});continue}
+      turns.set(p,(turns.get(p)||0)+1);
+      const deck=next(1-t),top=`<p>Round ${r+1} of 3: ${rule}</p>`,left=()=>`${bowl.length} ${bowl.length===1?"name":"names"} left in the bowl`;
+      stage(`${top}<h2><em>${who(p)}</em>, you're up for ${TEAM[t]}!</h2>${board(r,1,t)}<p class="next">${left()}${deck?`. ${who(deck)} is next for ${TEAM[1-t]}`:""}</p>`);speak(`${p.name}, you're up for the ${TEAM[t]} team.`);
+      const wait=()=>room.live().filter(x=>x!==p).forEach(x=>{const us=mine(x)===t;say(x,us?"🐠":"🤫",us?"Get ready to guess!":TEAM[t]+"'s turn",p.name+" is up"+(x===deck?". You're next!":""))});wait();
+      const ready=await ask([p],()=>({v:"pick",q:"You're up!",sub:`${rule} Your team guesses out loud. Stand where they can't see your phone.`,opts:[{t:"▶ Start my "+slow(45)+" seconds"}]}),30,pickOne(1),p);
+      if(!ready.has(p)){idle++;continue} /* not there: someone else on the team goes */
+      idle=0;
+      room.live().filter(x=>x!==p).forEach(x=>{const us=mine(x)===t;say(x,us?"📣":"🤫",us?"Guess out loud!":"Shh, no helping",us?"Your team is up":"If time runs out, you get one guess to steal")});
+      const ids=new Map(bowl.map(c=>[c.v[0],c]));let got=[],cur=bowl[0].v[0],last=0,empty=0;
+      stage(`${top}<h2><em>${who(p)}</em> is up for ${TEAM[t]}</h2>${board(r,1,t)}<p class="next" id="left">${left()}</p><div id="feed"></div>`);hush();sfx("go");
+      const T=slow(45),secs=T,end=Date.now()+T*1000;
+      room.view(p,{v:"clue",cards:bowl.map(c=>c.v),rule,end,secs});
+      const input=(x,d)=>{
+        if(x!==p||!d||typeof d!=="object"||!Number.isInteger(d.n)||d.n<=last||!Array.isArray(d.got)||new Set(d.got).size!==d.got.length||!d.got.every(i=>ids.has(i))||d.cur!==null&&!ids.has(d.cur))return;
+        last=d.n;cur=d.cur;const more=d.got.length>got.length,same=d.got.length===got.length;got=d.got;p.view.had={got,cur,n:last}; /* a reloaded phone picks up where it was */
+        if(same)return;if(more)sfx("good");
+        const a=st.querySelector(".duo");if(a){S[r][t]+=got.length;a.outerHTML=board(r,1,t);S[r][t]-=got.length}
+        const k=bowl.length-got.length;if($("left"))$("left").textContent=k?`${k} ${k===1?"name":"names"} left in the bowl`:"The bowl is empty!";
+        if($("feed"))$("feed").innerHTML=[...got].reverse().map(i=>`<span class="hit">${esc(ids.get(i).v[1])}</span>`).join("")};
+      const pr=hold(T,{input});
+      if(W)W.check=()=>{if(got.length<bowl.length)empty=0;else if(!empty)empty=Date.now();if(!inRoom(p)||empty&&Date.now()-empty>1600)W.finish()};
+      await pr;
+      if(got.length<bowl.length)await hold(.8,{show:false,input}); /* the last tap may still be on its way */
+      score(t,got.length,r);bowl=bowl.filter(c=>!got.includes(c.v[0]));
+      if(bowl.length){
+        sfx("stop");const c=bowl.find(c=>c.v[0]===cur)||bowl[0],o=1-t;
+        stage(`<h2>Time! ${got.length?`<em>+${got.length}</em> for ${TEAM[t]}`:"None that time"}</h2><p>${TEAM[o]} team, you get <b class="gold">one guess</b> to steal the last one.</p>${board(r,1,o)}`);speak(`Time! ${TEAM[o]} team, one guess to steal.`);
+        room.live().filter(x=>x!==p).forEach(x=>say(x,"⏰","Time!",mine(x)===o?"Talk it over. One guess to steal it!":TEAM[o]+" gets one guess"));
+        const s=inRoom(p)?await ask([p],()=>({v:"pick",q:c.v[1],sub:`${TEAM[o]} gets one guess. Did they get it?`,opts:[{t:"✅ Yes, they stole it"},{t:"❌ No, back in the bowl"}]}),25,pickOne(2),p):new Map;
+        if(s.has(p)&&s.get(p).a===0){score(o,1,r);bowl=bowl.filter(x=>x!==c);sfx("coin");stage(`<h2><em>${TEAM[o]}</em> stole it!</h2><p>It was ${esc(c.v[1])}</p>${board(r,1,o)}`);speak(TEAM[o]+" stole it!");room.live().forEach(x=>say(x,mine(x)===o?"🎉":"😬",TEAM[o]+" stole it!","It was "+c.v[1]));await hold(3,{show:false})}
+        bowl=shuffle(bowl);
+      }
+      t=1-t;
+    }
+    if(r<2&&idle<6){stage(`<p>That's round ${r+1}!</p><h2>${sum(0)===sum(1)?"All tied up":`<em>${TEAM[sum(0)>sum(1)?0:1]}</em> is ahead`}</h2>${board(r)}`);sfx("good");speak("The bowl is empty!");room.live().forEach(x=>say(x,"🐠","The bowl is empty!",`Next: ${BOWL[r+1][0]}`));await hold(6,{show:false})}
+  }
+  const a=sum(0),b=sum(1),w=a===b?-1:a>b?0:1;if(w>=0)teams[w].filter(inRoom).forEach(p=>give(p,500));
+  stage(`<h2>${w<0?"It's a tie!":`<em>${TEAM[w]} team</em> wins!`}</h2>${board(2)}${roster()}`);if(w>=0)confetti();sfx("win");speak(w<0?"It's a tie!":`The ${TEAM[w]} team wins!`);
+  room.live().forEach(x=>say(x,mine(x)===w?"🏆":"🐠",w<0?"It's a tie!":TEAM[w]+" team wins!",`${a} to ${b}`));
+  await hold(8,{show:false});
+}
 const GROUPS=["Party","Laugh","Out loud","Draw","Quick"];
 const GAMES=[
   {t:"🎬 Party Mix",k:"Party",x:"A whole show, 20 minutes",s:"A whole show, about 20 minutes",min:3,run:mix,card:1,
@@ -1137,6 +1224,9 @@ const GAMES=[
    r:["Tap as fast as you can while the light is green.", "Stop on red, or you slide back.", "Three races. First three to the finish score 500, 300 and 200."]},
   {t:"🎨 Gallery Night",k:"Draw",x:"Everybody draws at once",s:"Everybody draws at once, vote for the best",min:3,run:()=>gallery(),
    r:["Everyone draws the same thing on their phone, all at once.", "Then every picture goes up on the TV and you tap your favorite.", "Each vote for your picture is 300 points. Funny beats fancy."]},
+  {t:"🐠 Fishbowl",k:"Out loud",x:"Two teams, three rounds",s:"Describe it, one word, then charades",min:4,run:()=>fishbowl(),bg:"bowl",
+   r:["Everyone secretly puts names in the bowl, one for each category.","Teams take turns. Get your team to guess as many as you can in 45 seconds.","Same names every round: say anything, then one word, then charades."],
+   e:["Cartoon character: “Shrek.”","“He's green! He lives in a swamp!” Shrek! Got it, next one.","Round 2: “Ogre!” Round 3: stomp around like an ogre."],p:"50 to everyone on your team for each name, 500 more if you win. Out of time? The other team gets one guess to steal."},
   {t:"🥔 Hot Potato",k:"Out loud",x:"Don't get stuck with it",s:"Say one out loud and pass it, quick",min:3,run:()=>potato(),bg:"kitchen",
    r:["The TV names a category, and someone's phone gets the potato.","If it's you, say one out loud, then tap PASS.","Don't get caught holding it, and no repeats!"],
    e:["Name a pizza topping.","“Pepperoni!” PASS.","“Um…” Boom! Bo's stuck with it."],p:"Everyone who isn't holding it gets 200."},

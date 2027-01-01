@@ -1888,3 +1888,22 @@ const CATS_KIDS=["An animal","A boy's name","A girl's name","A food","A dessert"
 CALL.jinx=["{n} and {o} share one brain.","{n} and {o} canceled each other out. Rude.","{n}, {o}. Same word. Get your own."];
 CALL.tossed=["The room has spoken, {n}. \"{a}\" is out.","\"{a}\"? Nice try, {n}.","{n} really thought \"{a}\" would fly."];
 CALL.doubled=["\"{a}.\" {n} is showing off now.","Double letters for {n}. Fancy."];
+
+/* Fishbowl: [category, ...ideas for anyone who's stuck] */
+const FISH=[
+["Fictional character","Sherlock Holmes","Willy Wonka","Frodo","Mary Poppins","Robin Hood","Harry Potter","Peter Pan","Gandalf","Indiana Jones","Darth Vader","Katniss Everdeen","Captain Hook","Dorothy","Forrest Gump","Yoda","James Bond"],
+["Christmas character","Rudolph","The Grinch","Frosty the Snowman","Buddy the Elf","Ebenezer Scrooge","Tiny Tim","Mrs. Claus","Kevin McCallister","The Little Drummer Boy","Clark Griswold","Ralphie","Jack Frost","Cindy Lou Who","The Nutcracker","King Herod","Cousin Eddie"],
+["Famous actor","Tom Hanks","Will Ferrell","Julia Roberts","Jim Carrey","Adam Sandler","Harrison Ford","Robin Williams","Sandra Bullock","Tom Cruise","Morgan Freeman","Chris Pratt","Steve Martin","Jack Black","Reese Witherspoon","Will Smith","Chuck Norris"],
+["Cartoon character","Bugs Bunny","Homer Simpson","SpongeBob","Scooby-Doo","Mickey Mouse","Shrek","Garfield","Bluey","Charlie Brown","Elsa","Fred Flintstone","Popeye","Donald Duck","Simba","Woody","Winnie-the-Pooh"],
+["Superhero or villain","Batman","Spider-Man","The Joker","Wonder Woman","The Hulk","Thor","Superman","Thanos","Iron Man","Captain America","Aquaman","Black Panther","Catwoman","Wolverine","The Flash","Mr. Incredible"],
+["Bible person","Moses","Noah","Jonah","Samson","Goliath","Zacchaeus","Daniel","Mary","Peter","Judas","Queen Esther","John the Baptist","Lot's wife","King Solomon","Joseph","Eve"],
+["Athlete","LeBron James","Michael Jordan","Babe Ruth","Tiger Woods","Serena Williams","Tom Brady","Simone Biles","Shaquille O'Neal","Usain Bolt","Muhammad Ali","Caitlin Clark","Patrick Mahomes","Jackie Robinson","Tony Hawk","Michael Phelps","Peyton Manning"],
+["Singer or band","Elvis Presley","Taylor Swift","The Beatles","Dolly Parton","Michael Jackson","Garth Brooks","Johnny Cash","Queen","Backstreet Boys","Beyoncé","Willie Nelson","Adele","ABBA","Snoop Dogg","Elton John","Cher"],
+["Movie","Jaws","Titanic","Home Alone","The Lion King","Star Wars","Rocky","Jurassic Park","Top Gun","Finding Nemo","The Sandlot","Ghostbusters","Frozen","Elf","Back to the Future","The Princess Bride","Toy Story"],
+["TV show","Friends","The Office","Jeopardy!","Wheel of Fortune","Seinfeld","Survivor","Gilligan's Island","Sesame Street","Full House","The Price Is Right","American Idol","Little House on the Prairie","Shark Tank","Stranger Things","The Brady Bunch","Duck Dynasty"],
+["Animal","Flamingo","Kangaroo","Sloth","Porcupine","Octopus","Penguin","Giraffe","Skunk","Gorilla","Crab","Ostrich","Mosquito","Walrus","Chameleon","Rooster","Armadillo"],
+["Food","Spaghetti","Corn on the cob","Tacos","Popcorn","Sushi","Pancakes","Watermelon","Meatloaf","S'mores","Corn dog","Jell-O","Deviled eggs","Lobster","Cotton candy","Chili","Green bean casserole"],
+["Person from history","Abraham Lincoln","Cleopatra","George Washington","Albert Einstein","Martin Luther","Amelia Earhart","Napoleon","Neil Armstrong","Benjamin Franklin","Rosa Parks","Julius Caesar","Johnny Appleseed","Thomas Edison","Theodore Roosevelt","Joan of Arc","Christopher Columbus"],
+["Someone we all know","Grandma","Grandpa","The mailman","Our pastor","The next-door neighbor","The family dog","A cousin","Someone in this room","The crossing guard","A favorite teacher","Our dentist","The coach"],
+["Famous place","The Eiffel Tower","The Grand Canyon","Disney World","The White House","Niagara Falls","Mount Rushmore","The Statue of Liberty","Hawaii","Times Square","The North Pole","The Great Wall of China","Las Vegas","The Titanic wreck","Wrigley Field","The moon","Costco"],
+["Job","Dentist","Lunch lady","Astronaut","Plumber","Umpire","Mime","Lifeguard","Barber","Clown","Firefighter","Librarian","Magician","Crossing guard","Pilot","Beekeeper","Mall Santa"]];
