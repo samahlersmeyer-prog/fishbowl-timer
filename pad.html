@@ -69,60 +69,80 @@ canvas{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;back
 .pal{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}.pal button{width:46px;min-height:46px;padding:0;border:3px solid #ffffff50}.pal button[aria-pressed=true]{border-color:var(--gold);transform:scale(1.12)}.pal .w{width:auto;padding:0 14px}
 #react{display:flex;gap:6px;justify-content:center;padding:4px 12px 2px}#react button{flex:1;max-width:58px;min-height:48px;padding:0;font-size:26px;border-radius:99px}
 #react button.hit{animation:hit .25s ease-out}@keyframes hit{40%{transform:translateY(-10px) scale(1.25)}}
-#hb{flex:none;min-height:40px;padding:6px 14px;font-size:14px;border-radius:99px}#hb[hidden],#how[hidden]{display:none}#how{position:fixed;inset:0;z-index:20;overflow:auto;background:var(--bg);padding:max(18px,env(safe-area-inset-top)) 18px max(18px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}#how .em .ic{width:76px;height:76px}#how ol{list-style:none;margin:0;padding:0;display:grid;gap:9px;width:100%}#how li{background:#ffffff14;border-radius:12px;padding:10px 14px;font-weight:700;font-size:17px;line-height:1.3}#how small{display:block;color:var(--gold);font-size:15px;margin-top:3px}#how .go{margin-top:auto;width:100%;flex:none}
+#hb{flex:none;min-height:40px;padding:6px 14px;font-size:14px;border-radius:99px}#hb[hidden],#how[hidden]{display:none}#how,#me{position:fixed;inset:0;z-index:20;overflow:auto;background:var(--bg);padding:max(18px,env(safe-area-inset-top)) 18px max(18px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}#me form{width:100%;max-width:560px;margin:auto}#me .err{flex:1 0 100%;min-height:0}#me .err:empty{display:none}#me .acts{position:sticky;bottom:calc(-1*max(18px,env(safe-area-inset-bottom)));display:flex;flex-wrap:wrap;gap:10px;padding:10px 0;background:var(--bg)}#me .acts button{flex:1;width:auto;min-height:56px}#me .acts .go{flex:2}
+#who{display:flex;align-items:center;gap:8px;min-width:0;min-height:44px;padding:4px 12px 4px 6px;font-size:17px;border-radius:99px}#who span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}#who small{flex:none;font-size:13px;color:var(--gold);text-decoration:underline;text-underline-offset:3px}#who.hit{animation:pulse .2s ease-out}@keyframes pulse{50%{transform:scale(1.08)}}#hb{white-space:nowrap}
+#how .em .ic{width:76px;height:76px}#how ol{list-style:none;margin:0;padding:0;display:grid;gap:9px;width:100%}#how li{background:#ffffff14;border-radius:12px;padding:10px 14px;font-weight:700;font-size:17px;line-height:1.3}#how small{display:block;color:var(--gold);font-size:15px;margin-top:3px}#how .go{margin-top:auto;width:100%;flex:none}
 #ctl{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:8px 16px 12px}
 .pal .w{margin-left:14px}.pal .w.hot{background:var(--gold);color:#2a0a14}
 #ctl button{min-height:46px;font-size:14px;padding:6px 10px}#ctl button.hot{background:var(--gold);color:#2a0a14}
 #log{list-style:none;margin:0;padding:0;text-align:center;color:var(--mute)}
-@media(prefers-reduced-motion:reduce){#react button.hit{animation:none;background:var(--gold)}button{transition:none}}
+@media(prefers-reduced-motion:reduce){#react button.hit{animation:none;background:var(--gold)}#who.hit{animation:none}button{transition:none}}
 </style>
 </head>
 <body>
-<div id="top" hidden><span id="who"></span><span id="net" role="status"></span><button id="hb" hidden>How to play</button></div>
+<div id="top" hidden><button id="who" aria-label="Change your name or face"></button><span id="net" role="status"></span><button id="hb" hidden>How to play</button></div>
 <div id="how" role="dialog" aria-label="How to play" hidden></div>
+<div id="me" role="dialog" aria-label="Change your name or face" hidden></div>
 <div id="tm" hidden aria-hidden="true"><i></i></div>
 <main id="m"></main>
 <div id="react" hidden role="group" aria-label="Send a reaction to the TV"></div>
 <div id="ctl"></div>
-<script src="party.js?v=25"></script>
+<script src="party.js?v=27"></script>
 <script>
 const $=id=>document.getElementById(id),m=$("m"),esc=Party.esc;
 document.addEventListener("touchstart",()=>{},{passive:true}); /* makes :active press states fire in iPhone Safari */
 const COL=["#111111","#d32f2f","#1565c0","#2e7d32","#f9a825","#8d5524","#ffffff"],CN=["Black","Red","Blue","Green","Yellow","Brown","Eraser"];
-let link=null,flush=null,again=null,me=0,ctl=[],sure=0,bye=null;
+let link=null,flush=null,again=null,me=0,ctl=[],sure=0,bye=null,inked=null,mine={n:"",av:""},code="";
 const store=(k,v)=>{try{if(v==null)return localStorage.getItem(k)||"";localStorage.setItem(k,v)}catch(e){return ""}};
-function form(err){
+/* name, optional second player and face: the same fields when joining and when changing them later */
+const fields=()=>`<label>Your name<input id="name" maxlength="14" autocomplete="given-name" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="done" value="${esc(store("party-name")||mine.n)}"></label>
+   <button type="button" id="two">+ Two of you on this phone?</button>
+   <div id="second" hidden><label>Second player's name<input id="name2" maxlength="14" autocomplete="off" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="done" value="${esc(store("party-name2"))}"></label><button type="button" id="one">Just one player</button></div>
+   <fieldset><legend>Pick your face</legend><div class="avs">${Party.AV.map(([e,l])=>`<button type="button" data-av="${e}" aria-label="${l}" aria-pressed="false">${Party.deco(e)}</button>`).join("")}</div></fieldset>`;
+function picker(root){
+  let av=store("party-av")||mine.av;if(!Party.AV.some(a=>a[0]===av))av=Party.AV[Math.floor(Math.random()*Party.AV.length)][0];
+  const avs=root.querySelector(".avs"),mark=()=>avs.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.av===av));mark();
+  avs.onclick=e=>{const b=e.target.closest("button");if(b){av=b.dataset.av;mark()}};
+  const two=on=>{$("second").hidden=!on;$("two").hidden=on};two(!!store("party-name2"));
+  $("two").onclick=()=>{two(true);$("name2").focus()};
+  $("one").onclick=()=>{$("name2").value="";two(false)};
+  /* two names share one player, and have to fit in 22 characters */
+  return()=>{const n=$("name").value.trim(),n2=$("name2").value.trim();if(!n)return null;
+    store("party-name",n);store("party-name2",n2);store("party-av",av);const both=n2?n+" & "+n2:n;
+    return mine={n:both.length>22?n.slice(0,9).trim()+" & "+n2.slice(0,9).trim():both,av}};
+}
+/* Change name or face any time. It covers the game without touching it, so nothing typed underneath is lost. */
+function showMe(on){const b=$("me");if(!on){if(!b.hidden){b.hidden=true;b.innerHTML="";$("who").focus({preventScroll:true})}return}
+  if(!link||!b.hidden)return;showHow(false);
+  b.innerHTML=`<form><h2>Change your look</h2>${fields()}<div class="acts"><p class="err" role="alert"></p><button type="button" id="nah">Cancel</button><button class="go">Save</button></div></form>`;b.hidden=false;b.scrollTop=0;
+  const read=picker(b);$("nah").onclick=()=>showMe(false);
+  b.firstChild.onsubmit=e=>{e.preventDefault();if(!read()){b.querySelector(".err").textContent="Type your name first.";$("name").focus();return}
+    link.rename(mine.n,mine.av);paintWho(mine);remember();showMe(false);const w=$("who");w.classList.remove("hit");void w.offsetWidth;w.classList.add("hit")};
+}
+const paintWho=({n,av})=>{$("who").innerHTML=`<span>${Party.deco((av?av+" ":"")+n)}</span><small>Edit</small>`};
+const remember=()=>store("party-last",JSON.stringify({c:code,n:mine.n,av:mine.av,t:Date.now()}));
+$("who").onclick=()=>showMe(true);
+function form(err){showMe(false);
   clearInterval(flush);clearInterval(again);ctl=[];
   $("top").hidden=$("react").hidden=true;paintCtl();
   const r=(new URLSearchParams(location.search).get("r")||"").toUpperCase().replace(/[^A-Z]/g,"").slice(0,4);
   m.innerHTML=`<form class="mid"><h1>Your phone is the controller</h1>
    <label ${r?"hidden":""}>Code on the TV<input id="code" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" value="${esc(r)}"></label>
-   <label>Your name<input id="name" maxlength="14" autocomplete="given-name" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="go" value="${esc(store("party-name"))}"></label>
-   <button type="button" id="two">+ Two of you on this phone?</button>
-   <div id="second" hidden><label>Second player's name<input id="name2" maxlength="14" autocomplete="off" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="go" value="${esc(store("party-name2"))}"></label><button type="button" id="one">Just one player</button></div>
-   <fieldset><legend>Pick your face</legend><div class="avs">${Party.AV.map(([e,l])=>`<button type="button" data-av="${e}" aria-label="${l}" aria-pressed="false">${Party.deco(e)}</button>`).join("")}</div></fieldset>
+   ${fields()}
    <p class="err" role="alert">${esc(err||"")}</p><button class="go">Join the game</button></form>`;
-  let av=store("party-av");if(!Party.AV.some(a=>a[0]===av))av=Party.AV[Math.floor(Math.random()*Party.AV.length)][0];
-  const avs=m.querySelector(".avs"),mark=()=>avs.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.av===av));mark();
-  avs.onclick=e=>{const b=e.target.closest("button");if(b){av=b.dataset.av;mark()}};
-  const two=on=>{$("second").hidden=!on;$("two").hidden=on};two(!!store("party-name2"));
-  $("two").onclick=()=>{two(true);$("name2").focus()};
-  $("one").onclick=()=>{$("name2").value="";store("party-name2","");two(false)};
+  const read=picker(m);
   m.firstChild.onsubmit=e=>{e.preventDefault();
-    const c=$("code").value.toUpperCase().replace(/[^A-Z]/g,""),n=$("name").value.trim();
-    const bad=c.length!==4?"The code is the 4 letters on the TV.":!n?"Type your name first.":"";
+    const c=$("code").value.toUpperCase().replace(/[^A-Z]/g,"");
+    const bad=c.length!==4?"The code is the 4 letters on the TV.":!read()?"Type your name first.":"";
     if(bad){m.querySelector(".err").textContent=bad;return}
-    const n2=$("name2").value.trim();store("party-name",n);store("party-name2",n2);store("party-av",av);
-    /* two names share one player, and have to fit in 22 characters */
-    const both=n2?n+" & "+n2:n;
-    start(c,both.length>22?n.slice(0,9).trim()+" & "+n2.slice(0,9).trim():both,av)};
+    start(c,mine.n,mine.av)};
 }
 async function awake(){try{await navigator.wakeLock.request("screen")}catch(e){}}
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&link)awake()});
 function start(c,n,av){
-  awake();wait({emoji:"📡",msg:"Connecting to the TV…"});
+  code=c;mine={n,av};awake();wait({emoji:"📡",msg:"Connecting to the TV…"});
   link=Party.join(c,{name:n,av,on(k,v,same){
-    if(k==="hi"){store("party-last",JSON.stringify({c,n,av,t:Date.now()}));me=v.num;$("top").hidden=false;$("who").innerHTML=Party.deco((v.av?v.av+" ":"")+v.name);$("net").textContent=""}
+    if(k==="hi"){remember();me=v.num;$("top").hidden=false;paintWho({n:v.name,av:v.av});$("net").textContent=""}
     if(k==="lost")$("net").textContent="Reconnecting…";
     if(k==="none"){if(v)$("net").textContent="Waiting for the TV…";else{store("party-last","{}");link.stop();link=null;form("No game with code "+c+". Check the TV and try again.")}}
     if(k==="full"||k==="gone"){link=null;form(k==="full"?"This game is full.":"You joined from another tab or phone. Tap Join to play here.")}
@@ -148,7 +168,7 @@ const showHow=on=>{const g=ctl.find(x=>x.id==="how"),b=$("how");if(!on||!g){if(!
   b.innerHTML=`<div class="em">${Party.deco((String(g.name).match(Party.RX)||["📺"])[0])}</div><h2>${esc(String(g.name).replace(Party.RX,"").trim())}</h2><ol>${g.how.map(([s,e])=>`<li>${esc(s)}${e?`<small>${esc(e)}</small>`:""}</li>`).join("")}</ol>${g.pts?`<p class="sub">${esc(g.pts)}</p>`:""}<button class="go">Got it</button>`;
   b.hidden=false;b.scrollTop=0;b.querySelector(".go").onclick=()=>showHow(false);b.querySelector(".go").focus({preventScroll:true})};
 $("hb").onclick=()=>showHow(true);
-const wait=v=>{m.innerHTML=`<div class="mid${v.rules?" how":""}"><div class="em">${Party.deco(v.emoji||"📺")}</div><h2>${esc(v.msg)}</h2>${v.rules?v.rules.map(r=>`<p class="rule">${esc(r)}</p>`).join(""):v.sub?`<p class="sub${/^\+\d/.test(v.sub)?" pts":""}">${esc(v.sub)}</p>`:""}</div>`};
+const wait=v=>{m.innerHTML=`<div class="mid${v.rules?" how":""}"><div class="em">${Party.deco(v.emoji||"📺")}</div><h2>${esc(v.msg)}</h2>${v.rules?v.rules.map(r=>`<p class="rule">${esc(r)}</p>`).join(""):v.sub?`<p class="sub${/^\+\d/.test(v.sub)?" pts":""}">${esc(v.sub)}</p>`:""}${v.edit?`<p><button id="look">Change my name or face</button></p>`:""}</div>`;if(v.edit)$("look").onclick=()=>showMe(true)};
 const head=v=>`${v.q?`<h2>${esc(v.q)}</h2>`:""}${v.sub?`<p class="sub">${esc(v.sub)}</p>`:""}`;
 /* The relay can drop a message, and a phone can be mid-reconnect. An answer is sent again every few seconds
    while its question is still up; the TV ignores repeats. A new view cancels this. */
@@ -167,8 +187,10 @@ function clock(v){
 function draw(v){
   $("react").hidden=["mash","draw","hot","list","veto"].includes(v.v); /* no stray taps while racing or drawing */
   if(bye){const b=bye;bye=null;try{b()}catch(e){}} /* hand in the rest of a drawing */
+  if(v.need&&inked&&inked.k===v.k)v.need.forEach(s=>{if(inked[s])link.send(inked[s])}); /* pieces of the drawing the TV never got */
   clearInterval(flush);flush=null;clearInterval(again);m.scrollTop=0;clock(v);
   if(v.v!=="wait")showHow(false); /* their turn: get out of the way */
+  if(!$("me").hidden&&(v.left>0||["buzz","mash","hot"].includes(v.v)))$("me").querySelector(".err").textContent="It's your turn! Save to jump back in.";
   if(v.v==="wait")wait(v);
   if(v.v==="pick"){
     const groups=v.opts.some(o=>o.g);
@@ -190,6 +212,8 @@ function draw(v){
     f.onsubmit=e=>{e.preventDefault();const t=inp.value.trim();if(!t){f.querySelector(".err").textContent="Type something first.";return}
       if(v.num&&!(/^\d[\d,]*$/.test(t)&&t.replace(/,/g,"").length<=10)){f.querySelector(".err").textContent="Numbers only";return}
       f.querySelector(".err").textContent="";if(v.multi){link.send(t);inp.value="";inp.focus();$("log").insertAdjacentHTML("afterbegin",`<li>${esc(t)}</li>`)}else{answer(t);inp.readOnly=true;const b=f.querySelector(".go");b.textContent="Sent ✓";b.disabled=true}};
+    /* typed it but never tapped the button: send it anyway */
+    if(!v.multi&&v.left>0){const t=setTimeout(()=>{if(inp.value.trim()&&!inp.readOnly)f.requestSubmit()},Math.max(0,v.left-1300));bye=()=>clearTimeout(t)}
   }
   if(v.v==="dial"){
     const ro=v.mark!=null;
@@ -282,9 +306,10 @@ function sketch(v){
   if(v.solo){
     /* Everyone is drawing at once, so each phone sends a small numbered batch of lines twice a second instead of a live stream.
        Each batch carries the one before it. When the time is up, whatever is left goes out right away, twice. */
+    const k=Math.random().toString(36).slice(2,10),log=inked={k}; /* this drawing's own id, so its lines never end up in another one */
     const batch=()=>{if(!on||pts.length>1)send();if(!todo.length)return null;if(todo[0][0]<0){todo.shift();return{clear:1}}
       const L=[];let n=0;while(todo.length&&todo[0][0]>=0&&L.length<60&&n+todo[0][1].length<=1800){const t=todo.shift();if(t[1].length>=2){L.push([t[0],...t[1]]);n+=t[1].length+1}}return L.length?{L}:null};
-    const go=twice=>{const g=batch();if(!g)return false;const m={...g,s:++seq};if(prev&&JSON.stringify(prev).length<6000)m.b=prev;link.send(m);if(twice)link.send(m);prev=g;return true};
+    const go=twice=>{const g=batch();if(!g)return false;const m={...g,s:++seq,k,w:v.word};log[seq]=m;if(prev&&JSON.stringify(prev).length<6000)m.b=prev;link.send(m);if(twice)link.send(m);prev=g;return true};
     flush=setInterval(()=>go(),500);
     bye=()=>{on=false;for(let k=0;k<6&&go(true);k++);};
   }

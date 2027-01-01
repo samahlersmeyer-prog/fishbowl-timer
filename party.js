@@ -110,6 +110,12 @@ function host({code,onJoin,onInput,onCtl,onChange,onBack,reacts}){
   const changed=()=>{room.save();onChange&&onChange()};
   const off=p=>{if(!p.on)return;p.on=false;p.offAt=Date.now();changed()};
 
+  function named(p,m){
+    let n=clean(m.name,22)||p.name||"Player" /* 22 so two sharing a phone fit */,k=2;const base=n;
+    while(room.players.some(x=>x!==p&&x.on&&x.name.toLowerCase()===n.toLowerCase()))n=base+" "+k++;
+    p.name=n;p.av=face(m.av,p.av);
+    tx(p,{t:"hi",name:n,num:p.num,av:p.av,r:m.r});
+  }
   function join(c,m){
     const id=clean(m.id,40);if(!id)return null;
     let p=room.players.find(x=>x.id===id);
@@ -119,10 +125,7 @@ function host({code,onJoin,onInput,onCtl,onChange,onBack,reacts}){
     }
     const old=p.conn;p.conn=c;p.on=true;p.offAt=0;p.seen=Date.now();p.host=!!m.host||(!!p.host&&m.host!==false);
     if(old&&old!==c)old.close();
-    let n=clean(m.name,22)||"Player" /* 22 so two sharing a phone fit */,k=2;const base=n;
-    while(room.players.some(x=>x!==p&&x.on&&x.name.toLowerCase()===n.toLowerCase()))n=base+" "+k++;
-    p.name=n;p.av=face(m.av,p.av);
-    tx(p,{t:"hi",name:n,num:p.num,av:p.av});
+    named(p,m);
     if(p.view)tx(p,vmsg(p));
     tx(p,{t:"ctl",ctl:p.ctl});
     onJoin&&onJoin(p);changed();return p;
@@ -150,11 +153,12 @@ function host({code,onJoin,onInput,onCtl,onChange,onBack,reacts}){
       if(typeof m.v==="number"&&p.view&&m.v!==p.vid&&Date.now()-(p.viewAt||0)>1500){p.viewAt=Date.now();tx(p,vmsg(p));tx(p,{t:"ctl",ctl:p.ctl})}
       else if(Date.now()-(p.txAt||0)>2500)tx(p,{t:"pong"}); /* anything sent lately already told the phone we're here */
     }
-    else if(m.t==="react"||m.t==="in"||m.t==="ctl"){
+    else if(m.t==="react"||m.t==="in"||m.t==="ctl"||m.t==="me"){
       /* any tap means they're still playing; the "still there?" button is only that, not an answer */
       const now=m.t==="in"&&(m.vid===p.vid||p.lo&&m.vid>=p.lo&&m.vid<p.vid),back=p.view&&p.view.back;
       p.act=Date.now();p.miss=0;if(p.away){p.away=false;onBack&&onBack(p)}
       if(m.t==="react"){if(!p.host&&(!reacts||reacts()))float(p,m.e)}
+      else if(m.t==="me"){named(p,m);changed()} /* a new name or face; the score stays */
       else if(m.t==="ctl")onCtl&&onCtl(p,String(m.id));
       else if(now&&!back)onInput&&onInput(p,m.d);
     }
@@ -174,8 +178,9 @@ function myId(){let id=null;try{id=localStorage.getItem("party-id")}catch(e){}
 function join(code,{name,av,host,id,on}){
   let wires=[],pick=null,c="",vid=0,dead=false,okAt=0,startAt=0,liveAt=0,ever=false,told=false;
   const tx=m=>{if(pick)return pick.send("/h",{...m,c})};
-  let reAt=0;
-  const me={react:e=>{const n=Date.now();if(n-reAt<800)return;reAt=n;tx({t:"react",e})}, /* the TV shows one per 800ms anyway; don't let taps pile up in the line */send:d=>{tx({t:"in",vid,d})},ctl:x=>{tx({t:"ctl",id:x})},stop(){dead=true;clearInterval(iv);clear()}};
+  let reAt=0,ask=0,tries=0; /* a name change is sent again until the TV answers it */
+  const tell=()=>{tries--;tx({t:"me",name,av,r:ask})};
+  const me={rename(n,a){name=n;av=a;ask++;tries=8;tell()},react:e=>{const n=Date.now();if(n-reAt<800)return;reAt=n;tx({t:"react",e})}, /* the TV shows one per 800ms anyway; don't let taps pile up in the line */send:d=>{tx({t:"in",vid,d})},ctl:x=>{tx({t:"ctl",id:x})},stop(){dead=true;clearInterval(iv);clear()}};
   const clear=()=>{wires.forEach(w=>w.stop());wires=[];pick=null};
   function dial(){
     if(dead)return;clear();c=hex(6);startAt=Date.now();okAt=0;liveAt=0;const mine=c;
@@ -183,7 +188,7 @@ function join(code,{name,av,host,id,on}){
       if(mine!==c||dead||!m)return;
       if(m.t==="yo"){if(pick&&pick!==w)return;if(!pick){pick=w;wires.filter(x=>x!==w).forEach(x=>x.stop());wires=[w]}if(!okAt)tx({t:"join",id:id||myId(),name,av,host});return}
       if(pick!==w)return;okAt=Date.now();
-      if(m.t==="hi"){ever=true;told=false;on("hi",m)}
+      if(m.t==="hi"){if(m.r===ask)tries=0;ever=true;told=false;on("hi",m)}
       else if(m.t==="who")tx({t:"join",id:id||myId(),name,av,host});
       else if(m.t==="view"){if(m.vid<vid)return;const same=m.vid===vid;vid=m.vid;on("view",m.view,same)}
       else if(m.t==="ctl")on("ctl",m.ctl);
@@ -192,7 +197,7 @@ function join(code,{name,av,host,id,on}){
   }
   const iv=setInterval(()=>{
     if(document.hidden)return;
-    if(okAt){tx({t:"ping",v:vid});if(Date.now()-okAt>7000){on("lost");dial()}}
+    if(okAt){tx({t:"ping",v:vid});if(tries>0)tell();if(Date.now()-okAt>7000){on("lost");dial()}}
     else{if(!pick)wires.forEach(w=>w.live&&w.send("/h",{t:"hey",c}));
       /* a busy relay can take several seconds to let a phone in; only say "no game" once a relay is up and the TV stays silent */
       if(liveAt&&Date.now()-liveAt>7000){if(!told){told=true;on("none",ever)}dial()}
